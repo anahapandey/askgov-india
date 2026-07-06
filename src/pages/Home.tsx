@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 py-16">
       <div className="max-w-2xl w-full text-center mb-12">
-        <h1 className="font-display text-5xl font-700 text-ink mb-4">AskGoT</h1>
+        <h1 className="font-display text-5xl font-700 text-ink mb-4">AskGoI</h1>
         <p className="text-lg text-ink-soft leading-relaxed">
           Your AI-powered guide to Indian government policies, rules, and regulations —
           every claim traced to an official document, every document traced to its source.

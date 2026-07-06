@@ -40,7 +40,7 @@ export default function Sidebar() {
     <aside className="w-72 shrink-0 border-r border-hairline bg-paper-raised/60 h-screen sticky top-0 overflow-y-auto">
       <div className="p-5 border-b border-hairline">
         <Link to="/" className="flex items-baseline gap-1.5">
-          <span className="font-display text-2xl font-700 text-ink">AskGoT</span>
+          <span className="font-display text-2xl font-700 text-ink">AskGoI</span>
         </Link>
         <p className="text-xs text-ink-soft mt-1 leading-snug">
           Your guide to Indian government policies, rules &amp; regulations
