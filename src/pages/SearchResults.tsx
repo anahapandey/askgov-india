@@ -1,8 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { StatusBadge, CitationStamp } from '../components/Badges';
+import { StatusBadge } from '../components/Badges';
 import SearchBar from '../components/SearchBar';
 import type { SearchResult } from '../lib/types';
+
+interface GroupedSource {
+  doc_id: string;
+  title?: string;
+  official_source_url?: string;
+  status?: string;
+  clauses: { clause_ref: string | null; chunk_text: string; exact_figures: string | null }[];
+}
 
 export default function SearchResults() {
   const { sector } = useParams();
@@ -13,7 +21,7 @@ export default function SearchResults() {
   const [result, setResult] = useState<SearchResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [expandedSource, setExpandedSource] = useState<string | null>(null);
+  const [expandedDoc, setExpandedDoc] = useState<string | null>(null);
 
   useEffect(() => {
     if (!query) return;
@@ -37,6 +45,29 @@ export default function SearchResults() {
       .catch((err) => setError(err.message || 'Something went wrong'))
       .finally(() => setLoading(false));
   }, [query, category]);
+
+  // Group multiple chunks from the same document into a single card
+  const groupedSources = useMemo<GroupedSource[]>(() => {
+    if (!result) return [];
+    const map = new Map<string, GroupedSource>();
+    for (const s of result.sources) {
+      if (!map.has(s.doc_id)) {
+        map.set(s.doc_id, {
+          doc_id: s.doc_id,
+          title: s.title,
+          official_source_url: s.official_source_url,
+          status: s.status,
+          clauses: [],
+        });
+      }
+      map.get(s.doc_id)!.clauses.push({
+        clause_ref: s.clause_ref,
+        chunk_text: s.chunk_text,
+        exact_figures: s.exact_figures,
+      });
+    }
+    return Array.from(map.values());
+  }, [result]);
 
   return (
     <div className="max-w-3xl mx-auto px-8 py-12">
@@ -89,47 +120,73 @@ export default function SearchResults() {
               {result.answer}
             </div>
 
-            {result.sources.length > 0 && (
+            {groupedSources.length > 0 && (
               <div className="mt-10">
                 <h2 className="font-mono text-xs uppercase tracking-wider text-ink-soft mb-3 pb-2 border-b border-hairline">
-                  Sources referenced · {result.sources.length}
+                  Sources referenced · {groupedSources.length}
                 </h2>
                 <div className="space-y-3">
-                  {result.sources.map((s, i) => (
-                    <div key={i} className="p-4 rounded-lg border border-hairline bg-paper-raised">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <CitationStamp
-                            docId={s.doc_id}
-                            clauseRef={s.clause_ref}
-                            onClick={() => setExpandedSource(expandedSource === s.doc_id + i ? null : s.doc_id + i)}
-                          />
-                          {s.title && <span className="text-sm text-ink-soft">{s.title}</span>}
-                        </div>
-                        {s.status && <StatusBadge status={s.status} />}
-                      </div>
-                      {expandedSource === s.doc_id + i && (
-                        <div className="mt-3 pt-3 border-t border-hairline text-sm text-ink-soft">
-                          <p>{s.chunk_text}</p>
-                          {s.exact_figures && (
-                            <p className="mt-1.5 font-mono text-xs text-ink bg-saffron-soft/60 rounded p-2">
-                              {s.exact_figures}
-                            </p>
-                          )}
-                          {s.official_source_url && (
-                            <a
-                              href={s.official_source_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-block mt-2 text-saffron text-xs font-medium"
+                  {groupedSources.map((doc) => {
+                    const isExpanded = expandedDoc === doc.doc_id;
+                    return (
+                      <div
+                        key={doc.doc_id}
+                        className="rounded-lg border border-hairline bg-paper-raised overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setExpandedDoc(isExpanded ? null : doc.doc_id)}
+                          className="w-full text-left p-4 flex items-center justify-between gap-3 hover:bg-saffron-soft/30 transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+                            <span className="citation-stamp shrink-0">{doc.doc_id}</span>
+                            {doc.title && (
+                              <span className="text-sm text-ink truncate">{doc.title}</span>
+                            )}
+                            <span className="text-xs text-ink-soft shrink-0">
+                              ({doc.clauses.length} {doc.clauses.length === 1 ? 'clause' : 'clauses'})
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {doc.status && <StatusBadge status={doc.status} />}
+                            <span
+                              className={`text-ink-soft text-sm transition-transform ${isExpanded ? 'rotate-180' : ''}`}
                             >
-                              View official document →
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                              ⌄
+                            </span>
+                          </div>
+                        </button>
+
+                        {isExpanded && (
+                          <div className="px-4 pb-4 pt-1 border-t border-hairline space-y-3">
+                            {doc.clauses.map((c, i) => (
+                              <div key={i} className={i > 0 ? 'pt-3 border-t border-hairline/60' : ''}>
+                                {c.clause_ref && (
+                                  <p className="text-xs font-mono text-ink-soft mb-1">{c.clause_ref}</p>
+                                )}
+                                <p className="text-sm text-ink-soft">{c.chunk_text}</p>
+                                {c.exact_figures && (
+                                  <p className="mt-1.5 font-mono text-xs text-ink bg-saffron-soft/60 rounded p-2">
+                                    {c.exact_figures}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                            {doc.official_source_url && (
+                              <a
+                                href={doc.official_source_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block mt-1 text-saffron text-xs font-medium"
+                              >
+                                View official document →
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
