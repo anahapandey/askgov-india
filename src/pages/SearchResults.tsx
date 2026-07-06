@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { StatusBadge, GovSiteNotice } from '../components/Badges';
+import { StatusBadge, GovSiteNotice, getPrimaryLink, CachedBadge, VerifyAtSourceLink } from '../components/Badges';
 import SearchBar from '../components/SearchBar';
 import type { SearchResult } from '../lib/types';
 
@@ -8,6 +8,7 @@ interface GroupedSource {
   doc_id: string;
   title?: string;
   official_source_url?: string;
+  cached_copy_url?: string | null;
   status?: string;
   clauses: { clause_ref: string | null; chunk_text: string; exact_figures: string | null }[];
 }
@@ -56,6 +57,7 @@ export default function SearchResults() {
           doc_id: s.doc_id,
           title: s.title,
           official_source_url: s.official_source_url,
+          cached_copy_url: s.cached_copy_url,
           status: s.status,
           clauses: [],
         });
@@ -148,6 +150,7 @@ export default function SearchResults() {
                             </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
+                            {doc.cached_copy_url && <CachedBadge />}
                             {doc.status && <StatusBadge status={doc.status} />}
                             <span
                               className={`text-ink-soft text-sm transition-transform ${isExpanded ? 'rotate-180' : ''}`}
@@ -173,16 +176,21 @@ export default function SearchResults() {
                               </div>
                             ))}
                             {doc.official_source_url && (
-                              <a
-                                href={doc.official_source_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-block mt-1 text-saffron text-xs font-medium"
-                              >
-                                View official document →
-                              </a>
+                              <div className="flex items-center gap-3 flex-wrap">
+                                <a
+                                  href={getPrimaryLink({ official_source_url: doc.official_source_url, cached_copy_url: doc.cached_copy_url })}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-block text-saffron text-xs font-medium"
+                                >
+                                  {doc.cached_copy_url ? 'View document →' : 'View official document →'}
+                                </a>
+                                <VerifyAtSourceLink doc={{ official_source_url: doc.official_source_url, cached_copy_url: doc.cached_copy_url }} />
+                              </div>
                             )}
-                            <GovSiteNotice url={doc.official_source_url || ''} title={doc.title} />
+                            {!doc.cached_copy_url && (
+                              <GovSiteNotice url={doc.official_source_url || ''} title={doc.title} />
+                            )}
                           </div>
                         )}
                       </div>

@@ -23,6 +23,8 @@ export interface Document {
   keywords_tags: string[] | null;
   last_verified_date: string;
   tier: string;
+  cached_copy_url?: string | null;
+  cache_status?: string;
 }
 
 export interface Activity {
@@ -53,6 +55,7 @@ export interface SearchSource {
   similarity: number;
   title?: string;
   official_source_url?: string;
+  cached_copy_url?: string | null;
   status?: string;
   superseded_by?: string | null;
 }

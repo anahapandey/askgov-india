@@ -152,6 +152,7 @@ export default async (req: Request, _context: Context) => {
         similarity: m.similarity,
         title: d?.title?.replace(" [FULL TEXT INGESTED]", ""),
         official_source_url: d?.official_source_url,
+        cached_copy_url: d?.cached_copy_url,
         status: d?.status,
         superseded_by: d?.superseded_by,
       };

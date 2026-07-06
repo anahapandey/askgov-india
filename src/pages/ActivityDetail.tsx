@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { CitationStamp, GovSiteNotice } from '../components/Badges';
+import { CitationStamp, GovSiteNotice, getPrimaryLink, CachedBadge, VerifyAtSourceLink } from '../components/Badges';
 import type { Activity, TopicBrief, Document } from '../lib/types';
 
 export default function ActivityDetail() {
@@ -31,8 +31,8 @@ export default function ActivityDetail() {
   }, [activityId]);
 
   function openDoc(docId: string) {
-    const url = docsById[docId]?.official_source_url;
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    const doc = docsById[docId];
+    if (doc) window.open(getPrimaryLink(doc), '_blank', 'noopener,noreferrer');
   }
 
   if (loading) return <div className="max-w-3xl mx-auto px-8 py-12 text-sm text-ink-soft">Loading…</div>;
@@ -116,11 +116,19 @@ export default function ActivityDetail() {
             if (!doc) return null;
             return (
               <div key={docId} className="p-3 rounded-lg border border-hairline hover:border-ink transition-colors">
-                <a href={doc.official_source_url} target="_blank" rel="noopener noreferrer" className="block text-sm">
-                  <span className="font-medium text-ink">{doc.title.replace(' [FULL TEXT INGESTED]', '')}</span>
-                  <span className="block text-xs text-ink-soft mt-0.5">{doc.official_source_url}</span>
+                <a href={getPrimaryLink(doc)} target="_blank" rel="noopener noreferrer" className="block text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-ink">{doc.title.replace(' [FULL TEXT INGESTED]', '')}</span>
+                    {doc.cached_copy_url && <CachedBadge />}
+                  </div>
+                  <span className="block text-xs text-ink-soft mt-0.5">{getPrimaryLink(doc)}</span>
                 </a>
-                <GovSiteNotice url={doc.official_source_url} notificationNo={doc.notification_no} title={doc.title} />
+                <div className="mt-1">
+                  <VerifyAtSourceLink doc={doc} />
+                </div>
+                {!doc.cached_copy_url && (
+                  <GovSiteNotice url={doc.official_source_url} notificationNo={doc.notification_no} title={doc.title} />
+                )}
               </div>
             );
           })}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { StatusBadge, GovSiteNotice } from '../components/Badges';
+import { StatusBadge, GovSiteNotice, getPrimaryLink, CachedBadge, VerifyAtSourceLink } from '../components/Badges';
 import SearchBar from '../components/SearchBar';
 import type { Document } from '../lib/types';
 
@@ -73,7 +73,7 @@ export default function CategoryPage() {
                     className="p-4 rounded-lg border border-hairline bg-paper-raised hover:border-ink transition-colors"
                   >
                     <a
-                      href={doc.official_source_url}
+                      href={getPrimaryLink(doc)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="block"
@@ -82,16 +82,26 @@ export default function CategoryPage() {
                         <h3 className="font-medium text-[15px] text-ink leading-snug">
                           {doc.title.replace(' [FULL TEXT INGESTED]', '')}
                         </h3>
-                        <StatusBadge status={doc.status} />
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {doc.cached_copy_url && <CachedBadge />}
+                          <StatusBadge status={doc.status} />
+                        </div>
                       </div>
                       <p className="text-sm text-ink-soft mt-1.5 leading-snug">{doc.summary}</p>
                       <div className="flex items-center gap-3 mt-2.5 text-xs text-ink-soft font-mono">
                         {doc.notification_no && doc.notification_no !== '—' && <span>{doc.notification_no}</span>}
                         {doc.date_notified && <span>{doc.date_notified}</span>}
-                        <span className="text-saffron ml-auto">View official source →</span>
+                        <span className="text-saffron ml-auto">
+                          {doc.cached_copy_url ? 'View document →' : 'View official source →'}
+                        </span>
                       </div>
                     </a>
-                    <GovSiteNotice url={doc.official_source_url} notificationNo={doc.notification_no} title={doc.title} />
+                    <div className="mt-1.5">
+                      <VerifyAtSourceLink doc={doc} />
+                    </div>
+                    {!doc.cached_copy_url && (
+                      <GovSiteNotice url={doc.official_source_url} notificationNo={doc.notification_no} title={doc.title} />
+                    )}
                   </div>
                 ))}
               </div>
