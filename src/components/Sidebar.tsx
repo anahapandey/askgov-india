@@ -16,25 +16,34 @@ function sectorLabelToDbValue(_slug: string) {
 export default function Sidebar() {
   const { sector, category } = useParams();
   const location = useLocation();
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categoriesBySector, setCategoriesBySector] = useState<Record<string, string[]>>({});
+  const [expandedSector, setExpandedSector] = useState<string | null>(sector || null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!sector) return;
-    setLoading(true);
-    supabase
-      .from('documents')
-      .select('sub_category')
-      .eq('sector', sectorLabelToDbValue(sector))
-      .then(({ data }) => {
-        const set = new Set<string>();
-        (data || []).forEach((row: any) => {
-          (row.sub_category || []).forEach((c: string) => set.add(c));
-        });
-        setCategories(Array.from(set).sort());
-        setLoading(false);
-      });
+    if (sector) setExpandedSector(sector);
   }, [sector]);
+
+  function toggleSector(slug: string, live: boolean) {
+    if (!live) return;
+    const willExpand = expandedSector !== slug;
+    setExpandedSector(willExpand ? slug : null);
+    if (willExpand && !categoriesBySector[slug]) {
+      setLoading(true);
+      supabase
+        .from('documents')
+        .select('sub_category')
+        .eq('sector', sectorLabelToDbValue(slug))
+        .then(({ data }) => {
+          const set = new Set<string>();
+          (data || []).forEach((row: any) => {
+            (row.sub_category || []).forEach((c: string) => set.add(c));
+          });
+          setCategoriesBySector((prev) => ({ ...prev, [slug]: Array.from(set).sort() }));
+          setLoading(false);
+        });
+    }
+  }
 
   return (
     <aside className="w-72 shrink-0 border-r border-hairline bg-paper-raised/60 h-screen sticky top-0 overflow-y-auto">
@@ -49,77 +58,88 @@ export default function Sidebar() {
 
       <div className="p-4">
         <p className="text-[11px] font-mono uppercase tracking-wider text-ink-soft mb-2 px-1">Sectors</p>
-        <nav className="space-y-0.5 mb-6">
-          {SECTORS.map((s) => (
-            <div key={s.slug}>
-              {s.live ? (
-                <Link
-                  to={`/sector/${s.slug}`}
-                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    sector === s.slug
+        <nav className="space-y-1">
+          {SECTORS.map((s) => {
+            const isExpanded = expandedSector === s.slug;
+            return (
+              <div key={s.slug}>
+                <button
+                  onClick={() => toggleSector(s.slug, s.live)}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors text-left ${
+                    !s.live
+                      ? 'text-ink-soft/50 cursor-default'
+                      : sector === s.slug
                       ? 'bg-ink text-paper-raised'
                       : 'text-ink hover:bg-saffron-soft'
                   }`}
                 >
-                  {s.label}
-                </Link>
-              ) : (
-                <div className="flex items-center justify-between px-3 py-2 rounded-md text-sm text-ink-soft/50 cursor-default">
                   <span>{s.label}</span>
-                  <span className="text-[10px] font-mono border border-hairline rounded px-1.5 py-0.5">soon</span>
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
+                  {s.live ? (
+                    <span className={`text-xs transition-transform ${isExpanded ? 'rotate-90' : ''}`}>›</span>
+                  ) : (
+                    <span className="text-[10px] font-mono border border-hairline rounded px-1.5 py-0.5">soon</span>
+                  )}
+                </button>
 
-        {sector && (
-          <>
-            <p className="text-[11px] font-mono uppercase tracking-wider text-ink-soft mb-2 px-1">Categories</p>
-            {loading ? (
-              <p className="text-xs text-ink-soft px-3 py-2">Loading…</p>
-            ) : (
-              <nav className="space-y-0.5">
-                {categories.map((c) => {
-                  const catSlug = encodeURIComponent(c);
-                  const isActive = category === catSlug;
-                  return (
+                {s.live && isExpanded && (
+                  <div className="ml-2 mt-1 pl-3 border-l border-hairline space-y-0.5">
                     <Link
-                      key={c}
-                      to={`/sector/${sector}/category/${catSlug}`}
-                      className={`block px-3 py-1.5 rounded-md text-[13px] leading-snug transition-colors ${
-                        isActive
-                          ? 'bg-saffron-soft text-ink font-medium border-l-2 border-saffron -ml-px pl-[11px]'
-                          : 'text-ink-soft hover:bg-saffron-soft/50 hover:text-ink'
+                      to={`/sector/${s.slug}`}
+                      className={`block px-2.5 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
+                        location.pathname === `/sector/${s.slug}`
+                          ? 'text-saffron'
+                          : 'text-ink-soft hover:text-ink'
                       }`}
                     >
-                      {c}
+                      Overview
                     </Link>
-                  );
-                })}
-              </nav>
-            )}
 
-            <div className="mt-6 pt-4 border-t border-hairline space-y-0.5">
-              <Link
-                to={`/sector/${sector}/activities`}
-                className={`block px-3 py-1.5 rounded-md text-[13px] ${
-                  location.pathname.includes('/activities') ? 'bg-ink text-paper-raised' : 'text-ink-soft hover:bg-saffron-soft/50'
-                }`}
-              >
-                Browse by activity
-              </Link>
-              <Link
-                to={`/sector/${sector}/coverage`}
-                className={`block px-3 py-1.5 rounded-md text-[13px] ${
-                  location.pathname.includes('/coverage') ? 'bg-ink text-paper-raised' : 'text-ink-soft hover:bg-saffron-soft/50'
-                }`}
-              >
-                Coverage &amp; known gaps
-              </Link>
-            </div>
-          </>
-        )}
+                    {loading && !categoriesBySector[s.slug] ? (
+                      <p className="text-xs text-ink-soft px-2.5 py-1.5">Loading…</p>
+                    ) : (
+                      (categoriesBySector[s.slug] || []).map((c) => {
+                        const catSlug = encodeURIComponent(c);
+                        const isActive = sector === s.slug && category === catSlug;
+                        return (
+                          <Link
+                            key={c}
+                            to={`/sector/${s.slug}/category/${catSlug}`}
+                            className={`block px-2.5 py-1.5 rounded-md text-[13px] leading-snug transition-colors ${
+                              isActive
+                                ? 'bg-saffron-soft text-ink font-medium'
+                                : 'text-ink-soft hover:bg-saffron-soft/50 hover:text-ink'
+                            }`}
+                          >
+                            {c}
+                          </Link>
+                        );
+                      })
+                    )}
+
+                    <div className="pt-2 mt-2 border-t border-hairline space-y-0.5">
+                      <Link
+                        to={`/sector/${s.slug}/activities`}
+                        className={`block px-2.5 py-1.5 rounded-md text-[13px] ${
+                          location.pathname.includes('/activities') ? 'text-saffron font-medium' : 'text-ink-soft hover:text-ink'
+                        }`}
+                      >
+                        Browse by activity
+                      </Link>
+                      <Link
+                        to={`/sector/${s.slug}/coverage`}
+                        className={`block px-2.5 py-1.5 rounded-md text-[13px] ${
+                          location.pathname.includes('/coverage') ? 'text-saffron font-medium' : 'text-ink-soft hover:text-ink'
+                        }`}
+                      >
+                        Coverage &amp; known gaps
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
       </div>
     </aside>
   );
