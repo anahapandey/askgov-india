@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { CitationStamp } from '../components/Badges';
+import { CitationStamp, GovSiteNotice } from '../components/Badges';
 import type { Activity, TopicBrief, Document } from '../lib/types';
 
 export default function ActivityDetail() {
@@ -29,6 +29,11 @@ export default function ActivityDetail() {
       setLoading(false);
     });
   }, [activityId]);
+
+  function openDoc(docId: string) {
+    const url = docsById[docId]?.official_source_url;
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+  }
 
   if (loading) return <div className="max-w-3xl mx-auto px-8 py-12 text-sm text-ink-soft">Loading…</div>;
   if (!activity || !brief)
@@ -58,7 +63,7 @@ export default function ActivityDetail() {
               <div className="flex-1">
                 <p className="text-sm text-ink leading-snug">{o.obligation}</p>
                 <div className="mt-1.5">
-                  <CitationStamp docId={o.source_doc_id} clauseRef={o.clause_ref} />
+                  <CitationStamp docId={o.source_doc_id} clauseRef={o.clause_ref} onClick={() => openDoc(o.source_doc_id)} />
                 </div>
               </div>
             </li>
@@ -77,7 +82,7 @@ export default function ActivityDetail() {
               <div className="flex-1">
                 <p className="text-sm text-ink leading-snug">{c.item}</p>
                 <div className="mt-1">
-                  <CitationStamp docId={c.source_doc_id} clauseRef={c.clause_ref} />
+                  <CitationStamp docId={c.source_doc_id} clauseRef={c.clause_ref} onClick={() => openDoc(c.source_doc_id)} />
                 </div>
               </div>
             </li>
@@ -110,16 +115,13 @@ export default function ActivityDetail() {
             const doc = docsById[docId];
             if (!doc) return null;
             return (
-              <a
-                key={docId}
-                href={doc.official_source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block p-3 rounded-lg border border-hairline hover:border-ink transition-colors text-sm"
-              >
-                <span className="font-medium text-ink">{doc.title.replace(' [FULL TEXT INGESTED]', '')}</span>
-                <span className="block text-xs text-ink-soft mt-0.5">{doc.official_source_url}</span>
-              </a>
+              <div key={docId} className="p-3 rounded-lg border border-hairline hover:border-ink transition-colors">
+                <a href={doc.official_source_url} target="_blank" rel="noopener noreferrer" className="block text-sm">
+                  <span className="font-medium text-ink">{doc.title.replace(' [FULL TEXT INGESTED]', '')}</span>
+                  <span className="block text-xs text-ink-soft mt-0.5">{doc.official_source_url}</span>
+                </a>
+                <GovSiteNotice url={doc.official_source_url} notificationNo={doc.notification_no} title={doc.title} />
+              </div>
             );
           })}
         </div>
