@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { StatusBadge } from '../components/Badges';
+import { StatusBadge, GovSiteNotice } from '../components/Badges';
 import SearchBar from '../components/SearchBar';
 import type { Document } from '../lib/types';
 
@@ -85,7 +85,9 @@ export default function CategoryPage() {
                     <div className="flex items-center gap-3 mt-2.5 text-xs text-ink-soft font-mono">
                       {doc.notification_no && doc.notification_no !== '—' && <span>{doc.notification_no}</span>}
                       {doc.date_notified && <span>{doc.date_notified}</span>}
-                      <span className="text-saffron ml-auto">View official source →</span>
+                      <span className="text-saffron ml-auto">
+                        View official source → <GovSiteNotice url={doc.official_source_url} />
+                      </span>
                     </div>
                   </a>
                 ))}

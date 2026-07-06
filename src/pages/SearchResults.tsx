@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { StatusBadge } from '../components/Badges';
+import { StatusBadge, GovSiteNotice } from '../components/Badges';
 import SearchBar from '../components/SearchBar';
 import type { SearchResult } from '../lib/types';
 
@@ -182,6 +182,7 @@ export default function SearchResults() {
                                 View official document →
                               </a>
                             )}
+                            {doc.official_source_url && <GovSiteNotice url={doc.official_source_url} />}
                           </div>
                         )}
                       </div>

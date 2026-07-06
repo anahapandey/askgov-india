@@ -1,3 +1,16 @@
+export function isCpcbLink(url: string) {
+  return url.includes('cpcb.nic.in');
+}
+
+export function GovSiteNotice({ url }: { url: string }) {
+  if (!isCpcbLink(url)) return null;
+  return (
+    <span className="text-[10px] text-ink-soft/70 italic ml-1">
+      (govt. site — may load slowly or be briefly unavailable)
+    </span>
+  );
+}
+
 export function StatusBadge({ status }: { status: string }) {
   const isActive = status.toLowerCase().startsWith('active');
   const isSuperseded = status.toLowerCase().startsWith('superseded');
