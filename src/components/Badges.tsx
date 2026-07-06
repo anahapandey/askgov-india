@@ -2,11 +2,30 @@ export function isCpcbLink(url: string) {
   return url.includes('cpcb.nic.in');
 }
 
-export function GovSiteNotice({ url }: { url: string }) {
+export function GovSiteNotice({ url, notificationNo, title }: { url: string; notificationNo?: string | null; title?: string }) {
   if (!isCpcbLink(url)) return null;
+  const searchQuery = notificationNo && notificationNo !== '—' ? notificationNo : title;
+  const fallbackUrl = searchQuery
+    ? `https://www.google.com/search?q=${encodeURIComponent(searchQuery + ' gazette notification')}`
+    : null;
   return (
-    <span className="text-[10px] text-ink-soft/70 italic ml-1">
-      (govt. site — may load slowly or be briefly unavailable)
+    <span className="text-[11px] text-ink-soft/80 italic block mt-1">
+      This is a CPCB-hosted page and occasionally times out.{' '}
+      {fallbackUrl && (
+        <>
+          If it doesn't load,{' '}
+          <a
+            href={fallbackUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="not-italic underline text-saffron"
+            onClick={(e) => e.stopPropagation()}
+          >
+            search for it by notification number instead
+          </a>
+          .
+        </>
+      )}
     </span>
   );
 }

@@ -68,28 +68,31 @@ export default function CategoryPage() {
               </h2>
               <div className="space-y-3">
                 {grouped[type].map((doc) => (
-                  <a
+                  <div
                     key={doc.doc_id}
-                    href={doc.official_source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block p-4 rounded-lg border border-hairline bg-paper-raised hover:border-ink transition-colors"
+                    className="p-4 rounded-lg border border-hairline bg-paper-raised hover:border-ink transition-colors"
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <h3 className="font-medium text-[15px] text-ink leading-snug">
-                        {doc.title.replace(' [FULL TEXT INGESTED]', '')}
-                      </h3>
-                      <StatusBadge status={doc.status} />
-                    </div>
-                    <p className="text-sm text-ink-soft mt-1.5 leading-snug">{doc.summary}</p>
-                    <div className="flex items-center gap-3 mt-2.5 text-xs text-ink-soft font-mono">
-                      {doc.notification_no && doc.notification_no !== '—' && <span>{doc.notification_no}</span>}
-                      {doc.date_notified && <span>{doc.date_notified}</span>}
-                      <span className="text-saffron ml-auto">
-                        View official source → <GovSiteNotice url={doc.official_source_url} />
-                      </span>
-                    </div>
-                  </a>
+                    <a
+                      href={doc.official_source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <h3 className="font-medium text-[15px] text-ink leading-snug">
+                          {doc.title.replace(' [FULL TEXT INGESTED]', '')}
+                        </h3>
+                        <StatusBadge status={doc.status} />
+                      </div>
+                      <p className="text-sm text-ink-soft mt-1.5 leading-snug">{doc.summary}</p>
+                      <div className="flex items-center gap-3 mt-2.5 text-xs text-ink-soft font-mono">
+                        {doc.notification_no && doc.notification_no !== '—' && <span>{doc.notification_no}</span>}
+                        {doc.date_notified && <span>{doc.date_notified}</span>}
+                        <span className="text-saffron ml-auto">View official source →</span>
+                      </div>
+                    </a>
+                    <GovSiteNotice url={doc.official_source_url} notificationNo={doc.notification_no} title={doc.title} />
+                  </div>
                 ))}
               </div>
             </div>

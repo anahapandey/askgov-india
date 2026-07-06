@@ -182,7 +182,7 @@ export default function SearchResults() {
                                 View official document →
                               </a>
                             )}
-                            {doc.official_source_url && <GovSiteNotice url={doc.official_source_url} />}
+                            <GovSiteNotice url={doc.official_source_url || ''} title={doc.title} />
                           </div>
                         )}
                       </div>
