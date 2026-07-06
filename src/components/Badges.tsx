@@ -8,25 +8,25 @@ export function GovSiteNotice({ url, notificationNo, title }: { url: string; not
   const fallbackUrl = searchQuery
     ? `https://www.google.com/search?q=${encodeURIComponent(searchQuery + ' gazette notification')}`
     : null;
+  if (!fallbackUrl) return null;
+
   return (
-    <span className="text-[11px] text-ink-soft/80 italic block mt-1">
-      This is a CPCB-hosted page and occasionally times out.{' '}
-      {fallbackUrl && (
-        <>
-          If it doesn't load,{' '}
-          <a
-            href={fallbackUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="not-italic underline text-saffron"
-            onClick={(e) => e.stopPropagation()}
-          >
-            search for it by notification number instead
-          </a>
-          .
-        </>
-      )}
-    </span>
+    <div
+      className="mt-2 flex items-center gap-2 flex-wrap rounded-md border border-hairline bg-paper px-2.5 py-2"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <span className="text-[11px] text-ink-soft">
+        This government page sometimes times out.
+      </span>
+      <a
+        href={fallbackUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-saffron hover:bg-ink px-2.5 py-1 rounded transition-colors"
+      >
+        🔍 Search for it instead →
+      </a>
+    </div>
   );
 }
 
