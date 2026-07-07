@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { StatusBadge, GovSiteNotice, getPrimaryLink, CachedBadge, VerifyAtSourceLink } from '../components/Badges';
+import { StatusBadge, GovSiteNotice, getPrimaryLink, CachedBadge, VerifyAtSourceLink, isDeadEndLink } from '../components/Badges';
 import SearchBar from '../components/SearchBar';
 import type { Document } from '../lib/types';
 
@@ -84,6 +84,11 @@ export default function CategoryPage() {
                         </h3>
                         <div className="flex items-center gap-1.5 shrink-0">
                           {doc.cached_copy_url && <CachedBadge />}
+                          {isDeadEndLink(doc) && (
+                            <span className="text-[10px] font-medium text-seal bg-seal-soft px-1.5 py-0.5 rounded">
+                              No direct link yet
+                            </span>
+                          )}
                           <StatusBadge status={doc.status} />
                         </div>
                       </div>
@@ -92,7 +97,11 @@ export default function CategoryPage() {
                         {doc.notification_no && doc.notification_no !== '—' && <span>{doc.notification_no}</span>}
                         {doc.date_notified && <span>{doc.date_notified}</span>}
                         <span className="text-saffron ml-auto">
-                          {doc.cached_copy_url ? 'View document →' : 'View official source →'}
+                          {doc.cached_copy_url
+                            ? 'View document →'
+                            : isDeadEndLink(doc)
+                            ? 'Search for exact document →'
+                            : 'View official source →'}
                         </span>
                       </div>
                     </a>

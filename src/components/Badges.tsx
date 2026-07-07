@@ -30,9 +30,25 @@ export function GovSiteNotice({ url, notificationNo, title }: { url: string; not
   );
 }
 
-/** Returns the best link to actually click: our permanent cached copy if we have one, else the live government URL. */
-export function getPrimaryLink(doc: { official_source_url: string; cached_copy_url?: string | null }) {
-  return doc.cached_copy_url || doc.official_source_url;
+function isBareRootUrl(url: string) {
+  return /^https?:\/\/[^/]+\/?$/.test(url);
+}
+
+/** Returns the best link to actually click: our permanent cached copy if we have one,
+ * else the live government URL — UNLESS that URL is just a bare homepage, which provides
+ * zero value over a search engine. In that case, go straight to a targeted search instead
+ * of dumping the user on a page they'd have to skim through themselves. */
+export function getPrimaryLink(doc: { official_source_url: string; cached_copy_url?: string | null; notification_no?: string | null; title?: string }) {
+  if (doc.cached_copy_url) return doc.cached_copy_url;
+  if (isBareRootUrl(doc.official_source_url)) {
+    const query = doc.notification_no && doc.notification_no !== '—' ? doc.notification_no : doc.title;
+    return `https://www.google.com/search?q=${encodeURIComponent((query || doc.title || '') + ' gazette notification site:gov.in OR site:nic.in')}`;
+  }
+  return doc.official_source_url;
+}
+
+export function isDeadEndLink(doc: { official_source_url: string; cached_copy_url?: string | null }) {
+  return !doc.cached_copy_url && isBareRootUrl(doc.official_source_url);
 }
 
 /** Small badge shown next to a cached document indicating it's served from our permanent archive, not live-fetched. */
