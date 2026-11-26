@@ -2,7 +2,7 @@
 
 Usage: SUPABASE_URL=... SUPABASE_ANON_KEY=... INGEST_TOKEN=... python3 load_indiacode.py DATA_DIR [--dry-run]
 """
-import json, os, re, ssl, sys, urllib.request
+import json, os, re, ssl, sys, urllib.error, urllib.request
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -96,26 +96,33 @@ def to_row(r):
     }
 
 
-def post(rows):
-    url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/rpc/ingest_policies"
-    key = os.environ["SUPABASE_ANON_KEY"]
-    body = json.dumps({"token": os.environ["INGEST_TOKEN"], "rows": rows, "source": "indiacode"}).encode()
-    req = urllib.request.Request(url, data=body, method="POST", headers={
-        "apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    ctx = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
-    with urllib.request.urlopen(req, timeout=300, context=ctx) as r:
-        return json.load(r)
+def env(name):
+    # Secrets pasted into a settings page often pick up stray spaces or line breaks.
+    v = (os.environ.get(name) or "").strip()
+    if not v:
+        sys.exit(f"Missing setting: {name}")
+    return v
 
 
 def rpc(name, payload):
-    url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/rpc/" + name
-    key = os.environ["SUPABASE_ANON_KEY"]
+    url = env("SUPABASE_URL").rstrip("/") + "/rest/v1/rpc/" + name
+    key = env("SUPABASE_ANON_KEY")
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST", headers={
         "apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     ctx = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
-    with urllib.request.urlopen(req, timeout=300, context=ctx) as r:
-        t = r.read()
-        return json.loads(t) if t else None
+    try:
+        with urllib.request.urlopen(req, timeout=300, context=ctx) as r:
+            t = r.read()
+            return json.loads(t) if t else None
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode(errors="replace")[:500]
+        if "unauthorized" in detail:
+            detail += "\n-> INGEST_TOKEN does not match the token stored in the database. Re-copy it into the GitHub secret."
+        sys.exit(f"Database call {name} failed ({e.code}): {detail}")
+
+
+def post(rows):
+    return rpc("ingest_policies", {"token": env("INGEST_TOKEN"), "rows": rows, "source": "indiacode"})
 
 
 def main():
@@ -143,8 +150,8 @@ def main():
                 total[k] += res.get(k, 0)
         print(f"  uploaded; running totals {total}", flush=True)
     if not dry:
-        linked = rpc("relink_parents", {"token": os.environ["INGEST_TOKEN"]})
-        rpc("log_ingestion", {"token": os.environ["INGEST_TOKEN"], "source": "indiacode", "n_found": total["received"],
+        linked = rpc("relink_parents", {"token": env("INGEST_TOKEN")})
+        rpc("log_ingestion", {"token": env("INGEST_TOKEN"), "source": "indiacode", "n_found": total["received"],
                                   "n_added": total["added"], "n_updated": total["updated"], "n_flagged": 0,
                                   "notes": f"parents linked: {linked}"})
         print("done", total, "parents linked:", linked)

@@ -32,14 +32,20 @@
     return TRUSTED_SUFFIX.some((s) => h.endsWith(s));
   }
   function isHomepage(url) { try { const u = new URL(url); return (u.pathname === "/" || u.pathname === "") && !u.search; } catch (e) { return true; } }
-  function statusLabel(s) { return s === "Unknown" ? "Status not yet confirmed" : s; }
+  function statusLabel(s, src) {
+    if (s !== "Unknown") return s;
+    return src === "indiacode" ? "Not marked repealed on India Code" : "Status not yet confirmed";
+  }
+  const clip = (s, n) => (s && s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
   async function api(path, opts = {}) {
     const headers = { apikey: CFG.supabaseKey, Accept: "application/json" };
     if (opts.count) headers.Prefer = "count=exact";
     if (opts.body) { headers["Content-Type"] = "application/json"; headers.Prefer = "return=minimal"; }
+    if (opts.rpc) headers["Content-Type"] = "application/json";
+    const payload = opts.body || opts.rpc;
     const res = await fetch(`${CFG.supabaseUrl}/rest/v1/${path}`, {
-      method: opts.body ? "POST" : "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined
+      method: payload ? "POST" : "GET", headers, body: payload ? JSON.stringify(payload) : undefined
     });
     if (!res.ok) throw new Error(`Request failed (${res.status})`);
     if (opts.body) return null;
@@ -83,10 +89,18 @@
     return `<a class="card" href="#/p/${enc(p.policy_id)}">
       <div class="tags"><span class="tag">${esc(p.instrument_type)}</span>${badge(p.trust_level)}${p.status === "Repealed" || p.status === "Superseded" ? `<span class="badge status-${esc(p.status)}">${esc(p.status)}</span>` : ""}</div>
       <h3>${esc(p.title)}</h3>
-      <div class="meta">${p.ministry ? `<span>${esc(p.ministry)}</span>` : ""}${date ? `<span>${esc(String(date))}</span>` : ""}${p.gazette_ref ? `<span>${esc(p.gazette_ref)}</span>` : ""}</div>
+      ${p.parent_act_name && p.parent_act_name !== p.title ? `<p class="under">Under ${esc(p.parent_act_name)}</p>` : ""}
+      <div class="meta">${p.ministry ? `<span>${esc(p.ministry)}</span>` : ""}${date ? `<span>${esc(String(date))}</span>` : ""}${p.gazette_ref && p.gazette_ref !== p.title ? `<span>${esc(clip(p.gazette_ref, 70))}</span>` : ""}</div>
     </a>`;
   }
-  const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref";
+  function topicBox(t) {
+    return `<div class="topic">
+      <p class="topic-label">Topic: <strong>${esc(t.label)}</strong></p>
+      ${t.note ? `<p>${esc(t.note)}</p>` : ""}
+      ${t.related && t.related.length ? `<div class="tags">${t.related.map((r) => `<a class="chip" href="#/search?q=${enc(r)}">${esc(r)}</a>`).join("")}</div>` : ""}
+    </div>`;
+  }
+  const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref,parent_act_name:verification->>parent_act_name";
 
   function searchBox(q = "", big = false) {
     return `<form class="search" role="search" data-search>
@@ -104,7 +118,7 @@
         <p class="lead">Find Government of India Acts, Rules, Notifications and Guidelines by sector, with a direct link to the official source.</p>
         ${searchBox("", true)}
         <div class="suggest">
-          ${["Plastic waste", "GST", "Labour codes", "Startup", "Data protection", "Food safety", "Electricity", "Companies"].map((s) => `<a class="chip" href="#/search?q=${enc(s)}">${esc(s)}</a>`).join("")}
+          ${["Frontline workers", "Start a business", "GST", "Labour codes", "Farmers", "Women's safety", "Plastic waste", "Data privacy"].map((s) => `<a class="chip" href="#/search?q=${enc(s)}">${esc(s)}</a>`).join("")}
         </div>
       </section>
       <div class="stats" id="stats"></div>
@@ -148,7 +162,7 @@
     const page = Math.max(1, parseInt(params.get("page") || "1", 10));
     const f = {
       q: params.get("q") || "", type: params.get("type") || "", ministry: params.get("ministry") || "",
-      status: params.get("status") || "", trust: params.get("trust") || "", sub: params.get("sub") || "", sort: params.get("sort") || "newest"
+      status: params.get("status") || "", trust: params.get("trust") || "", sub: params.get("sub") || "", sort: params.get("sort") || (params.get("q") ? "relevance" : "newest")
     };
     let sector = null, subs = [], ministries = [];
     try {
@@ -184,10 +198,11 @@
           ${ministries.length ? `<label for="f-ministry">Ministry</label><select id="f-ministry" data-f="ministry">${opt(ministries.map((m) => ({ value: m.ministry, label: `${m.ministry} (${m.n})` })), f.ministry, "All ministries")}</select>` : ""}
           <label for="f-status">Status</label><select id="f-status" data-f="status">${opt(STATUSES.map((s) => ({ value: s, label: statusLabel(s) })), f.status, "Any status")}</select>
           <label for="f-trust">Verification</label><select id="f-trust" data-f="trust">${opt(Object.entries(TRUST).map(([k, v]) => ({ value: k, label: v.label })), f.trust, "Any")}</select>
-          <label for="f-sort">Sort by</label><select id="f-sort" data-f="sort">${opt([{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }, { value: "az", label: "Title A–Z" }], f.sort, "Newest first").replace('<option value="">Newest first</option>', "")}</select>
+          <label for="f-sort">Sort by</label><select id="f-sort" data-f="sort">${opt([...(f.q ? [{ value: "relevance", label: "Most relevant" }] : []), { value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }, { value: "az", label: "Title A–Z" }], f.sort, "").replace('<option value=""></option>', "")}</select>
           <p style="margin:14px 0 0"><a href="${base}${f.q ? "?q=" + enc(f.q) : ""}">Clear filters</a></p>
         </details>
         <section>
+          <div id="topic"></div>
           <div class="results-head"><p class="muted" id="count" style="margin:0">Loading…</p></div>
           <div class="list" id="results"></div>
           <div class="pager" id="pager"></div>
@@ -211,11 +226,15 @@
     try {
       let res;
       if (f.q) {
-        res = await api(`policies?${q.join("&")}&search=wfts(english).${enc(f.q)}`, { count: true });
-        if (res.total === 0) {
-          const words = f.q.trim().split(/\s+/).slice(0, 5).map((w) => `title.ilike.*${w.replace(/[,()*]/g, "")}*`);
-          res = await api(`policies?${q.join("&")}&and=(${enc(words.join(","))})`, { count: true });
-        }
+        const [rows, topic] = await Promise.all([
+          api("rpc/search_policies", { rpc: {
+            q: f.q, p_sector: mode === "sector" ? id : null, p_sub: f.sub || null, p_type: f.type || null,
+            p_ministry: f.ministry || null, p_status: f.status || null, p_trust: f.trust || null,
+            p_sort: f.sort, p_limit: CFG.pageSize, p_offset: (page - 1) * CFG.pageSize } }),
+          page === 1 ? api("rpc/match_topic", { rpc: { q: f.q } }).catch(() => []) : Promise.resolve([])
+        ]);
+        res = { data: rows, total: rows.length ? Number(rows[0].total) : 0 };
+        if (topic && topic[0]) document.getElementById("topic").innerHTML = topicBox(topic[0]);
       } else {
         res = await api(`policies?${q.join("&")}`, { count: true });
       }
@@ -223,7 +242,9 @@
       const from = total ? (page - 1) * CFG.pageSize + 1 : 0, to = Math.min(total, page * CFG.pageSize);
       document.getElementById("count").textContent = total ? `Showing ${fmtNum(from)}–${fmtNum(to)} of ${fmtNum(total)} documents` : "No documents found";
       document.getElementById("results").innerHTML = data.map(card).join("") ||
-        `<div class="empty"><p>No documents match these filters.</p><p>Know of an official policy we are missing? <a href="#/report?type=missing_policy">Tell us</a>.</p></div>`;
+        `<div class="empty"><p><strong>No documents found${f.q ? ` for “${esc(f.q)}”` : ""}.</strong></p>
+          <p>Try a simpler word (for example “wages” instead of “minimum wage rules”), remove filters, or browse a <a href="#/sectors">sector</a>.</p>
+          <p>Know of an official policy we are missing? <a href="#/report?type=missing_policy">Tell us</a> and we will add it.</p></div>`;
       const pages = Math.ceil(total / CFG.pageSize);
       if (pages > 1) {
         const link = (p, label, dis) => dis ? `<button class="btn secondary" disabled>${label}</button>` : `<a class="btn secondary" href="${base}?${new URLSearchParams(Object.fromEntries(Object.entries(Object.assign({}, f, { page: String(p) })).filter(([, v]) => v)))}">${label}</a>`;
@@ -270,7 +291,7 @@
             <h2>Key facts</h2>
             <dl class="facts">
               <dt>Type</dt><dd>${esc(p.instrument_type)}</dd>
-              <dt>Status</dt><dd class="status-${esc(p.status)}">${esc(statusLabel(p.status))}</dd>
+              <dt>Status</dt><dd class="status-${esc(p.status)}">${esc(statusLabel(p.status, p.source_system))}</dd>
               ${p.ministry ? `<dt>Ministry</dt><dd>${esc(p.ministry)}</dd>` : ""}
               ${p.issuing_body && p.issuing_body !== p.ministry ? `<dt>Issued by</dt><dd>${esc(p.issuing_body)}</dd>` : ""}
               ${p.gazette_ref ? `<dt>Reference no.</dt><dd>${esc(p.gazette_ref)}</dd>` : ""}

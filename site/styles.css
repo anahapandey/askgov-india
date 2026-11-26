@@ -155,3 +155,8 @@ main:focus { outline: none; }
 @media (min-width: 861px) { .filters summary { display: none; } }
 .filters:not([open]) summary { margin-bottom: 0; }
 .filters label:first-of-type { margin-top: 8px; }
+.under { margin: -2px 0 6px; font-size: 13px; color: var(--muted); }
+.topic { background: var(--brand-soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.topic p { margin: 0 0 8px; }
+.topic-label { font-size: 14px; color: var(--muted); }
+.topic .tags { margin-top: 4px; }
