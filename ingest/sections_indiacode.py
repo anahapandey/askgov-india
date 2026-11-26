@@ -115,6 +115,9 @@ def main():
     out_dir = sys.argv[1]
     os.makedirs(out_dir, exist_ok=True)
     scopes = sys.argv[2:] or [CENTRAL_SECTIONS]
+    if not sys.argv[2:] and os.environ.get("STATES") == "1":
+        cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indiacode_state_sections.json")))
+        scopes += [v["uuid"] for v in cfg.values()]
     for s in scopes:
         print(run_scope(s, out_dir), flush=True)
 

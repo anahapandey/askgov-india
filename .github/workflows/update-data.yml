@@ -11,7 +11,7 @@ permissions:
 jobs:
   indiacode:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +40,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
           WORKERS: "3"
+          STATES: "1"
         run: python3 -I ingest/sections_indiacode.py data/sections
       - name: Mark repealed Acts (from repeal sections)
         env:
