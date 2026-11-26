@@ -10,6 +10,7 @@ from classify import sectors_for
 
 TYPE = {"ACT": "Act", "RULE": "Rules", "REGULATION": "Regulations", "NOTIFICATION": "Notification",
         "ORDER": "Order", "CIRCULAR": "Circular", "ORDINANCE": "Ordinance", "STATUTE": "Other"}
+BATCH = int(os.environ.get("BATCH", "150"))
 FIX_MINISTRY = {"Ministry of Jal Shaktri": "Ministry of Jal Shakti"}
 
 
@@ -154,8 +155,8 @@ def main():
         if dry:
             print(json.dumps(rows[:2], indent=1)[:2500])
             continue
-        for i in range(0, len(rows), 400):
-            res = post(rows[i:i + 400])
+        for i in range(0, len(rows), BATCH):
+            res = post(rows[i:i + BATCH])
             for k in total:
                 total[k] += res.get(k, 0)
         print(f"  uploaded; running totals {total}", flush=True)
