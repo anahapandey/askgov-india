@@ -1,32 +1,57 @@
-# React + TypeScript + Vite
+# AskGov India
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A free, open index of official Government of India policies (Acts, Rules, Regulations,
+Notifications, Orders, Circulars, Guidelines), sorted into sectors and linked to the
+official government source. Built as a digital public good.
 
-Currently, two official plugins are available:
+**Not a government website.** Every listing points to the official source; the site is an
+index, not legal advice.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What's here
 
-## React Compiler
+| Path | What it is |
+|---|---|
+| `site/` | The website: plain HTML, CSS and JavaScript, no build step. Reads public data from Supabase. |
+| `ingest/fetch_indiacode.py` | Downloads central-government listings from India Code's public API. |
+| `ingest/classify.py` | Transparent rules that place each document into sectors (by ministry, then title keywords). |
+| `ingest/load_indiacode.py` | Converts the listings to portal rows and uploads them through a protected database function. |
+| `.github/workflows/update-data.yml` | Refreshes the data automatically twice a week. |
+| `.github/workflows/keep-alive.yml` | Daily ping so the free database doesn't pause. |
+| `netlify.toml` | Hosting settings and security headers. |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The previous waste-management pilot (React app) is preserved on the `legacy-waste-pilot` branch.
 
-## Expanding the Oxlint configuration
+## Trust rules
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+1. **Government sources only.** Links must be on `.gov.in`, `.nic.in` or a short named list
+   (`trusted_domains` table). Anything else is marked *Being verified* and never linked.
+2. **The exact document.** A link must open the named document, not an FAQ, press release or homepage.
+3. **Visible status.** In force, amended, superseded, repealed, or "not yet confirmed".
+4. **Public corrections** through the *Report an issue* form (`issue_reports` table).
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+Badges: **Verified copy** (official file checked and saved), **Official source** (listed from an
+official database such as India Code), **Being verified** (exists, exact official link not yet confirmed).
+
+## Data sources
+
+- India Code (`indiacode.gov.in`, DSpace REST API): central Acts, Rules, Regulations,
+  Notifications, Orders, Circulars, Ordinances, Statutes.
+- Waste-management pilot: documents researched by hand from MoEFCC, CPCB and state boards.
+- Planned: Gazette of India, PIB, myScheme, regulator websites, state legislation.
+
+## Running the data update by hand
+
+```bash
+python3 -I ingest/fetch_indiacode.py data/indiacode
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+```bash
+SUPABASE_URL=... SUPABASE_ANON_KEY=... INGEST_TOKEN=... python3 -I ingest/load_indiacode.py data/indiacode
+```
+
+The GitHub Actions workflow needs three repository secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY`
+and `INGEST_TOKEN` (the token stored in the database's `app_secrets` table).
+
+## Licence
+
+Code: MIT. Index data: CC BY 4.0. The underlying official documents belong to the Government of India.

@@ -1,0 +1,405 @@
+/* AskGov India — static front end (no build step).
+   Reads public data from Supabase's REST API. All data is escaped before rendering. */
+(function () {
+  "use strict";
+  const CFG = window.ASKGOV_CONFIG;
+  const view = document.getElementById("view");
+  const TYPES = ["Act", "Rules", "Amendment", "Regulations", "Notification", "Order", "Circular", "Guidelines", "SOP", "Scheme", "Policy", "Ordinance", "Draft", "FAQ", "Framework", "Other"];
+  const STATUSES = ["In force", "Amended", "Superseded", "Repealed", "Draft", "Unknown"];
+  const TRUST = {
+    verified: { label: "Verified copy", icon: "✔", text: "We fetched this document from an official government website, checked that it is the document named, and keep a saved copy in case the original link moves." },
+    official_listing: { label: "Official source", icon: "🏛", text: "Listed from an official government database (such as India Code). The link opens the government's own page for this document." },
+    needs_review: { label: "Being verified", icon: "⏳", text: "We know this document exists, but we have not yet confirmed an exact official link for it. Treat details here as provisional and check the official source." }
+  };
+  const TRUSTED_SUFFIX = [".gov.in", ".nic.in"];
+  const TRUSTED_EXACT = ["sansad.in", "rbi.org.in", "pfrda.org.in", "nabard.org", "sci.gov.in"];
+  let sectorsCache = null;
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const enc = encodeURIComponent;
+  const fmtNum = (n) => (n == null ? "–" : Number(n).toLocaleString("en-IN"));
+  function fmtDate(d) {
+    if (!d) return "";
+    const t = new Date(d + (d.length === 10 ? "T00:00:00" : ""));
+    return isNaN(t) ? esc(d) : t.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+  function hostOf(url) { try { return new URL(url).hostname.toLowerCase(); } catch (e) { return ""; } }
+  function isTrustedUrl(url) {
+    const h = hostOf(url);
+    if (!h) return false;
+    if (TRUSTED_EXACT.some((d) => h === d || h.endsWith("." + d))) return true;
+    return TRUSTED_SUFFIX.some((s) => h.endsWith(s));
+  }
+  function isHomepage(url) { try { const u = new URL(url); return (u.pathname === "/" || u.pathname === "") && !u.search; } catch (e) { return true; } }
+  function statusLabel(s) { return s === "Unknown" ? "Status not yet confirmed" : s; }
+
+  async function api(path, opts = {}) {
+    const headers = { apikey: CFG.supabaseKey, Accept: "application/json" };
+    if (opts.count) headers.Prefer = "count=exact";
+    if (opts.body) { headers["Content-Type"] = "application/json"; headers.Prefer = "return=minimal"; }
+    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/${path}`, {
+      method: opts.body ? "POST" : "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    if (!res.ok) throw new Error(`Request failed (${res.status})`);
+    if (opts.body) return null;
+    const data = await res.json();
+    if (opts.count) {
+      const cr = res.headers.get("content-range") || "";
+      const total = parseInt(cr.split("/")[1], 10);
+      return { data, total: isNaN(total) ? data.length : total };
+    }
+    return data;
+  }
+
+  async function getSectors() {
+    if (!sectorsCache) sectorsCache = await api("v_sector_counts?select=*&order=sort_order.asc");
+    return sectorsCache;
+  }
+
+  function parseHash() {
+    const h = location.hash.replace(/^#/, "") || "/";
+    const [path, qs] = h.split("?");
+    const params = new URLSearchParams(qs || "");
+    return { parts: path.split("/").filter(Boolean).map(decodeURIComponent), params };
+  }
+  function setHashParams(base, params) {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v !== "" && v != null) p.set(k, v);
+    const s = p.toString();
+    location.hash = base + (s ? "?" + s : "");
+  }
+  function setTitle(t) { document.title = t ? `${t} · AskGov India` : "AskGov India — Every official policy, in one place"; }
+  function showError(e) {
+    view.innerHTML = `<div class="empty pad"><p><strong>Something went wrong loading this page.</strong></p><p>${esc(e.message || e)}</p><p><button class="btn secondary" type="button" data-reload>Try again</button></p></div>`;
+  }
+
+  function badge(trust) {
+    const t = TRUST[trust];
+    return t ? `<span class="badge ${esc(trust)}" title="${esc(t.text)}">${t.icon} ${esc(t.label)}</span>` : "";
+  }
+  function card(p) {
+    const date = p.date_issued ? fmtDate(p.date_issued) : (p.year || "");
+    return `<a class="card" href="#/p/${enc(p.policy_id)}">
+      <div class="tags"><span class="tag">${esc(p.instrument_type)}</span>${badge(p.trust_level)}${p.status === "Repealed" || p.status === "Superseded" ? `<span class="badge status-${esc(p.status)}">${esc(p.status)}</span>` : ""}</div>
+      <h3>${esc(p.title)}</h3>
+      <div class="meta">${p.ministry ? `<span>${esc(p.ministry)}</span>` : ""}${date ? `<span>${esc(String(date))}</span>` : ""}${p.gazette_ref ? `<span>${esc(p.gazette_ref)}</span>` : ""}</div>
+    </a>`;
+  }
+  const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref";
+
+  function searchBox(q = "", big = false) {
+    return `<form class="search" role="search" data-search>
+      <label for="q" class="skip">Search policies</label>
+      <input id="q" name="q" type="search" value="${esc(q)}" placeholder="Search e.g. plastic waste, GST, startup, labour codes" autocomplete="off" ${big ? "autofocus" : ""}>
+      <button class="btn" type="submit">Search</button>
+    </form>`;
+  }
+
+  /* ---------- pages ---------- */
+  async function home() {
+    setTitle("");
+    view.innerHTML = `<section class="hero">
+        <h1>Every official policy,<br>in one place.</h1>
+        <p class="lead">Find Government of India Acts, Rules, Notifications and Guidelines by sector, with a direct link to the official source.</p>
+        ${searchBox("", true)}
+        <div class="suggest">
+          ${["Plastic waste", "GST", "Labour codes", "Startup", "Data protection", "Food safety", "Electricity", "Companies"].map((s) => `<a class="chip" href="#/search?q=${enc(s)}">${esc(s)}</a>`).join("")}
+        </div>
+      </section>
+      <div class="stats" id="stats"></div>
+      <h2 class="section">Browse by sector</h2>
+      <div class="sector-grid" id="sectors"><p class="muted">Loading sectors…</p></div>
+      <h2 class="section">Recently issued</h2>
+      <div class="list" id="recent"><p class="muted">Loading…</p></div>`;
+    try {
+      const [stats, sectors, recent] = await Promise.all([
+        api("v_stats?select=*"),
+        getSectors(),
+        api(`policies?select=${LIST_COLS}&date_issued=lte.${new Date().toISOString().slice(0, 10)}&order=date_issued.desc.nullslast&limit=6`)
+      ]);
+      const s = stats[0] || {};
+      document.getElementById("stats").innerHTML = `
+        <div class="stat"><b>${fmtNum(s.total)}</b><span>official documents listed</span></div>
+        <div class="stat"><b>${fmtNum(sectors.length)}</b><span>sectors</span></div>
+        <div class="stat"><b>${fmtNum(s.ministries)}</b><span>ministries covered</span></div>
+        <div class="stat"><b>${fmtNum((s.verified || 0) + (s.official || 0))}</b><span>with an official link</span></div>`;
+      document.getElementById("sectors").innerHTML = sectorGrid(sectors);
+      document.getElementById("recent").innerHTML = recent.map(card).join("") || `<div class="empty">Nothing yet.</div>`;
+    } catch (e) { showError(e); }
+  }
+
+  function sectorGrid(sectors) {
+    return sectors.map((s) => `<a class="sector" href="#/sector/${enc(s.sector_id)}">
+        <span class="ico" aria-hidden="true">${esc(s.icon || "📄")}</span>
+        <span><h3>${esc(s.name)}</h3><p>${esc(s.description || "")}</p><span class="count">${fmtNum(s.policy_count)} documents</span></span>
+      </a>`).join("");
+  }
+
+  async function sectorsPage() {
+    setTitle("All sectors");
+    view.innerHTML = `<p class="crumbs"><a href="#/">Home</a> › Sectors</p><h1 class="page-title">All sectors</h1>
+      <p class="muted">A document can belong to more than one sector, for example a rule on battery waste sits under both Waste Management and Environment.</p>
+      <div class="sector-grid" id="sectors" style="margin-top:16px"><p class="muted">Loading…</p></div>`;
+    try { document.getElementById("sectors").innerHTML = sectorGrid(await getSectors()); } catch (e) { showError(e); }
+  }
+
+  async function listing(mode, id, params) {
+    const page = Math.max(1, parseInt(params.get("page") || "1", 10));
+    const f = {
+      q: params.get("q") || "", type: params.get("type") || "", ministry: params.get("ministry") || "",
+      status: params.get("status") || "", trust: params.get("trust") || "", sub: params.get("sub") || "", sort: params.get("sort") || "newest"
+    };
+    let sector = null, subs = [], ministries = [];
+    try {
+      if (mode === "sector") {
+        const sectors = await getSectors();
+        sector = sectors.find((s) => s.sector_id === id);
+        if (!sector) { view.innerHTML = `<div class="empty pad">Sector not found. <a href="#/sectors">See all sectors</a></div>`; return; }
+        [subs, ministries] = await Promise.all([
+          api(`sub_sectors?select=*&sector_id=eq.${enc(id)}&order=sort_order.asc`),
+          api(`v_sector_ministries?select=ministry,n&sector_id=eq.${enc(id)}&order=n.desc&limit=60`)
+        ]);
+      }
+    } catch (e) { showError(e); return; }
+
+    const base = mode === "sector" ? `#/sector/${enc(id)}` : "#/search";
+    setTitle(mode === "sector" ? sector.name : (f.q ? `Search: ${f.q}` : "Search"));
+    const heading = mode === "sector"
+      ? `<p class="crumbs"><a href="#/">Home</a> › <a href="#/sectors">Sectors</a> › ${esc(sector.name)}</p><h1 class="page-title">${esc(sector.icon || "")} ${esc(sector.name)}</h1><p class="muted">${esc(sector.description || "")}</p>`
+      : `<p class="crumbs"><a href="#/">Home</a> › Search</p><h1 class="page-title">${f.q ? `Results for “${esc(f.q)}”` : "Search all policies"}</h1>`;
+
+    const opt = (vals, cur, all) => `<option value="">${all}</option>` + vals.map((v) => {
+      const val = typeof v === "string" ? v : v.value, lab = typeof v === "string" ? v : v.label;
+      return `<option value="${esc(val)}" ${val === cur ? "selected" : ""}>${esc(lab)}</option>`;
+    }).join("");
+
+    view.innerHTML = `${heading}
+      <div style="margin-top:14px">${searchBox(f.q)}</div>
+      ${subs.length ? `<div class="suggest" style="justify-content:flex-start">${[{ sub_sector_id: "", name: "All" }, ...subs].map((s) => `<button class="chip" data-sub="${esc(s.sub_sector_id)}" aria-pressed="${s.sub_sector_id === f.sub}">${esc(s.name)}</button>`).join("")}</div>` : ""}
+      <div class="layout">
+        <details class="filters" aria-label="Filters" ${window.innerWidth > 860 || f.type || f.ministry || f.status || f.trust ? "open" : ""}>
+          <summary>Filters &amp; sorting</summary>
+          <label for="f-type">Document type</label><select id="f-type" data-f="type">${opt(TYPES, f.type, "All types")}</select>
+          ${ministries.length ? `<label for="f-ministry">Ministry</label><select id="f-ministry" data-f="ministry">${opt(ministries.map((m) => ({ value: m.ministry, label: `${m.ministry} (${m.n})` })), f.ministry, "All ministries")}</select>` : ""}
+          <label for="f-status">Status</label><select id="f-status" data-f="status">${opt(STATUSES.map((s) => ({ value: s, label: statusLabel(s) })), f.status, "Any status")}</select>
+          <label for="f-trust">Verification</label><select id="f-trust" data-f="trust">${opt(Object.entries(TRUST).map(([k, v]) => ({ value: k, label: v.label })), f.trust, "Any")}</select>
+          <label for="f-sort">Sort by</label><select id="f-sort" data-f="sort">${opt([{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }, { value: "az", label: "Title A–Z" }], f.sort, "Newest first").replace('<option value="">Newest first</option>', "")}</select>
+          <p style="margin:14px 0 0"><a href="${base}${f.q ? "?q=" + enc(f.q) : ""}">Clear filters</a></p>
+        </details>
+        <section>
+          <div class="results-head"><p class="muted" id="count" style="margin:0">Loading…</p></div>
+          <div class="list" id="results"></div>
+          <div class="pager" id="pager"></div>
+        </section>
+      </div>`;
+
+    const go = (changes) => setHashParams(base, Object.assign({}, f, { page: "" }, changes));
+    view.querySelectorAll("[data-f]").forEach((el) => el.addEventListener("change", () => go({ [el.dataset.f]: el.value })));
+    view.querySelectorAll("[data-sub]").forEach((el) => el.addEventListener("click", () => go({ sub: el.dataset.sub })));
+
+    const q = [`select=${LIST_COLS}`];
+    if (mode === "sector") q.push(`sector_ids=cs.${enc("{" + id + "}")}`);
+    if (f.sub) q.push(`sub_sector_ids=cs.${enc("{" + f.sub + "}")}`);
+    if (f.type) q.push(`instrument_type=eq.${enc(f.type)}`);
+    if (f.ministry) q.push(`ministry=eq.${enc(f.ministry)}`);
+    if (f.status) q.push(`status=eq.${enc(f.status)}`);
+    if (f.trust) q.push(`trust_level=eq.${enc(f.trust)}`);
+    q.push("order=" + ({ newest: "date_issued.desc.nullslast,year.desc.nullslast", oldest: "date_issued.asc.nullslast,year.asc.nullslast", az: "title.asc" }[f.sort] || "date_issued.desc.nullslast"));
+    q.push(`limit=${CFG.pageSize}`, `offset=${(page - 1) * CFG.pageSize}`);
+
+    try {
+      let res;
+      if (f.q) {
+        res = await api(`policies?${q.join("&")}&search=wfts(english).${enc(f.q)}`, { count: true });
+        if (res.total === 0) {
+          const words = f.q.trim().split(/\s+/).slice(0, 5).map((w) => `title.ilike.*${w.replace(/[,()*]/g, "")}*`);
+          res = await api(`policies?${q.join("&")}&and=(${enc(words.join(","))})`, { count: true });
+        }
+      } else {
+        res = await api(`policies?${q.join("&")}`, { count: true });
+      }
+      const { data, total } = res;
+      const from = total ? (page - 1) * CFG.pageSize + 1 : 0, to = Math.min(total, page * CFG.pageSize);
+      document.getElementById("count").textContent = total ? `Showing ${fmtNum(from)}–${fmtNum(to)} of ${fmtNum(total)} documents` : "No documents found";
+      document.getElementById("results").innerHTML = data.map(card).join("") ||
+        `<div class="empty"><p>No documents match these filters.</p><p>Know of an official policy we are missing? <a href="#/report?type=missing_policy">Tell us</a>.</p></div>`;
+      const pages = Math.ceil(total / CFG.pageSize);
+      if (pages > 1) {
+        const link = (p, label, dis) => dis ? `<button class="btn secondary" disabled>${label}</button>` : `<a class="btn secondary" href="${base}?${new URLSearchParams(Object.fromEntries(Object.entries(Object.assign({}, f, { page: String(p) })).filter(([, v]) => v)))}">${label}</a>`;
+        document.getElementById("pager").innerHTML = `${link(page - 1, "← Previous", page <= 1)}<span class="muted">Page ${page} of ${fmtNum(pages)}</span>${link(page + 1, "Next →", page >= pages)}`;
+      }
+    } catch (e) { showError(e); }
+  }
+
+  async function policyPage(id) {
+    view.innerHTML = `<p class="muted pad">Loading…</p>`;
+    let p;
+    try {
+      const rows = await api(`policies?policy_id=eq.${enc(id)}&select=*`);
+      p = rows[0];
+    } catch (e) { showError(e); return; }
+    if (!p) { view.innerHTML = `<div class="empty pad">This document was not found. <a href="#/">Go home</a></div>`; return; }
+    setTitle(p.title);
+    const sectors = await getSectors().catch(() => []);
+    const secNames = (p.sector_ids || []).map((s) => sectors.find((x) => x.sector_id === s)).filter(Boolean);
+    const v = p.verification || {};
+    const trusted = p.official_url && isTrustedUrl(p.official_url);
+    const homepageOnly = trusted && isHomepage(p.official_url);
+    const t = TRUST[p.trust_level] || TRUST.needs_review;
+
+    let linkHtml = "";
+    if (trusted && !homepageOnly) {
+      linkHtml += `<a class="btn" href="${esc(p.official_url)}" target="_blank" rel="noopener noreferrer">Open official source ↗</a>
+        <p class="muted" style="font-size:13px;margin:0">Opens ${esc(hostOf(p.official_url))}${p.trust_level === "needs_review" ? " · this link is still being confirmed" : ""}</p>`;
+    } else {
+      linkHtml += `<p style="margin:0">${homepageOnly ? "We have only found the issuing body's main website for this document so far." : "The only copy we have found so far is on a non-government website, so we do not link to it."} We are locating the official copy.</p>
+        <a class="btn secondary" href="https://egazette.gov.in/" target="_blank" rel="noopener noreferrer">Search the Gazette of India ↗</a>`;
+    }
+    if (p.saved_copy_url && p.trust_level === "verified") {
+      linkHtml += `<a class="btn secondary" href="${esc(p.saved_copy_url)}" target="_blank" rel="noopener noreferrer">Open saved copy</a>`;
+    }
+
+    view.innerHTML = `
+      <p class="crumbs"><a href="#/">Home</a> › ${secNames[0] ? `<a href="#/sector/${enc(secNames[0].sector_id)}">${esc(secNames[0].name)}</a> › ` : ""}Document</p>
+      <div class="tags"><span class="tag">${esc(p.instrument_type)}</span>${badge(p.trust_level)}</div>
+      <h1 class="page-title" style="margin-top:8px">${esc(p.title)}</h1>
+      <div class="doc">
+        <div>
+          <div class="panel">
+            <h2>Key facts</h2>
+            <dl class="facts">
+              <dt>Type</dt><dd>${esc(p.instrument_type)}</dd>
+              <dt>Status</dt><dd class="status-${esc(p.status)}">${esc(statusLabel(p.status))}</dd>
+              ${p.ministry ? `<dt>Ministry</dt><dd>${esc(p.ministry)}</dd>` : ""}
+              ${p.issuing_body && p.issuing_body !== p.ministry ? `<dt>Issued by</dt><dd>${esc(p.issuing_body)}</dd>` : ""}
+              ${p.gazette_ref ? `<dt>Reference no.</dt><dd>${esc(p.gazette_ref)}</dd>` : ""}
+              ${p.date_issued ? `<dt>Date issued</dt><dd>${fmtDate(p.date_issued)}</dd>` : (p.year ? `<dt>Year</dt><dd>${esc(p.year)}</dd>` : "")}
+              ${p.effective_date ? `<dt>In force from</dt><dd>${fmtDate(p.effective_date)}</dd>` : ""}
+              ${secNames.length ? `<dt>Sectors</dt><dd>${secNames.map((s) => `<a href="#/sector/${enc(s.sector_id)}">${esc(s.name)}</a>`).join(", ")}</dd>` : ""}
+              <dt>Made under</dt><dd id="parent">${p.parent_policy_id ? "Loading…" : (v.parent_act_name ? esc(v.parent_act_name) : "—")}</dd>
+            </dl>
+          </div>
+          ${p.summary ? `<div class="panel"><h2>Summary</h2><p class="summary" style="margin:0">${esc(p.summary)}</p><p class="muted" style="font-size:13px;margin:10px 0 0">${p.source_system === "indiacode" ? "Summary as published on India Code." : "Summary prepared for this index. Rely on the official text."}</p></div>` : ""}
+          <div class="panel" id="children-panel" hidden><h2 id="children-title">Rules, notifications and amendments under this</h2><div class="list" id="children"></div></div>
+        </div>
+        <aside>
+          <div class="panel"><h2>Read the document</h2><div class="actions">${linkHtml}</div></div>
+          <div class="panel">
+            <h2>How much can I trust this?</h2>
+            <div class="trust-box ${esc(p.trust_level)}"><strong>${t.icon} ${esc(t.label)}.</strong> ${esc(t.text)}
+              ${v.review_note ? `<p style="margin:8px 0 0"><strong>Note:</strong> ${esc(v.review_note)}</p>` : ""}</div>
+            <p class="muted" style="font-size:13px">Source: ${esc(v.source || (p.source_system === "pilot" ? "Researched for the waste-management pilot" : p.source_system || ""))}${p.last_checked_at ? ` · Last checked ${fmtDate(p.last_checked_at.slice(0, 10))}` : ""}</p>
+            <a class="btn secondary" href="#/report?id=${enc(p.policy_id)}">Report a problem with this page</a>
+          </div>
+        </aside>
+      </div>`;
+
+    try {
+      const tasks = [api(`policies?parent_policy_id=eq.${enc(p.policy_id)}&select=${LIST_COLS}&order=date_issued.desc.nullslast&limit=50`, { count: true })];
+      if (p.parent_policy_id) tasks.push(api(`policies?policy_id=eq.${enc(p.parent_policy_id)}&select=policy_id,title`));
+      const [kids, parent] = await Promise.all(tasks);
+      if (p.parent_policy_id) {
+        document.getElementById("parent").innerHTML = parent && parent[0] ? `<a href="#/p/${enc(parent[0].policy_id)}">${esc(parent[0].title)}</a>` : esc(v.parent_act_name || "—");
+      }
+      if (kids.total > 0) {
+        document.getElementById("children-panel").hidden = false;
+        document.getElementById("children-title").textContent = `Rules, notifications and amendments made under this (${kids.total.toLocaleString("en-IN")})`;
+        document.getElementById("children").innerHTML = kids.data.map(card).join("") + (kids.total > 50 ? `<p class="muted">Showing the 50 most recent.</p>` : "");
+      }
+    } catch (e) { /* non-critical */ }
+  }
+
+  function aboutPage() {
+    setTitle("How we verify");
+    view.innerHTML = `<div class="prose">
+      <p class="crumbs"><a href="#/">Home</a> › How we verify</p>
+      <h1 class="page-title">How we verify</h1>
+      <p>AskGov India is an independent, free index of official Government of India policies. It is not a government website and does not replace the official text. Its job is to help you find the right official document quickly and see whether it is current.</p>
+      <h2>Where listings come from</h2>
+      <ul>
+        <li><strong>India Code</strong> (indiacode.gov.in), the Legislative Department's official repository of central Acts, Rules, Regulations, Notifications, Orders and Circulars.</li>
+        <li><strong>Ministry and regulator websites</strong> for guidelines, SOPs and FAQs that are not published on India Code.</li>
+        <li><strong>The Gazette of India</strong> (egazette.gov.in) and PIB for new notifications. Being added.</li>
+      </ul>
+      <h2>Our rules</h2>
+      <ol>
+        <li><strong>Government sources only.</strong> We only link to government websites (addresses ending in .gov.in or .nic.in, plus a short named list such as rbi.org.in and sansad.in). If the only copy we have found is on a private website, we say so and do not link to it.</li>
+        <li><strong>The exact document.</strong> A link has to open the document named, not an FAQ, a press release or a homepage. Links that don't yet meet this are marked <span class="badge needs_review">⏳ Being verified</span>.</li>
+        <li><strong>Visible status.</strong> Each document shows whether it is in force, amended, superseded or repealed, or that its status is not yet confirmed.</li>
+        <li><strong>Public corrections.</strong> Anyone can report a broken link, a wrong document or a missing policy. Reports are reviewed before anything changes.</li>
+      </ol>
+      <h2>What the badges mean</h2>
+      ${Object.entries(TRUST).map(([k, v]) => `<p>${badge(k)} ${esc(v.text)}</p>`).join("")}
+      <h2>How it stays up to date</h2>
+      <p>An automated job checks the official sources every week, adds newly published documents, updates status changes and re-checks links. The date of the last check appears at the bottom of every page.</p>
+      <h2>Open data</h2>
+      <p>This is a digital public good: the code is open source and the index is free to reuse with attribution. The official documents remain the property of the Government of India.</p>
+      <h2>Not legal advice</h2>
+      <p>Summaries and tags are there to help you find documents. Always read the official text, and consult a qualified professional before acting on it.</p>
+    </div>`;
+  }
+
+  function reportPage(params) {
+    setTitle("Report an issue");
+    const id = params.get("id") || "";
+    const type = params.get("type") || (id ? "broken_link" : "missing_policy");
+    view.innerHTML = `<div class="prose">
+      <p class="crumbs"><a href="#/">Home</a> › Report an issue</p>
+      <h1 class="page-title">Report an issue</h1>
+      <p class="muted">Tell us about a broken link, a wrong document, an outdated status, or an official policy we are missing. Please don't include personal information.</p>
+      <form id="report" class="panel" novalidate>
+        <div class="form-row"><label for="r-type">What is the problem?</label>
+          <select id="r-type" name="issue_type">
+            ${[["broken_link", "The link is broken"], ["wrong_document", "The link opens the wrong document"], ["outdated", "It is outdated, amended or repealed"], ["wrong_category", "It is in the wrong sector"], ["missing_policy", "An official policy is missing"], ["other", "Something else"]].map(([v, l]) => `<option value="${v}" ${v === type ? "selected" : ""}>${l}</option>`).join("")}
+          </select></div>
+        <div class="form-row"><label for="r-id">Document (if any)</label><input id="r-id" name="policy_id" type="text" value="${esc(id)}" placeholder="Filled in automatically from a document page"></div>
+        <div class="form-row"><label for="r-msg">Details</label><textarea id="r-msg" name="message" maxlength="2000" required placeholder="For a missing policy, include its name and, if you have it, the official link or notification number."></textarea></div>
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn" type="submit">Send report</button>
+        <div id="r-out" style="margin-top:12px"></div>
+      </form></div>`;
+    document.getElementById("report").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.target), out = document.getElementById("r-out");
+      if (fd.get("website")) return;
+      const msg = String(fd.get("message") || "").trim();
+      if (msg.length < 5) { out.innerHTML = `<div class="err-msg">Please add a few words of detail.</div>`; return; }
+      try {
+        await api("issue_reports", { body: { issue_type: fd.get("issue_type"), policy_id: String(fd.get("policy_id") || "").slice(0, 200) || null, message: msg.slice(0, 2000), page_url: location.href.slice(0, 500), status: "open" } });
+        ev.target.reset();
+        out.innerHTML = `<div class="ok-msg">Thank you. Your report has been received and will be reviewed.</div>`;
+      } catch (e) { out.innerHTML = `<div class="err-msg">Could not send the report right now. Please try again later.</div>`; }
+    });
+  }
+
+  /* ---------- router ---------- */
+  async function route() {
+    const { parts, params } = parseHash();
+    window.scrollTo(0, 0);
+    try {
+      if (!parts.length) await home();
+      else if (parts[0] === "sectors") await sectorsPage();
+      else if (parts[0] === "sector" && parts[1]) await listing("sector", parts[1], params);
+      else if (parts[0] === "search") await listing("search", null, params);
+      else if (parts[0] === "p" && parts[1]) await policyPage(parts[1]);
+      else if (parts[0] === "about") aboutPage();
+      else if (parts[0] === "report") reportPage(params);
+      else view.innerHTML = `<div class="empty pad">Page not found. <a href="#/">Go home</a></div>`;
+    } catch (e) { showError(e); }
+    document.getElementById("main").focus({ preventScroll: true });
+  }
+
+  document.addEventListener("submit", (ev) => {
+    if (!ev.target.matches("[data-search]")) return;
+    ev.preventDefault();
+    const q = new FormData(ev.target).get("q").toString().trim();
+    if (q) location.hash = "#/search?q=" + enc(q);
+  });
+  document.addEventListener("click", (ev) => { if (ev.target.closest("[data-reload]")) location.reload(); });
+  window.addEventListener("hashchange", route);
+  route();
+  api("v_last_run?select=finished_at&order=finished_at.desc&limit=1").then((r) => {
+    if (r[0]) document.getElementById("footer-updated").textContent = "Sources last checked " + fmtDate(r[0].finished_at.slice(0, 10));
+  }).catch(() => {});
+})();

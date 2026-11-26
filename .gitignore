@@ -1,5 +1,4 @@
-node_modules
-dist
-.netlify
+data/
+*.log
+__pycache__/
 .env
-*.local
