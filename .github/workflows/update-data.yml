@@ -11,7 +11,7 @@ permissions:
 jobs:
   indiacode:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,9 @@ jobs:
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
         run: |
           python3 -I ingest/check_secrets.py
-      - name: Download India Code listings
+      - name: Download India Code listings (central and all states)
+        env:
+          STATES: "1"
         run: python3 -I ingest/fetch_indiacode.py data/indiacode
       - name: Upload to database
         env:

@@ -1,0 +1,758 @@
+{
+ "Andaman and Nicobar Islands": {
+  "uuid": "aa4dba27-9551-49ed-92de-b3b32b5b0333",
+  "collections": {
+   "Acts": "86d0a325-91b4-495d-adee-2ab352e43dab",
+   "Circular": "44396337-300a-455a-9429-9719132971d1",
+   "Notification": "f9579f91-9e46-4527-be8f-189abb6155c0",
+   "Order": "92a8d20f-e755-493f-937a-b4adc38b42a6",
+   "Ordinance": "2878ebf7-4b2a-4851-8626-b1606cd17519",
+   "Regulation": "ee280945-c806-42c7-8d62-e9a343e6d4d6",
+   "Rule": "03a43989-3d46-4b38-ba00-13efb3351607"
+  },
+  "counts": {
+   "Acts": 70,
+   "Circular": 4,
+   "Notification": 102,
+   "Order": 3,
+   "Ordinance": 0,
+   "Regulation": 35,
+   "Rule": 67
+  }
+ },
+ "Andhra Pradesh": {
+  "uuid": "bd41570a-ba81-4bef-987c-20a1cda1689f",
+  "collections": {
+   "Acts": "42473c6a-4519-4ba0-b3cf-48c944e4df4d",
+   "Circular": "2bcb11ff-3939-49eb-b0f6-d81986f8abb4",
+   "Notification": "47250897-74f2-4c3e-ac26-45d9427efeb0",
+   "Order": "3dbb8447-71a2-4611-989a-7726eac9e7fd",
+   "Ordinance": "b4f70745-4a0c-4289-ab4c-db3bb34c875b",
+   "Regulation": "2444ab02-82f0-46b0-9542-bda2798bebf7",
+   "Rule": "3dfd55f7-a2bc-4e2b-b796-a1555c7f778d"
+  },
+  "counts": {
+   "Acts": 256,
+   "Circular": 0,
+   "Notification": 0,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 0,
+   "Rule": 0
+  }
+ },
+ "Arunachal Pradesh": {
+  "uuid": "37fc613b-7fef-4e7e-a87b-fc96d394c5ff",
+  "collections": {
+   "Acts": "d548c06e-8a96-4218-9549-19ea4ed147fb",
+   "Circular": "2b21570a-cf61-448d-8efb-128ad2e584f7",
+   "Notification": "117c314b-7695-439e-827a-aa97fe45daac",
+   "Order": "a7254d72-db55-4141-84cd-643931868cbc",
+   "Ordinance": "65755324-3efe-48a8-9015-bad2906a9ee0",
+   "Regulation": "3bbf8fd8-85b8-4a81-9cb2-f8b061d4dad0",
+   "Rule": "5e33e6d8-c45b-49dd-adad-592d34205250"
+  },
+  "counts": {
+   "Acts": 149,
+   "Circular": 2,
+   "Notification": 135,
+   "Order": 6,
+   "Ordinance": 4,
+   "Regulation": 0,
+   "Rule": 86
+  }
+ },
+ "Assam": {
+  "uuid": "0b5fa463-16d8-4694-8755-acbc6558b7ed",
+  "collections": {
+   "Acts": "fd57fc24-15ff-463b-815d-42aaef0ebfbb",
+   "Circular": "8efe6e8b-c756-44b6-86fb-1f3553df7a8a",
+   "Notification": "2b3be673-f580-461b-bac2-fb73ecfe73f6",
+   "Order": "c29c58b9-4a20-494c-8883-8a66a6371087",
+   "Ordinance": "be84367d-0b45-4518-8a7f-62237e4c36e2",
+   "Regulation": "6b03704f-82c7-4de7-8239-95021713db4c",
+   "Rule": "f338f53a-03d2-4e2c-b50f-8c4ef8c6abf9"
+  },
+  "counts": {
+   "Acts": 1128,
+   "Circular": 0,
+   "Notification": 0,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 0,
+   "Rule": 48
+  }
+ },
+ "Bihar": {
+  "uuid": "374b519b-fe97-474e-898d-31b55a6ead70",
+  "collections": {
+   "Acts": "393e3d1f-99f7-4561-b80e-5230aac18403",
+   "Circular": "7ae93493-1621-47b5-993c-6000fab3416a",
+   "Notification": "d01e800c-53fa-41ec-a2fb-9d2e9840aa4b",
+   "Order": "c06b1698-906f-4bfd-a32a-9391493aa9e7",
+   "Ordinance": "2e80d8ad-b1fe-4522-95ea-e14860c79d78",
+   "Regulation": "47ffa47c-bd1d-4ad7-be6d-9c70e9295815",
+   "Rule": "697bd917-fbd1-4aab-8679-a22838ab9f04"
+  },
+  "counts": {
+   "Acts": 334,
+   "Circular": 34,
+   "Notification": 590,
+   "Order": 18,
+   "Ordinance": 6,
+   "Regulation": 33,
+   "Rule": 286
+  }
+ },
+ "Chandigarh": {
+  "uuid": "412d78e1-9110-411f-b5b4-537f4da907f1",
+  "collections": {
+   "Acts": "52e82145-f958-466c-ac43-81e5666b016f",
+   "Circular": "19a5cd32-80b1-4283-b73e-0d1a2f60f367",
+   "Notification": "083c2177-1795-4c5d-b8f9-06c254b2bf76",
+   "Order": "5f01d901-e6a6-4c60-8d62-3c5bfda4b56b",
+   "Ordinance": "3195891f-45a5-4ebd-bb5f-6974642f2f06",
+   "Regulation": "13016424-48f6-42ce-8b61-da9c39baa79b",
+   "Rule": "0f8727d6-e2cb-45e5-98e1-045973e4347c"
+  },
+  "counts": {
+   "Acts": 263,
+   "Circular": 0,
+   "Notification": 416,
+   "Order": 68,
+   "Ordinance": 0,
+   "Regulation": 50,
+   "Rule": 223
+  }
+ },
+ "Chhattisgarh": {
+  "uuid": "ea554ae4-28f2-4981-a7c3-7e4b07da4d67",
+  "collections": {
+   "Acts": "24bd1bfe-0436-471f-8450-66eb66150c6b",
+   "Circular": "e9395fe5-a771-48f8-919a-574accf2b474",
+   "Notification": "bc339ca7-e18a-4972-af5a-bf3519512568",
+   "Order": "c9841e24-6ec9-4281-886b-eeced5a74f2f",
+   "Ordinance": "46f54640-3a0d-40b8-8b85-56ff8da606fa",
+   "Regulation": "b0a55293-2b53-4109-a88b-8b7c3717eaf5",
+   "Rule": "7f6c33fa-b0d7-485c-adc3-865bf0a96911"
+  },
+  "counts": {
+   "Acts": 523,
+   "Circular": 93,
+   "Notification": 638,
+   "Order": 105,
+   "Ordinance": 14,
+   "Regulation": 115,
+   "Rule": 568
+  }
+ },
+ "Dadra and Nagar Haveli and Daman and Diu": {
+  "uuid": "f88fc48f-31cf-444f-82b1-34a5c918e3c3",
+  "collections": {
+   "Acts": "15a36246-53e9-4a6e-8ea7-18d5251b5084",
+   "Circular": "859b46ed-1233-4143-b40e-dddbd1b24387",
+   "Notification": "c74a3781-ffc5-48c4-b302-10090d0f5e5e",
+   "Order": "8894d602-29bd-4f99-b8cd-6c936622cb35",
+   "Ordinance": "29323cf1-e998-4220-922d-b76a97361dcc",
+   "Regulation": "60aa0850-11fe-4663-9811-c757e7f8afd8",
+   "Rule": "42b34ab5-7293-44b8-8c9d-c9b2ae7eb244"
+  },
+  "counts": {
+   "Acts": 228,
+   "Circular": 0,
+   "Notification": 103,
+   "Order": 20,
+   "Ordinance": 0,
+   "Regulation": 49,
+   "Rule": 65
+  }
+ },
+ "Delhi": {
+  "uuid": "3669f28b-fc9d-4d11-8f50-ae6a9040aea6",
+  "collections": {
+   "Acts": "fab45c37-d2d4-4719-818a-b6358754e5a4",
+   "Circular": "0575043e-ed49-4af9-a049-369e4de2f1fa",
+   "Notification": "6215ed7a-e2ae-46e4-b23a-901f16f3bdc8",
+   "Order": "e85b9825-47e5-4dd6-ad20-5842195c60b4",
+   "Ordinance": "dd4d3f45-36c3-4169-bc5d-578ef4663905",
+   "Regulation": "c590661f-a83d-4c0f-ac77-f6f489692bff",
+   "Rule": "021a68fd-47d5-459d-86f3-6323dbacafc5"
+  },
+  "counts": {
+   "Acts": 142,
+   "Circular": 463,
+   "Notification": 1260,
+   "Order": 383,
+   "Ordinance": 3,
+   "Regulation": 49,
+   "Rule": 78
+  }
+ },
+ "Goa": {
+  "uuid": "5787502c-6e12-4733-88e3-ec8a9844a0c8",
+  "collections": {
+   "Acts": "c2a07a3c-ea2e-4041-ac66-df0760fbd3e8",
+   "Circular": "822e7830-c0e2-4092-ad62-a3ce0b20cd1f",
+   "Notification": "145cbb31-dd19-44ba-b92f-c652f4a549ba",
+   "Order": "77c7b017-2c46-4e9e-af56-8277cc0ccd20",
+   "Ordinance": "5308f5c7-0f67-4a9d-bf73-9dc93549d3b1",
+   "Regulation": "8eff4551-6778-4f94-9e54-e4c6907bd009",
+   "Rule": "ad6f9443-2d2d-4d76-abaf-9f3a9202040f"
+  },
+  "counts": {
+   "Acts": 184,
+   "Circular": 1,
+   "Notification": 124,
+   "Order": 18,
+   "Ordinance": 0,
+   "Regulation": 3,
+   "Rule": 57
+  }
+ },
+ "Gujarat": {
+  "uuid": "298a0601-b69d-4a07-9d0b-1fe30a6012bc",
+  "collections": {
+   "Acts": "3462be4c-8ad3-4e62-b346-5ada678cb832",
+   "Circular": "6f96c8c5-653d-4ecb-b873-a42272ae3e80",
+   "Notification": "8f738c55-797a-4cb3-9ca4-0bdc877a2154",
+   "Order": "479a0648-812d-4856-ae85-8efef8e217c0",
+   "Ordinance": "841a7d62-87ce-4162-ae45-d5b4c8cbace3",
+   "Regulation": "3d68aeb1-9257-456d-847c-554e186f089f",
+   "Rule": "3ebeaf96-a255-4564-9ba1-8e2db0d4b7a7"
+  },
+  "counts": {
+   "Acts": 246,
+   "Circular": 4,
+   "Notification": 88,
+   "Order": 3,
+   "Ordinance": 1,
+   "Regulation": 3,
+   "Rule": 31
+  }
+ },
+ "Haryana": {
+  "uuid": "c1328da3-1cca-4124-b94b-e1ac407b764a",
+  "collections": {
+   "Acts": "9903d06c-ff3b-4467-b463-3ad5dbfe200d",
+   "Circular": "7db6bfb4-4b3c-4231-bebf-91de246701dd",
+   "Notification": "3ce83c40-7aff-4ab4-8c21-b72d06b1d4c0",
+   "Order": "9e8c487c-1f44-4d84-8954-409656d6e4ed",
+   "Ordinance": "abb120cb-2e95-47f8-852f-74a909b426b1",
+   "Regulation": "351019d5-a0ef-4678-abe3-d26d92e67711",
+   "Rule": "7ab0942d-776a-4445-84c1-f88e02b95385"
+  },
+  "counts": {
+   "Acts": 272,
+   "Circular": 11,
+   "Notification": 1698,
+   "Order": 43,
+   "Ordinance": 7,
+   "Regulation": 28,
+   "Rule": 223
+  }
+ },
+ "Himachal Pradesh": {
+  "uuid": "2f5dfe13-848a-4494-a0d2-256792bc5344",
+  "collections": {
+   "Acts": "f086eea6-73be-425f-a857-ee690fdd7cdb",
+   "Circular": "c186a5ee-1ef8-4927-ae7e-e223f2699595",
+   "Notification": "82df041f-3233-4b16-858a-c0552a05738e",
+   "Order": "6df60971-df2c-4f2d-bb21-f4fbcbae0096",
+   "Ordinance": "360072de-6074-4efe-bac2-904dc046b84e",
+   "Regulation": "45aafcf6-e4b8-491e-baef-982c1aded7f1",
+   "Rule": "73d3cbc1-70f5-4fd8-859d-38fed1c9615d"
+  },
+  "counts": {
+   "Acts": 271,
+   "Circular": 0,
+   "Notification": 3,
+   "Order": 4,
+   "Ordinance": 4,
+   "Regulation": 40,
+   "Rule": 51
+  }
+ },
+ "Jammu and Kashmir": {
+  "uuid": "e3af9c56-7593-4fec-9ea7-d44c3e360447",
+  "collections": {
+   "Acts": "69319435-db60-4e4e-890c-cec006f27790",
+   "Circular": "e6cfee3f-eaf6-44dc-a4ae-552a1c49053c",
+   "Notification": "574d1990-ecf4-4bac-94ac-26d21f3769c6",
+   "Order": "2fc36ecd-91bc-4da1-8758-e363d279c50d",
+   "Ordinance": "ca9d492c-ead5-4cf9-ba10-6ea5155062a6",
+   "Regulation": "985e83da-3635-4879-8764-b3973500ed6f",
+   "Rule": "4f6cbcbf-ca28-40e5-9421-381ecf51dc22"
+  },
+  "counts": {
+   "Acts": 132,
+   "Circular": 0,
+   "Notification": 0,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 0,
+   "Rule": 33
+  }
+ },
+ "Jharkhand": {
+  "uuid": "d38a1b83-a1d9-424c-97a9-63144b4e7611",
+  "collections": {
+   "Acts": "bd4ae9d1-725e-445f-be29-d2ba9756e2f3",
+   "Circular": "bb5e5b5c-de0a-4437-86cc-35a2e8e89811",
+   "Notification": "2b05cf54-a7e3-4ecd-97b7-7dcd9c7e582f",
+   "Order": "3a681422-fcc0-4d75-9b88-1f992d330f47",
+   "Ordinance": "d68d1bd6-1c8e-445b-8fbe-e9b8249fa873",
+   "Regulation": "6db11bfb-fe24-4ea1-bb06-ece4d50a5478",
+   "Rule": "256aa547-8473-40d2-b476-f42af7f9e9c4"
+  },
+  "counts": {
+   "Acts": 161,
+   "Circular": 8,
+   "Notification": 588,
+   "Order": 35,
+   "Ordinance": 4,
+   "Regulation": 15,
+   "Rule": 93
+  }
+ },
+ "Karnataka": {
+  "uuid": "a273b32e-ea24-4b73-ae62-7b0fd613c5e3",
+  "collections": {
+   "Acts": "960261cd-2b69-4ed0-916f-c52423f1253d",
+   "Circular": "e0f0cf81-6b2c-4a19-88ab-5053430dff8f",
+   "Notification": "0aa98fc2-f3c3-4700-9f2a-77c6f44bcc74",
+   "Order": "07b073bc-16b1-4fb2-a81e-0f277c2d92a2",
+   "Ordinance": "d81f42bb-0678-4c1e-8e87-0d120072e0c2",
+   "Regulation": "2a0bc9a5-3920-4750-83b1-f7db3cbd888a",
+   "Rule": "a9b6f4ea-dfbe-4ad8-88a7-8eb3a83c23ee"
+  },
+  "counts": {
+   "Acts": 353,
+   "Circular": 0,
+   "Notification": 182,
+   "Order": 0,
+   "Ordinance": 114,
+   "Regulation": 27,
+   "Rule": 668
+  }
+ },
+ "Kerala": {
+  "uuid": "638d29d3-d254-4fb7-ab87-47012d0dcc7f",
+  "collections": {
+   "Acts": "f7de458a-b3c8-485c-9701-a92cd6f8d05d",
+   "Circular": "f2e89ce1-1c7b-40aa-a687-498920dfe77a",
+   "Notification": "58e71b4c-fc6d-49ee-975e-d1115ab3d577",
+   "Order": "65b4cb9b-675a-4377-9d35-f10a1ae4cffe",
+   "Ordinance": "f06b141c-70ef-43e3-b018-53a06647abf5",
+   "Regulation": "8afc2f0e-8705-4cd0-83aa-5c96eeaf8574",
+   "Rule": "9956508e-8659-4a6d-9e43-0d409e0187df"
+  },
+  "counts": {
+   "Acts": 632,
+   "Circular": 0,
+   "Notification": 42,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 3,
+   "Rule": 39
+  }
+ },
+ "Ladakh": {
+  "uuid": "ba7c6bfc-e000-40b4-b3fe-0edda573b49e",
+  "collections": {
+   "Acts": "e74fad3a-da14-4b06-96eb-6b36c371ca7e",
+   "Circular": "59bb2c76-6e55-452e-99a1-a04d74ece19c",
+   "Notification": "8bbca540-3fd5-46a8-a58d-7156604575e8",
+   "Order": "317e85c2-9320-4d47-9a2f-8cfafd2734d7",
+   "Ordinance": "9637375c-c9d9-4f62-b9c2-f7656c599070",
+   "Regulation": "18af1a1a-73f4-4e57-a6e7-5cc7afb7574c",
+   "Rule": "741f0c3b-9f19-48a1-9669-628d95dc17d3"
+  },
+  "counts": {
+   "Acts": 64,
+   "Circular": 0,
+   "Notification": 0,
+   "Order": 3,
+   "Ordinance": 1,
+   "Regulation": 0,
+   "Rule": 0
+  }
+ },
+ "Lakshadweep": {
+  "uuid": "486141fd-a11c-41c2-8eb4-264d1e7d32a5",
+  "collections": {
+   "Acts": "f67f62d5-96c2-4e4e-8b85-784802b0b974",
+   "Circular": "3d720dd3-8f51-4810-985f-571df4ef3a83",
+   "Notification": "b76539e9-0879-48f5-8cc1-5056b8c9dbce",
+   "Order": "dd7d2c18-1e27-43ce-ac65-d9aca92d5e06",
+   "Ordinance": "fe746978-5d5d-4174-ae6b-254be2dd09f3",
+   "Regulation": "f01e5c05-f9ae-4403-b3b9-e02036ced470",
+   "Rule": "e9e90106-ff3d-4a70-b731-2cf8d407f4f7"
+  },
+  "counts": {
+   "Acts": 3,
+   "Circular": 0,
+   "Notification": 0,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 5,
+   "Rule": 7
+  }
+ },
+ "Madhya Pradesh": {
+  "uuid": "6122ce0b-a8b9-40ab-b48a-e215839beda2",
+  "collections": {
+   "Acts": "a49dac57-a4c2-4f8c-9f2d-8d97234abd84",
+   "Circular": "7ba192d8-45c8-4068-a8e0-03836775f109",
+   "Notification": "6d10aae0-d92d-4d48-a0f1-9b65505d059a",
+   "Order": "0197bab0-b903-44e4-a07b-f82ad218dc5d",
+   "Ordinance": "3966ef4f-fdd3-4167-8104-d129f5a6a1e8",
+   "Regulation": "ccaf27ff-47bc-4688-bc3b-cac22ced039c",
+   "Rule": "f5b8aa82-6808-4222-b710-bc465ca99b94"
+  },
+  "counts": {
+   "Acts": 269,
+   "Circular": 106,
+   "Notification": 912,
+   "Order": 44,
+   "Ordinance": 108,
+   "Regulation": 29,
+   "Rule": 424
+  }
+ },
+ "Maharashtra": {
+  "uuid": "a7d86087-8156-4e75-915c-745b930bcab4",
+  "collections": {
+   "Acts": "829fe264-6afa-4d1f-a0fa-ceb3f4d15477",
+   "Circular": "d68843b9-c629-42dd-a5f6-5307e1b9edea",
+   "Notification": "32715353-ef48-460d-9cf7-212db69f3dc0",
+   "Order": "8104c25c-32b6-4266-a5ef-408892e070df",
+   "Ordinance": "1c725af3-a719-47e7-8703-5d2b9fd3aa03",
+   "Regulation": "64592750-5382-4e88-8c22-c1d306bbd21d",
+   "Rule": "b1433936-4a8a-43d9-9b5e-e702f7d56f3b"
+  },
+  "counts": {
+   "Acts": 468,
+   "Circular": 279,
+   "Notification": 1877,
+   "Order": 46,
+   "Ordinance": 14,
+   "Regulation": 48,
+   "Rule": 138
+  }
+ },
+ "Manipur": {
+  "uuid": "2809e55a-baac-4e04-b4ff-17010dbccf0a",
+  "collections": {
+   "Acts": "3a89c229-5d3f-487d-ad18-66810487d574",
+   "Circular": "fb78eb20-907c-4d6c-85f0-aa34faa74ad8",
+   "Notification": "bc639e43-68c6-46ee-99d4-02f68d497965",
+   "Order": "b13ce98a-4eda-4e3c-b309-87c49878194c",
+   "Ordinance": "a92a9920-0404-4323-9699-cc24f50cfce7",
+   "Regulation": "aa87b6ff-5e18-42b8-932b-780cde1a6970",
+   "Rule": "62d54fd4-f0b3-49be-a6d9-6a3453acf90f"
+  },
+  "counts": {
+   "Acts": 224,
+   "Circular": 0,
+   "Notification": 5,
+   "Order": 0,
+   "Ordinance": 2,
+   "Regulation": 0,
+   "Rule": 17
+  }
+ },
+ "Meghalaya": {
+  "uuid": "822afe65-8c01-43fe-9e2c-a17e1a3abe80",
+  "collections": {
+   "Acts": "abbe897c-4569-450a-944f-9c85d0d2df4d",
+   "Circular": "e3297358-6329-4a75-97b2-0a1cfd2ee668",
+   "Notification": "e632b158-9bbe-47a0-b7c9-7561e895927f",
+   "Order": "2406460f-305d-421c-ba5c-591db38f7d74",
+   "Ordinance": "9a5b95c1-2c88-4cca-9960-cdd47e8f2a73",
+   "Regulation": "267923d7-8b57-420f-8564-16cb03a07fb3",
+   "Rule": "9a9e688c-3aa3-49d5-b27f-ed0ca72c1068"
+  },
+  "counts": {
+   "Acts": 109,
+   "Circular": 0,
+   "Notification": 7,
+   "Order": 0,
+   "Ordinance": 2,
+   "Regulation": 0,
+   "Rule": 27
+  }
+ },
+ "Mizoram": {
+  "uuid": "6c0d2522-bd5a-479b-bda6-68da90301ad5",
+  "collections": {
+   "Acts": "968a74cb-3576-4274-8696-1e44dfaa2782",
+   "Circular": "b5fd8ada-5dbb-4c22-8906-8658a227285d",
+   "Notification": "6cc680c3-aae3-46bd-9f59-1acecc7cee63",
+   "Order": "a2a16810-c054-4e33-b9dc-ac9b16735c1d",
+   "Ordinance": "8944f4cf-635c-4c73-9a7b-3e9ae6ac3d97",
+   "Regulation": "0d91469d-39e4-436c-b8ac-9fd46128c122",
+   "Rule": "56c48cd3-84b4-4a50-a129-6f399dc05bf7"
+  },
+  "counts": {
+   "Acts": 114,
+   "Circular": 0,
+   "Notification": 17,
+   "Order": 5,
+   "Ordinance": 1,
+   "Regulation": 0,
+   "Rule": 1
+  }
+ },
+ "Nagaland": {
+  "uuid": "25361ec3-e3ac-4fc1-9202-fafae0613dd6",
+  "collections": {
+   "Acts": "8d828482-977c-46fe-9a89-e302b236bc34",
+   "Circular": "94f366fe-2837-4040-8fb2-d9ffc80339da",
+   "Notification": "3d0fa2a7-3375-408f-ba64-c6d4c5874d2b",
+   "Order": "897ca0de-73db-44b2-bd80-da7fe002b313",
+   "Ordinance": "2c5098b9-47a1-4419-b9e6-8684e06124fb",
+   "Regulation": "68e6315d-ac1e-4001-a39d-68f61b58b367",
+   "Rule": "2c088cdf-8e94-4949-9a11-f5cf634bdab7"
+  },
+  "counts": {
+   "Acts": 246,
+   "Circular": 0,
+   "Notification": 0,
+   "Order": 0,
+   "Ordinance": 4,
+   "Regulation": 0,
+   "Rule": 0
+  }
+ },
+ "Odisha": {
+  "uuid": "0520eb78-194f-44b6-b0fd-a5249c627ae9",
+  "collections": {
+   "Acts": "e90d7d35-bc7b-4919-bcfc-a5c598e70333",
+   "Circular": "d05f9dac-7865-45f6-96f8-43e6c7af815b",
+   "Notification": "89a4de08-ddaf-40b7-9ae2-0600e627bba7",
+   "Order": "0db41e8a-fa83-4916-bbf2-9230cd5036c9",
+   "Ordinance": "3679cb13-5e3c-47f6-af99-5340f7414c4e",
+   "Regulation": "c596351f-2b95-4570-8fb0-120a16afab4d",
+   "Rule": "b89cb8e4-84c5-4067-8aa7-4b4b34a4cb59"
+  },
+  "counts": {
+   "Acts": 343,
+   "Circular": 6,
+   "Notification": 124,
+   "Order": 4,
+   "Ordinance": 0,
+   "Regulation": 3,
+   "Rule": 39
+  }
+ },
+ "Puducherry": {
+  "uuid": "75b8f931-4f0b-434d-a62b-a325817a7ba1",
+  "collections": {
+   "Acts": "c07ee7a6-a75f-47d7-bb96-1716976540d4",
+   "Circular": "cf263f4a-68b7-4aa9-9b5a-5d7ae92c8ee3",
+   "Notification": "8bef4537-d8f0-4ce4-adbd-b96b971b4957",
+   "Order": "07030d08-d96c-4799-864c-014abc7b2928",
+   "Ordinance": "98ec43d1-b0bf-4b13-b3c2-c9ceb0961edf",
+   "Regulation": "8ff88880-910a-44a0-993a-b2b86c392cd6",
+   "Rule": "cc135063-5c49-4bda-b90d-eb73b560e96c"
+  },
+  "counts": {
+   "Acts": 104,
+   "Circular": 0,
+   "Notification": 5,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 1,
+   "Rule": 37
+  }
+ },
+ "Punjab": {
+  "uuid": "81a9a476-09e5-4c08-b75e-b0d01eab4a9e",
+  "collections": {
+   "Acts": "5aa32dfd-bf0a-4ff2-b610-8c4c7ea2c68b",
+   "Circular": "3e0cb5d9-c990-4a07-9025-9d5155d90b12",
+   "Notification": "e44a5fd0-c3b5-4202-b2ee-d0743ab676ec",
+   "Order": "82c40b59-4d95-45e3-b150-b8466882c974",
+   "Ordinance": "af61fa02-e761-49ed-ac6d-ae2f3a317e9c",
+   "Regulation": "7c3f570a-5ce5-4caf-9d0a-993b9ccebf2f",
+   "Rule": "1f183339-5825-4aa3-b58f-40eb3b751217"
+  },
+  "counts": {
+   "Acts": 354,
+   "Circular": 7,
+   "Notification": 726,
+   "Order": 45,
+   "Ordinance": 3,
+   "Regulation": 41,
+   "Rule": 268
+  }
+ },
+ "Rajasthan": {
+  "uuid": "1ff54a39-9b71-49f0-baf8-8e76d5a879c0",
+  "collections": {
+   "Acts": "0467f6df-ce14-4899-be3a-3e34af983728",
+   "Circular": "0985caec-da22-40f1-95e2-05779dd85884",
+   "Notification": "64e94c7e-91f4-46c1-ac7f-27323b0b41fc",
+   "Order": "dbc27a4a-47af-4728-b902-9fe43d2b33d4",
+   "Ordinance": "815b3c8b-9147-4e1d-82af-87eecef189f6",
+   "Regulation": "c24f5b51-ec02-4b23-9f81-32bac351d63b",
+   "Rule": "00913c65-3fa7-46c5-a05f-90b28d2d2c59"
+  },
+  "counts": {
+   "Acts": 477,
+   "Circular": 88,
+   "Notification": 802,
+   "Order": 28,
+   "Ordinance": 5,
+   "Regulation": 19,
+   "Rule": 385
+  }
+ },
+ "Sikkim": {
+  "uuid": "a3332b34-1b52-483d-87d1-22f810ca1a1e",
+  "collections": {
+   "Acts": "f3278e66-0877-4994-9b40-85e707ef32d1",
+   "Circular": "cf5dc607-8596-4d97-965e-ca7bfe3fcc1b",
+   "Notification": "f2d3b409-93e0-472e-b517-625cc2417f67",
+   "Order": "35c7617f-14a0-4f18-8ade-e749e5ff2f9c",
+   "Ordinance": "ba1667f2-1883-4ab9-ad15-a824d1fe16b8",
+   "Regulation": "73b385ea-76b3-4335-9e5c-c7c17833a5ee",
+   "Rule": "3372471e-935d-4f4b-92e2-77b73ca4456c"
+  },
+  "counts": {
+   "Acts": 126,
+   "Circular": 0,
+   "Notification": 0,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 1,
+   "Rule": 7
+  }
+ },
+ "Tamil Nadu": {
+  "uuid": "5192bc04-1a44-4a14-809e-d959d6f17413",
+  "collections": {
+   "Acts": "07e8cfc0-8e72-4f42-bbac-5dd79d56e1aa",
+   "Circular": "7be6e727-23d4-4d7a-98c5-050dee3ed362",
+   "Notification": "f3d5c3f6-def5-4afe-a199-e4020192f08c",
+   "Order": "29fea667-aa5c-4390-9c4a-829420c9ba5e",
+   "Ordinance": "1b50e093-e87e-4239-bae1-8672d94b7096",
+   "Regulation": "bf43ae0c-0909-4514-9565-7e02f67f65d2",
+   "Rule": "c6488fcb-50a3-47b3-9743-d4fc7529dc8e"
+  },
+  "counts": {
+   "Acts": 404,
+   "Circular": 2,
+   "Notification": 134,
+   "Order": 24,
+   "Ordinance": 8,
+   "Regulation": 36,
+   "Rule": 311
+  }
+ },
+ "Telangana": {
+  "uuid": "63a13e3c-4624-41c4-b765-a3dc8cec7315",
+  "collections": {
+   "Acts": "054717c0-5b42-4260-905b-1549c82885af",
+   "Circular": "cb4eb865-9fd5-4d73-93e3-3fed940fdda7",
+   "Notification": "96be2d76-3832-42de-926c-aeaf35c6755d",
+   "Order": "62856151-3249-4cd1-a545-97a1e86dbf40",
+   "Ordinance": "4e51d9b9-554f-4597-b273-857a65f182ac",
+   "Regulation": "0688b6a8-89bd-4a6e-b7f2-9cc26c411215",
+   "Rule": "7bbf6b34-8430-4e47-8d59-ba8e9295114a"
+  },
+  "counts": {
+   "Acts": 293,
+   "Circular": 0,
+   "Notification": 3,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 1,
+   "Rule": 42
+  }
+ },
+ "Tripura": {
+  "uuid": "f4a6d3af-0395-4d1b-be4a-080a4112ce14",
+  "collections": {
+   "Acts": "e3ccc3b5-59d8-484b-87c5-a0ba5a5f0293",
+   "Circular": "0e80efef-7b75-42cc-ad54-d2f8b51daf55",
+   "Notification": "c4d88975-134c-4eed-babb-3012934b0baa",
+   "Order": "146355ab-16d2-4f86-a444-9a07c23a550b",
+   "Ordinance": "6fb997a4-ad96-4c56-a619-5ed3eb2c58e1",
+   "Regulation": "54dae189-f86d-49ef-acbd-8388e48e1ff9",
+   "Rule": "fefaeef7-f679-4ae6-9abe-cf860d882b40"
+  },
+  "counts": {
+   "Acts": 131,
+   "Circular": 93,
+   "Notification": 357,
+   "Order": 56,
+   "Ordinance": 0,
+   "Regulation": 8,
+   "Rule": 118
+  }
+ },
+ "Uttar Pradesh": {
+  "uuid": "6135e1cc-c0fa-46c4-a7f8-e76901f33e1e",
+  "collections": {
+   "Acts": "2f024a57-64fd-40c0-b2d0-ec0fa87200d1",
+   "Circular": "f1034c27-012e-4171-a4fc-1accc598a549",
+   "Notification": "35d11c2c-d7d0-419b-a5a9-27cfddab7f53",
+   "Order": "ac7d62b6-d048-4b22-8701-6f2cc8ac95c4",
+   "Ordinance": "caa07d14-9bdb-4580-bb26-a3d84909a32d",
+   "Regulation": "8baa3e7f-3fe7-49e3-bcc1-03ec7a71faf3",
+   "Rule": "37b84e29-5670-46ea-8944-ab61b98a1d58"
+  },
+  "counts": {
+   "Acts": 424,
+   "Circular": 371,
+   "Notification": 1598,
+   "Order": 75,
+   "Ordinance": 2,
+   "Regulation": 65,
+   "Rule": 280
+  }
+ },
+ "Uttarakhand": {
+  "uuid": "2a81358e-e2dd-4648-a7ac-f7f4b4c1f4f8",
+  "collections": {
+   "Acts": "49260583-8718-46b3-a602-578081256c3e",
+   "Circular": "b183f644-2600-4be1-be3d-7191285f66a0",
+   "Notification": "f55e7136-2b48-40ac-9711-b0cc0dd3581b",
+   "Order": "567cf0c5-9b39-4580-8f0d-969a70c01d84",
+   "Ordinance": "d23be860-9c69-432e-b4d9-d40d305f9fe4",
+   "Regulation": "34e47571-e9e6-4d3a-85fa-8bbbc9e1d2b3",
+   "Rule": "3dd5fa44-0c6d-4787-9c51-6b1d6383b42b"
+  },
+  "counts": {
+   "Acts": 279,
+   "Circular": 1,
+   "Notification": 5,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 0,
+   "Rule": 16
+  }
+ },
+ "West Bengal": {
+  "uuid": "e0dab548-10ed-4f21-8b7a-2cd5a2edbbbc",
+  "collections": {
+   "Acts": "b3859ed1-00f9-4a80-9c81-950b7402a953",
+   "Circular": "ee3c3785-f4e3-4350-b4e6-fbc0333f367e",
+   "Notification": "6e0bff3b-13a6-4f35-a3f7-7e4831231c74",
+   "Order": "000de901-6ab8-4558-bbee-61d934c1f799",
+   "Ordinance": "85d5a50c-26f8-4211-bee7-377a2927f2af",
+   "Regulation": "7cfbddda-ac32-4fc4-8223-7e58b733a58e",
+   "Rule": "e48fc45f-0cb7-4b4c-b784-a47138709992"
+  },
+  "counts": {
+   "Acts": 802,
+   "Circular": 0,
+   "Notification": 1070,
+   "Order": 0,
+   "Ordinance": 0,
+   "Regulation": 0,
+   "Rule": 60
+  }
+ }
+}

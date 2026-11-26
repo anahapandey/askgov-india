@@ -3,7 +3,7 @@
 Usage: python3 fetch_indiacode.py OUT_DIR [--since YYYY-MM-DD]
 Only the metadata needed for listing is kept.
 """
-import json, os, sys, time, urllib.request, urllib.parse, ssl
+import json, os, re, sys, time, urllib.request, urllib.parse, ssl
 
 API = "https://indiacode.gov.in/server/api/discover/search/objects"
 COLLECTIONS = {
@@ -23,7 +23,7 @@ KEEP = {
     "dc.identifier.ministry_name", "dc.identifier.department_name", "dc.identifier.repealed",
     "dc.identifier.act_repealed", "dc.identifier.notification_reference", "dc.identifier.id",
     "dc.identifier.rule_description", "dc.identifier.reference_sites", "dc.description.abstract",
-    "dc.type", "dc.identifier.collection",
+    "dc.type", "dc.identifier.collection", "dc.identifier.state_name",
 }
 CTX = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
 
@@ -40,14 +40,31 @@ def get(url, tries=5):
     raise RuntimeError("failed: " + url)
 
 
+STATE_NAMES = {"Acts": "ACT", "Rule": "RULE", "Regulation": "REGULATION", "Notification": "NOTIFICATION",
+               "Order": "ORDER", "Circular": "CIRCULAR", "Ordinance": "ORDINANCE"}
+
+
+def scopes():
+    """Central collections, plus every state's collections when STATES=1."""
+    for name, uuid in COLLECTIONS.items():
+        yield name, uuid, name
+    if os.environ.get("STATES") == "1":
+        cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indiacode_states.json")))
+        for state, info in cfg.items():
+            slug = re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-")
+            for cname, uuid in info["collections"].items():
+                if info["counts"].get(cname):
+                    yield STATE_NAMES[cname], uuid, f"state-{slug}-{STATE_NAMES[cname]}"
+
+
 def main():
     out_dir = sys.argv[1]
     os.makedirs(out_dir, exist_ok=True)
     only = os.environ.get("ONLY")
-    for name, uuid in COLLECTIONS.items():
-        if only and name not in only.split(","):
+    for name, uuid, fname in scopes():
+        if only and not any(o in fname for o in only.split(",")):
             continue
-        path = os.path.join(out_dir, f"{name}.jsonl")
+        path = os.path.join(out_dir, f"{fname}.jsonl")
         done = 0
         if os.path.exists(path):
             done = sum(1 for _ in open(path))
@@ -64,7 +81,7 @@ def main():
                     f.write(json.dumps({"uuid": it["uuid"], "handle": it["handle"], "collection": name, "md": md}) + "\n")
                 f.flush()
                 total = sr["page"]["totalElements"]
-                print(f"{name}: page {page+1}/{sr['page']['totalPages']} ({total} total)", flush=True)
+                print(f"{fname}: page {page+1}/{sr['page']['totalPages']} ({total} total)", flush=True)
                 page += 1
                 if page >= sr["page"]["totalPages"] or not objs:
                     break

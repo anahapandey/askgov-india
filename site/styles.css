@@ -160,3 +160,4 @@ main:focus { outline: none; }
 .topic p { margin: 0 0 8px; }
 .topic-label { font-size: 14px; color: var(--muted); }
 .topic .tags { margin-top: 4px; }
+.tag.state { background: var(--brand-soft); color: var(--brand); }

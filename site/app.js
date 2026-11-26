@@ -87,7 +87,7 @@
   function card(p) {
     const date = p.date_issued ? fmtDate(p.date_issued) : (p.year || "");
     return `<a class="card" href="#/p/${enc(p.policy_id)}">
-      <div class="tags"><span class="tag">${esc(p.instrument_type)}</span>${badge(p.trust_level)}${p.status === "Repealed" || p.status === "Superseded" ? `<span class="badge status-${esc(p.status)}">${esc(p.status)}</span>` : ""}</div>
+      <div class="tags"><span class="tag">${esc(p.instrument_type)}</span>${p.jurisdiction && p.jurisdiction !== "Central" ? `<span class="tag state">${esc(p.jurisdiction)}</span>` : ""}${badge(p.trust_level)}${p.status === "Repealed" || p.status === "Superseded" ? `<span class="badge status-${esc(p.status)}">${esc(p.status)}</span>` : ""}</div>
       <h3>${esc(p.title)}</h3>
       ${p.parent_act_name && p.parent_act_name !== p.title ? `<p class="under">Under ${esc(p.parent_act_name)}</p>` : ""}
       <div class="meta">${p.ministry ? `<span>${esc(p.ministry)}</span>` : ""}${date ? `<span>${esc(String(date))}</span>` : ""}${p.gazette_ref && p.gazette_ref !== p.title ? `<span>${esc(clip(p.gazette_ref, 70))}</span>` : ""}</div>
@@ -100,7 +100,7 @@
       ${t.related && t.related.length ? `<div class="tags">${t.related.map((r) => `<a class="chip" href="#/search?q=${enc(r)}">${esc(r)}</a>`).join("")}</div>` : ""}
     </div>`;
   }
-  const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref,parent_act_name:verification->>parent_act_name";
+  const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref,jurisdiction,parent_act_name:verification->>parent_act_name";
 
   function searchBox(q = "", big = false) {
     return `<form class="search" role="search" data-search>
@@ -124,6 +124,8 @@
       <div class="stats" id="stats"></div>
       <h2 class="section">Browse by sector</h2>
       <div class="sector-grid" id="sectors"><p class="muted">Loading sectors…</p></div>
+      <h2 class="section">Browse by state</h2>
+      <div class="suggest" id="states" style="justify-content:flex-start"></div>
       <h2 class="section">Recently issued</h2>
       <div class="list" id="recent"><p class="muted">Loading…</p></div>`;
     try {
@@ -140,6 +142,9 @@
         <div class="stat"><b>${fmtNum((s.verified || 0) + (s.official || 0))}</b><span>with an official link</span></div>`;
       document.getElementById("sectors").innerHTML = sectorGrid(sectors);
       document.getElementById("recent").innerHTML = recent.map(card).join("") || `<div class="empty">Nothing yet.</div>`;
+      api("v_jurisdictions?select=jurisdiction,n&jurisdiction=neq.Central&order=jurisdiction.asc").then((js) => {
+        document.getElementById("states").innerHTML = js.map((j) => `<a class="chip" href="#/search?state=${enc(j.jurisdiction)}">${esc(j.jurisdiction)} <span class="muted">${fmtNum(j.n)}</span></a>`).join("") || `<p class="muted">State documents are being added.</p>`;
+      }).catch(() => {});
     } catch (e) { showError(e); }
   }
 
@@ -162,10 +167,13 @@
     const page = Math.max(1, parseInt(params.get("page") || "1", 10));
     const f = {
       q: params.get("q") || "", type: params.get("type") || "", ministry: params.get("ministry") || "",
-      status: params.get("status") || "", trust: params.get("trust") || "", sub: params.get("sub") || "", sort: params.get("sort") || (params.get("q") ? "relevance" : "newest")
+      status: params.get("status") || "", trust: params.get("trust") || "", state: params.get("state") || "", sub: params.get("sub") || "", sort: params.get("sort") || (params.get("q") ? "relevance" : "newest")
     };
-    let sector = null, subs = [], ministries = [];
+    let sector = null, subs = [], ministries = [], states = [];
     try {
+      states = await api(mode === "sector"
+        ? `v_sector_jurisdictions?select=jurisdiction,n&sector_id=eq.${enc(id)}&order=jurisdiction.asc`
+        : "v_jurisdictions?select=jurisdiction,n&order=jurisdiction.asc").catch(() => []);
       if (mode === "sector") {
         const sectors = await getSectors();
         sector = sectors.find((s) => s.sector_id === id);
@@ -178,10 +186,10 @@
     } catch (e) { showError(e); return; }
 
     const base = mode === "sector" ? `#/sector/${enc(id)}` : "#/search";
-    setTitle(mode === "sector" ? sector.name : (f.q ? `Search: ${f.q}` : "Search"));
+    setTitle(mode === "sector" ? sector.name : (f.q ? `Search: ${f.q}` : (f.state || "Search")));
     const heading = mode === "sector"
       ? `<p class="crumbs"><a href="#/">Home</a> › <a href="#/sectors">Sectors</a> › ${esc(sector.name)}</p><h1 class="page-title">${esc(sector.icon || "")} ${esc(sector.name)}</h1><p class="muted">${esc(sector.description || "")}</p>`
-      : `<p class="crumbs"><a href="#/">Home</a> › Search</p><h1 class="page-title">${f.q ? `Results for “${esc(f.q)}”` : "Search all policies"}</h1>`;
+      : `<p class="crumbs"><a href="#/">Home</a> › ${f.state && !f.q ? "States" : "Search"}</p><h1 class="page-title">${f.q ? `Results for “${esc(f.q)}”${f.state ? ` in ${esc(f.state)}` : ""}` : (f.state ? (f.state === "Central" ? "Central government documents" : `${esc(f.state)}: laws, rules and plans`) : "Search all policies")}</h1>`;
 
     const opt = (vals, cur, all) => `<option value="">${all}</option>` + vals.map((v) => {
       const val = typeof v === "string" ? v : v.value, lab = typeof v === "string" ? v : v.label;
@@ -192,8 +200,9 @@
       <div style="margin-top:14px">${searchBox(f.q)}</div>
       ${subs.length ? `<div class="suggest" style="justify-content:flex-start">${[{ sub_sector_id: "", name: "All" }, ...subs].map((s) => `<button class="chip" data-sub="${esc(s.sub_sector_id)}" aria-pressed="${s.sub_sector_id === f.sub}">${esc(s.name)}</button>`).join("")}</div>` : ""}
       <div class="layout">
-        <details class="filters" aria-label="Filters" ${window.innerWidth > 860 || f.type || f.ministry || f.status || f.trust ? "open" : ""}>
+        <details class="filters" aria-label="Filters" ${window.innerWidth > 860 || f.type || f.ministry || f.status || f.trust || f.state ? "open" : ""}>
           <summary>Filters &amp; sorting</summary>
+          ${states.length > 1 ? `<label for="f-state">Central or state</label><select id="f-state" data-f="state">${opt(states.sort((a, b) => (a.jurisdiction === "Central" ? -1 : b.jurisdiction === "Central" ? 1 : a.jurisdiction.localeCompare(b.jurisdiction))).map((j) => ({ value: j.jurisdiction, label: `${j.jurisdiction === "Central" ? "Central government" : j.jurisdiction} (${Number(j.n).toLocaleString("en-IN")})` })), f.state, "All (central and states)")}</select>` : ""}
           <label for="f-type">Document type</label><select id="f-type" data-f="type">${opt(TYPES, f.type, "All types")}</select>
           ${ministries.length ? `<label for="f-ministry">Ministry</label><select id="f-ministry" data-f="ministry">${opt(ministries.map((m) => ({ value: m.ministry, label: `${m.ministry} (${m.n})` })), f.ministry, "All ministries")}</select>` : ""}
           <label for="f-status">Status</label><select id="f-status" data-f="status">${opt(STATUSES.map((s) => ({ value: s, label: statusLabel(s) })), f.status, "Any status")}</select>
@@ -220,6 +229,7 @@
     if (f.ministry) q.push(`ministry=eq.${enc(f.ministry)}`);
     if (f.status) q.push(`status=eq.${enc(f.status)}`);
     if (f.trust) q.push(`trust_level=eq.${enc(f.trust)}`);
+    if (f.state) q.push(`jurisdiction=eq.${enc(f.state)}`);
     q.push("order=" + ({ newest: "date_issued.desc.nullslast,year.desc.nullslast", oldest: "date_issued.asc.nullslast,year.asc.nullslast", az: "title.asc" }[f.sort] || "date_issued.desc.nullslast"));
     q.push(`limit=${CFG.pageSize}`, `offset=${(page - 1) * CFG.pageSize}`);
 
@@ -227,9 +237,9 @@
       let res;
       if (f.q) {
         const [rows, topic] = await Promise.all([
-          api("rpc/search_policies", { rpc: {
+          api("rpc/search_policies_v2", { rpc: {
             q: f.q, p_sector: mode === "sector" ? id : null, p_sub: f.sub || null, p_type: f.type || null,
-            p_ministry: f.ministry || null, p_status: f.status || null, p_trust: f.trust || null,
+            p_ministry: f.ministry || null, p_status: f.status || null, p_trust: f.trust || null, p_jurisdiction: f.state || null,
             p_sort: f.sort, p_limit: CFG.pageSize, p_offset: (page - 1) * CFG.pageSize } }),
           page === 1 ? api("rpc/match_topic", { rpc: { q: f.q } }).catch(() => []) : Promise.resolve([])
         ]);
@@ -291,6 +301,7 @@
             <h2>Key facts</h2>
             <dl class="facts">
               <dt>Type</dt><dd>${esc(p.instrument_type)}</dd>
+              <dt>Applies to</dt><dd>${p.jurisdiction && p.jurisdiction !== "Central" ? `${esc(p.jurisdiction)} (state/UT)` : "Central government (all of India unless stated)"}</dd>
               <dt>Status</dt><dd class="status-${esc(p.status)}">${esc(statusLabel(p.status, p.source_system))}</dd>
               ${p.ministry ? `<dt>Ministry</dt><dd>${esc(p.ministry)}</dd>` : ""}
               ${p.issuing_body && p.issuing_body !== p.ministry ? `<dt>Issued by</dt><dd>${esc(p.issuing_body)}</dd>` : ""}

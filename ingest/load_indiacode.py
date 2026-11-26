@@ -36,11 +36,19 @@ def parse_date(s):
 
 def to_row(r):
     md, coll = r["md"], r["collection"]
+    state = first(md, "dc.identifier.state_name") or "CENTRAL"
+    jurisdiction = "Central" if state.upper() == "CENTRAL" else state.strip()
+    slug = "" if jurisdiction == "Central" else re.sub(r"[^a-z0-9]+", "-", jurisdiction.lower()).strip("-") + "-"
     title = first(md, "dc.title") or first(md, "dc.identifier.rule_description")
     if not title:
         return None
     ministry = first(md, "dc.identifier.ministry_name")
     ministry = FIX_MINISTRY.get(ministry, ministry)
+    if ministry and ministry.strip().upper() in ("NO MINISTRY", "STATE GOVERNMENT", "NA", "N/A", "NONE"):
+        ministry = None
+    if not ministry and state.upper() != "CENTRAL":
+        dept = first(md, "dc.identifier.department_name")
+        ministry = dept if dept and dept.strip().upper() not in ("NO DEPARTMENT", "NA", "NONE") else f"Government of {state.strip()}"
     act_id = first(md, "dc.identifier.act_id")
     rec_id = first(md, "dc.identifier.id") or r["uuid"]
     itype = TYPE[coll]
@@ -60,7 +68,7 @@ def to_row(r):
         summary = first(md, "dc.description.abstract") or first(md, "dc.title.long_title")
         parent = None
     else:
-        pid = f"ic-{coll.lower()}-{rec_id}"
+        pid = f"ic-{slug}{coll.lower()}-{rec_id}"
         gazette = first(md, "dc.identifier.notification_reference")
         num = None
         status = "Repealed" if repealed else "Unknown"
@@ -93,6 +101,7 @@ def to_row(r):
                          "indiacode_collection": coll},
         "source_system": "indiacode",
         "source_record_id": r["uuid"],
+        "jurisdiction": jurisdiction,
     }
 
 
@@ -129,11 +138,12 @@ def main():
     data_dir = sys.argv[1]
     dry = "--dry-run" in sys.argv
     order = ["ACT", "ORDINANCE", "RULE", "REGULATION", "NOTIFICATION", "ORDER", "CIRCULAR", "STATUTE"]
+    files = sorted(f[:-6] for f in os.listdir(data_dir) if f.endswith(".jsonl"))
+    # parents (Acts) first, central before states
+    files.sort(key=lambda f: (order.index(f.split("-")[-1]) if f.split("-")[-1] in order else 99, f.startswith("state-"), f))
     total = {"received": 0, "added": 0, "updated": 0}
-    for coll in order:
+    for coll in files:
         path = os.path.join(data_dir, f"{coll}.jsonl")
-        if not os.path.exists(path):
-            continue
         rows, seen = [], set()
         for line in open(path):
             row = to_row(json.loads(line))
