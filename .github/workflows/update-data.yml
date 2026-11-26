@@ -34,4 +34,17 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
         run: python3 -I ingest/load_indiacode.py data/indiacode
+      - name: Index the full text of central Acts (sections)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          WORKERS: "3"
+        run: python3 -I ingest/sections_indiacode.py data/sections
+      - name: Mark repealed Acts (from repeal sections)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/repeals.py
 

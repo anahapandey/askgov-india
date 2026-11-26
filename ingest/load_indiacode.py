@@ -13,6 +13,7 @@ TYPE = {"ACT": "Act", "RULE": "Rules", "REGULATION": "Regulations", "NOTIFICATIO
 BATCH = int(os.environ.get("BATCH", "150"))
 # India Code spells a few state names inconsistently; use the canonical community names.
 STATE_FIX = {n.lower(): n for n in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indiacode_states.json")))}
+AI_STYLE = re.compile(r"^summary of|\(refined|key provisions|^.{0,200}objective|not found in context|based on provided context|in the query", re.I | re.S)
 FIX_MINISTRY = {"Ministry of Jal Shaktri": "Ministry of Jal Shakti"}
 
 
@@ -68,7 +69,12 @@ def to_row(r):
         num = first(md, "dc.identifier.act_number")
         gazette = f"Act No. {num} of {year}" if num and year else None
         status = "Repealed" if repealed else "In force"
-        summary = first(md, "dc.description.abstract") or first(md, "dc.title.long_title")
+        abstract = first(md, "dc.description.abstract")
+        # India Code's abstracts are machine-generated and sometimes describe a different law;
+        # prefer the enacted long title ("An Act to ...") and only fall back to an abstract that is not AI-style.
+        if abstract and AI_STYLE.search(abstract):
+            abstract = None
+        summary = first(md, "dc.title.long_title") or abstract
         parent = None
     else:
         pid = f"ic-{slug}{coll.lower()}-{rec_id}"

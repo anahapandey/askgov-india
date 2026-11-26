@@ -36,6 +36,10 @@
     if (s !== "Unknown") return s;
     return src === "indiacode" ? "Not marked repealed on India Code" : "Status not yet confirmed";
   }
+  const hl = (s) => esc(s || "").replace(/&lt;&lt;/g, "<mark>").replace(/&gt;&gt;/g, "</mark>");
+  let lastQuery = "";
+  let navSeq = 0;              // increases on every page change; stale async work checks it and stops
+  const stale = (n) => n !== navSeq;
   const clip = (s, n) => (s && s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
   async function api(path, opts = {}) {
@@ -86,11 +90,14 @@
   }
   function card(p) {
     const date = p.date_issued ? fmtDate(p.date_issued) : (p.year || "");
-    return `<a class="card" href="#/p/${enc(p.policy_id)}">
+    const secs = Array.isArray(p.sections) ? p.sections : [];
+    return `<a class="card" href="#/p/${enc(p.policy_id)}${lastQuery ? "?q=" + enc(lastQuery) : ""}">
       <div class="tags"><span class="tag">${esc(p.instrument_type)}</span>${p.jurisdiction && p.jurisdiction !== "Central" ? `<span class="tag state">${esc(p.jurisdiction)}</span>` : ""}${badge(p.trust_level)}${p.status === "Repealed" || p.status === "Superseded" ? `<span class="badge status-${esc(p.status)}">${esc(p.status)}</span>` : ""}</div>
       <h3>${esc(p.title)}</h3>
       ${p.parent_act_name && p.parent_act_name !== p.title ? `<p class="under">Under ${esc(p.parent_act_name)}</p>` : ""}
       <div class="meta">${p.ministry ? `<span>${esc(p.ministry)}</span>` : ""}${date ? `<span>${esc(String(date))}</span>` : ""}${p.gazette_ref && p.gazette_ref !== p.title ? `<span>${esc(clip(p.gazette_ref, 70))}</span>` : ""}</div>
+      ${p.status === "Repealed" && p.repealed_by ? `<p class="under">Repealed by ${esc(p.repealed_by)}</p>` : ""}
+      ${secs.length ? `<ul class="hits">${secs.map((x) => `<li><strong>Section ${esc(x.no || "")}${x.heading ? ": " + esc(clip(x.heading, 80)) : ""}</strong>${x.snippet ? `<span class="snip">…${hl(x.snippet)}…</span>` : ""}</li>`).join("")}${p.section_hits > secs.length ? `<li class="muted">+ ${fmtNum(p.section_hits - secs.length)} more matching sections</li>` : ""}</ul>` : ""}
     </a>`;
   }
   function topicBox(t) {
@@ -100,7 +107,7 @@
       ${t.related && t.related.length ? `<div class="tags">${t.related.map((r) => `<a class="chip" href="#/search?q=${enc(r)}">${esc(r)}</a>`).join("")}</div>` : ""}
     </div>`;
   }
-  const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref,jurisdiction,parent_act_name:verification->>parent_act_name";
+  const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref,jurisdiction,parent_act_name:verification->>parent_act_name,repealed_by:verification->>repealed_by";
 
   function searchBox(q = "", big = false) {
     return `<form class="search" role="search" data-search>
@@ -134,6 +141,7 @@
         getSectors(),
         api(`policies?select=${LIST_COLS}&date_issued=lte.${new Date().toISOString().slice(0, 10)}&order=date_issued.desc.nullslast&limit=6`)
       ]);
+      if (!document.getElementById("stats")) return;
       const s = stats[0] || {};
       document.getElementById("stats").innerHTML = `
         <div class="stat"><b>${fmtNum(s.total)}</b><span>official documents listed</span></div>
@@ -164,6 +172,7 @@
   }
 
   async function listing(mode, id, params) {
+    const my = navSeq;
     const page = Math.max(1, parseInt(params.get("page") || "1", 10));
     const f = {
       q: params.get("q") || "", type: params.get("type") || "", ministry: params.get("ministry") || "",
@@ -183,7 +192,8 @@
           api(`v_sector_ministries?select=ministry,n&sector_id=eq.${enc(id)}&order=n.desc&limit=60`)
         ]);
       }
-    } catch (e) { showError(e); return; }
+    } catch (e) { if (!stale(my)) showError(e); return; }
+    if (stale(my)) return;
 
     const base = mode === "sector" ? `#/sector/${enc(id)}` : "#/search";
     setTitle(mode === "sector" ? sector.name : (f.q ? `Search: ${f.q}` : (f.state || "Search")));
@@ -235,19 +245,22 @@
 
     try {
       let res;
+      lastQuery = f.q;
       if (f.q) {
         const [rows, topic] = await Promise.all([
-          api("rpc/search_policies_v2", { rpc: {
+          api("rpc/search_policies_v3", { rpc: {
             q: f.q, p_sector: mode === "sector" ? id : null, p_sub: f.sub || null, p_type: f.type || null,
             p_ministry: f.ministry || null, p_status: f.status || null, p_trust: f.trust || null, p_jurisdiction: f.state || null,
             p_sort: f.sort, p_limit: CFG.pageSize, p_offset: (page - 1) * CFG.pageSize } }),
           page === 1 ? api("rpc/match_topic", { rpc: { q: f.q } }).catch(() => []) : Promise.resolve([])
         ]);
+        if (stale(my)) return;
         res = { data: rows, total: rows.length ? Number(rows[0].total) : 0 };
         if (topic && topic[0]) document.getElementById("topic").innerHTML = topicBox(topic[0]);
       } else {
         res = await api(`policies?${q.join("&")}`, { count: true });
       }
+      if (stale(my)) return;
       const { data, total } = res;
       const from = total ? (page - 1) * CFG.pageSize + 1 : 0, to = Math.min(total, page * CFG.pageSize);
       document.getElementById("count").textContent = total ? `Showing ${fmtNum(from)}–${fmtNum(to)} of ${fmtNum(total)} documents` : "No documents found";
@@ -260,19 +273,23 @@
         const link = (p, label, dis) => dis ? `<button class="btn secondary" disabled>${label}</button>` : `<a class="btn secondary" href="${base}?${new URLSearchParams(Object.fromEntries(Object.entries(Object.assign({}, f, { page: String(p) })).filter(([, v]) => v)))}">${label}</a>`;
         document.getElementById("pager").innerHTML = `${link(page - 1, "← Previous", page <= 1)}<span class="muted">Page ${page} of ${fmtNum(pages)}</span>${link(page + 1, "Next →", page >= pages)}`;
       }
-    } catch (e) { showError(e); }
+    } catch (e) { if (!stale(my)) showError(e); }
   }
 
-  async function policyPage(id) {
+  async function policyPage(id, params) {
+    const my = navSeq;
+    const q = (params && params.get("q")) || "";
     view.innerHTML = `<p class="muted pad">Loading…</p>`;
     let p;
     try {
       const rows = await api(`policies?policy_id=eq.${enc(id)}&select=*`);
       p = rows[0];
-    } catch (e) { showError(e); return; }
+    } catch (e) { if (!stale(my)) showError(e); return; }
+    if (stale(my)) return;
     if (!p) { view.innerHTML = `<div class="empty pad">This document was not found. <a href="#/">Go home</a></div>`; return; }
     setTitle(p.title);
     const sectors = await getSectors().catch(() => []);
+    if (stale(my)) return;
     const secNames = (p.sector_ids || []).map((s) => sectors.find((x) => x.sector_id === s)).filter(Boolean);
     const v = p.verification || {};
     const trusted = p.official_url && isTrustedUrl(p.official_url);
@@ -312,7 +329,11 @@
               <dt>Made under</dt><dd id="parent">${p.parent_policy_id ? "Loading…" : (v.parent_act_name ? esc(v.parent_act_name) : "—")}</dd>
             </dl>
           </div>
-          ${p.summary ? `<div class="panel"><h2>Summary</h2><p class="summary" style="margin:0">${esc(p.summary)}</p><p class="muted" style="font-size:13px;margin:10px 0 0">${p.source_system === "indiacode" ? "Summary as published on India Code." : "Summary prepared for this index. Rely on the official text."}</p></div>` : ""}
+          ${v.repealed_by ? `<div class="panel repealed"><h2>This law has been repealed</h2><p style="margin:0">Repealed by ${v.repealed_by_id ? `<a href="#/p/${enc(v.repealed_by_id)}">${esc(v.repealed_by)}</a>` : esc(v.repealed_by)}${v.repeal_section ? `, Section ${esc(v.repeal_section)}` : ""}${v.repeal_section_url ? ` (<a href="${esc(v.repeal_section_url)}" target="_blank" rel="noopener noreferrer">read the repeal section on India Code ↗</a>)` : ""}.</p><p class="muted" style="font-size:13px;margin:8px 0 0">Some rules, notices and actions taken under a repealed law can continue under its "savings" clause. Check the repealing law for details.</p></div>` : ""}
+          ${p.summary ? `<div class="panel"><h2>${p.source_system === "indiacode" && /^an act|^to /i.test(p.summary) ? "What this law is for" : "Summary"}</h2><p class="summary" style="margin:0">${esc(p.summary)}</p><p class="muted" style="font-size:13px;margin:10px 0 0">${p.source_system === "indiacode" ? (/^an act|^to /i.test(p.summary) ? "The law's long title, as enacted (from India Code)." : "Summary as published on India Code. Rely on the official text.") : "Summary prepared for this index. Rely on the official text."}</p></div>` : ""}
+          <div class="panel" id="sections-panel" hidden><h2 id="sections-title">Sections</h2>
+            <form class="search small" data-insearch><input type="search" name="sq" value="${esc(q)}" placeholder="Search within this law" aria-label="Search within this law"><button class="btn" type="submit">Find</button></form>
+            <div id="sections"></div></div>
           <div class="panel" id="children-panel" hidden><h2 id="children-title">Rules, notifications and amendments under this</h2><div class="list" id="children"></div></div>
         </div>
         <aside>
@@ -331,6 +352,7 @@
       const tasks = [api(`policies?parent_policy_id=eq.${enc(p.policy_id)}&select=${LIST_COLS}&order=date_issued.desc.nullslast&limit=50`, { count: true })];
       if (p.parent_policy_id) tasks.push(api(`policies?policy_id=eq.${enc(p.parent_policy_id)}&select=policy_id,title`));
       const [kids, parent] = await Promise.all(tasks);
+      if (stale(my)) return;
       if (p.parent_policy_id) {
         document.getElementById("parent").innerHTML = parent && parent[0] ? `<a href="#/p/${enc(parent[0].policy_id)}">${esc(parent[0].title)}</a>` : esc(v.parent_act_name || "—");
       }
@@ -340,6 +362,44 @@
         document.getElementById("children").innerHTML = kids.data.map(card).join("") + (kids.total > 50 ? `<p class="muted">Showing the 50 most recent.</p>` : "");
       }
     } catch (e) { /* non-critical */ }
+    if (stale(my)) return;
+    loadSections(p, q, my);
+    const form = view.querySelector("[data-insearch]");
+    if (form) form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const sq = new FormData(form).get("sq").toString().trim();
+      location.hash = `#/p/${enc(p.policy_id)}${sq ? "?q=" + enc(sq) : ""}`;
+    });
+  }
+
+  async function loadSections(p, q, my) {
+    try {
+      const all = await api(`policy_sections?policy_id=eq.${enc(p.policy_id)}&select=section_id&limit=1`, { count: true });
+      if (!all.total || stale(my)) return;
+      document.getElementById("sections-panel").hidden = false;
+      let rows, heading;
+      if (q) {
+        rows = await api(`policy_sections?policy_id=eq.${enc(p.policy_id)}&search=wfts(english).${enc(q)}&select=section_number,heading,body,official_url,sort_order&order=sort_order.asc.nullslast&limit=200`);
+        heading = rows.length ? `${rows.length} of ${fmtNum(all.total)} sections mention “${q}”` : `No sections mention “${q}”. All ${fmtNum(all.total)} sections:`;
+        if (!rows.length) rows = null;
+      }
+      if (!rows) {
+        rows = await api(`policy_sections?policy_id=eq.${enc(p.policy_id)}&select=section_number,heading,body,official_url,sort_order&order=sort_order.asc.nullslast&limit=1000`);
+        heading = heading || `All ${fmtNum(all.total)} sections`;
+      }
+      if (stale(my)) return;
+      const words = q ? q.toLowerCase().split(/\s+/).filter((w) => w.length > 2) : [];
+      const mark = (txt) => {
+        let h = esc(txt || "");
+        for (const w of words) h = h.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "gi"), "<mark>$1</mark>");
+        return h;
+      };
+      document.getElementById("sections-title").textContent = heading;
+      document.getElementById("sections").innerHTML = `<div class="sections">${rows.map((r) => `<details ${q && rows.length <= 5 ? "open" : ""}><summary><span class="secno">${esc(r.section_number || "")}</span> ${mark(r.heading || "")}</summary>
+        <div class="secbody">${mark(r.body || "").replace(/\n/g, "<br>")}</div>
+        <p class="muted" style="font-size:13px;margin:6px 0 0">${r.official_url ? `<a href="${esc(r.official_url)}" target="_blank" rel="noopener noreferrer">Official text of this section on India Code ↗</a>` : ""}</p></details>`).join("")}</div>
+        <p class="muted" style="font-size:13px">Section text from India Code. Rely on the official text for legal purposes.</p>`;
+    } catch (e) { /* sections are optional */ }
   }
 
   function aboutPage() {
@@ -408,13 +468,15 @@
   /* ---------- router ---------- */
   async function route() {
     const { parts, params } = parseHash();
+    lastQuery = "";
+    navSeq++;
     window.scrollTo(0, 0);
     try {
       if (!parts.length) await home();
       else if (parts[0] === "sectors") await sectorsPage();
       else if (parts[0] === "sector" && parts[1]) await listing("sector", parts[1], params);
       else if (parts[0] === "search") await listing("search", null, params);
-      else if (parts[0] === "p" && parts[1]) await policyPage(parts[1]);
+      else if (parts[0] === "p" && parts[1]) await policyPage(parts[1], params);
       else if (parts[0] === "about") aboutPage();
       else if (parts[0] === "report") reportPage(params);
       else view.innerHTML = `<div class="empty pad">Page not found. <a href="#/">Go home</a></div>`;
