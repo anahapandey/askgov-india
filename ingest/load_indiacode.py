@@ -11,6 +11,8 @@ from classify import sectors_for
 TYPE = {"ACT": "Act", "RULE": "Rules", "REGULATION": "Regulations", "NOTIFICATION": "Notification",
         "ORDER": "Order", "CIRCULAR": "Circular", "ORDINANCE": "Ordinance", "STATUTE": "Other"}
 BATCH = int(os.environ.get("BATCH", "150"))
+# India Code spells a few state names inconsistently; use the canonical community names.
+STATE_FIX = {n.lower(): n for n in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indiacode_states.json")))}
 FIX_MINISTRY = {"Ministry of Jal Shaktri": "Ministry of Jal Shakti"}
 
 
@@ -38,7 +40,7 @@ def parse_date(s):
 def to_row(r):
     md, coll = r["md"], r["collection"]
     state = first(md, "dc.identifier.state_name") or "CENTRAL"
-    jurisdiction = "Central" if state.upper() == "CENTRAL" else state.strip()
+    jurisdiction = "Central" if state.upper() == "CENTRAL" else STATE_FIX.get(state.strip().lower(), state.strip())
     slug = "" if jurisdiction == "Central" else re.sub(r"[^a-z0-9]+", "-", jurisdiction.lower()).strip("-") + "-"
     title = first(md, "dc.title") or first(md, "dc.identifier.rule_description")
     if not title:
@@ -143,6 +145,9 @@ def main():
     # parents (Acts) first, central before states
     files.sort(key=lambda f: (order.index(f.split("-")[-1]) if f.split("-")[-1] in order else 99, f.startswith("state-"), f))
     total = {"received": 0, "added": 0, "updated": 0}
+    start = os.environ.get("RESUME_FROM")  # skip files until this one (for resuming a stopped upload)
+    if start and start in files:
+        files = files[files.index(start):]
     for coll in files:
         path = os.path.join(data_dir, f"{coll}.jsonl")
         rows, seen = [], set()
@@ -161,7 +166,11 @@ def main():
                 total[k] += res.get(k, 0)
         print(f"  uploaded; running totals {total}", flush=True)
     if not dry:
-        linked = rpc("relink_parents", {"token": env("INGEST_TOKEN")})
+        try:
+            linked = rpc("relink_parents", {"token": env("INGEST_TOKEN")})
+        except SystemExit as e:
+            print("warning: final parent relink skipped:", e)
+            linked = "skipped"
         rpc("log_ingestion", {"token": env("INGEST_TOKEN"), "source": "indiacode", "n_found": total["received"],
                                   "n_added": total["added"], "n_updated": total["updated"], "n_flagged": 0,
                                   "notes": f"parents linked: {linked}"})
