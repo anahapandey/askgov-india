@@ -1,0 +1,50 @@
+name: Crawl ministry and regulator websites
+
+on:
+  schedule:
+    - cron: "23 22 * * 5"   # Saturdays, 03:53 IST
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated source ids (blank = all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check database secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/check_secrets.py
+      - name: Crawl official websites and upload documents
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          MAX_PAGES: "120"
+          SITE_WORKERS: "8"
+        run: |
+          if [ -n "${{ github.event.inputs.only }}" ]; then
+            python3 -I ingest/crawl_sites.py --report crawl-report.json --only "${{ github.event.inputs.only }}"
+          else
+            python3 -I ingest/crawl_sites.py --report crawl-report.json
+          fi
+      - name: Save per-site report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crawl-report
+          path: crawl-report.json
+          if-no-files-found: ignore

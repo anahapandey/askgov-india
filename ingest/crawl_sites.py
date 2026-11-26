@@ -1,0 +1,369 @@
+"""Crawl official ministry and regulator websites for policy documents.
+
+For each site in sources.json:
+  1. Read robots.txt and respect it (and any Crawl-delay).
+  2. From the homepage (plus optional extra start pages), follow same-site links whose text
+     points at document sections (Acts, Rules, Guidelines, Circulars, Notifications, ...).
+  3. On those pages, collect links to documents (PDF/DOC) and take a readable title from the
+     surrounding table row / list item when the link text itself is generic ("Download").
+  4. Keep only documents that look like policy instruments; skip tenders, recruitment, etc.
+  5. Confirm each file really is a document on the same official domain, then upload.
+
+Usage:
+  SUPABASE_URL=... SUPABASE_ANON_KEY=... INGEST_TOKEN=... python3 crawl_sites.py [--only id1,id2] [--dry-run] [--report report.json]
+"""
+import hashlib, html, json, os, re, ssl, sys, threading, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from classify import sectors_for
+
+UA = "Mozilla/5.0 (compatible; AskGovIndiaBot/1.0; public-interest policy index)"
+CTX = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
+MAX_PAGES = int(os.environ.get("MAX_PAGES", "80"))      # pages fetched per site
+MAX_DOCS = int(os.environ.get("MAX_DOCS", "1500"))      # documents kept per site
+DEFAULT_DELAY = float(os.environ.get("DELAY", "1.0"))   # seconds between requests to one site
+
+SECTION_WORDS = re.compile(
+    r"\b(acts?|rules?|regulations?|notifications?|circulars?|orders?|guidelines?|policy|policies|schemes?|"
+    r"sops?|standard operating|manuals?|frameworks?|master directions?|master circulars?|advisor(?:y|ies)|"
+    r"gazette|office memorand|memoranda|legislation|laws?|statutes?|codes?|directions?|documents?|"
+    r"publications?|resources?|downloads?|whats? new|what's new|latest|updates?|press releases?|"
+    r"amendments?|ordinances?|bye-?laws?|standards?|compendium|instructions?|faqs?)\b", re.I)
+DOC_WORDS = re.compile(
+    r"\b(act|rules?|regulations?|notification|circular|order|guideline|policy|scheme|sop|standard operating|"
+    r"manual|framework|master direction|master circular|advisory|gazette|office memorandum|o\.?m\.?|"
+    r"amendment|ordinance|bye-?law|standard|procedure|instruction|direction|code|norms|charter|"
+    r"g\.?s\.?r\.?|s\.?o\.?\s*\d|faq|handbook|guidance|protocol)\b", re.I)
+SKIP_WORDS = re.compile(
+    r"\b(tender|e-?tender|corrigendum to tender|bid|rfp|eoi|expression of interest|auction|recruitment|vacanc|"
+    r"walk-?in|interview|result|admit card|answer key|merit list|shortlist|selection list|transfer|posting|"
+    r"promotion|seniority|deputation|apar|leave|salary slip|photo|gallery|video|newsletter|annual report|"
+    r"monthly report|minutes of|agenda|press note|brochure|calendar|holiday|telephone|directory|who'?s who|"
+    r"citizen'?s charter|rti|award|felicitation|quiz|competition|hindi pakhwada|swachhta pakhwada|yoga day|"
+    r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
+    r"charge of the post|relieving|joining report|gigw|stqc|compliance statement|website policy|hyperlink|"
+    r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback)\b|कार्यालय आदेश|स्थानांतरण", re.I)
+GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
+DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
+MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+class Site:
+    def __init__(self, src):
+        self.src = src
+        self.base = src["url"]
+        self.host = urllib.parse.urlparse(self.base).hostname.lower()
+        self.root = ".".join(self.host.split(".")[-3:]) if self.host.endswith((".gov.in", ".nic.in", ".org.in")) else ".".join(self.host.split(".")[-2:])
+        self.delay = DEFAULT_DELAY
+        self.last = 0.0
+        self.robots = None
+        self.lock = threading.Lock()
+        self.log = []
+
+    def same_site(self, url):
+        h = (urllib.parse.urlparse(url).hostname or "").lower()
+        return h == self.root or h.endswith("." + self.root)
+
+    def allowed(self, url):
+        try:
+            return self.robots is None or self.robots.can_fetch(UA, url)
+        except Exception:
+            return True
+
+    def fetch(self, url, want_bytes=None, timeout=60):
+        with self.lock:
+            wait = self.last + self.delay - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            self.last = time.time()
+        headers = {"User-Agent": UA, "Accept-Language": "en"}
+        if want_bytes:
+            headers["Range"] = f"bytes=0-{want_bytes - 1}"
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
+            ctype = r.headers.get("Content-Type", "")
+            data = r.read(want_bytes or 3_000_000)
+            return r.geturl(), ctype, data
+
+    def load_robots(self):
+        rp = urllib.robotparser.RobotFileParser()
+        try:
+            _, _, data = self.fetch(urllib.parse.urljoin(self.base, "/robots.txt"), timeout=30)
+            rp.parse(data.decode("utf-8", "replace").splitlines())
+            cd = rp.crawl_delay(UA) or rp.crawl_delay("*")
+            if cd:
+                self.delay = max(self.delay, min(float(cd), 15.0))
+            self.robots = rp
+        except Exception:
+            self.robots = None
+
+
+def text_of(fragment):
+    t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", fragment, flags=re.S | re.I)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def links_in(page_html, page_url):
+    """Yield (absolute_url, link_text, container_text, nearest_heading) for every link on a page."""
+    heads = [(m.start(), text_of(m.group(2))) for m in re.finditer(r"<(h[1-5]|caption|legend|strong|b|th)[^>]*>(.*?)</\1>", page_html, re.S | re.I)]
+    blocks = []
+    for m in re.finditer(r"<(tr|li|p|div class=\"[^\"]*(?:item|row|card|list)[^\"]*\")[^>]*>(.*?)</(?:tr|li|p|div)>", page_html, re.S | re.I):
+        blocks.append((m.start(), m.end(), m.group(2)))
+    for m in re.finditer(r"<a\b[^>]*href\s*=\s*[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", page_html, re.S | re.I):
+        href = html.unescape(m.group(1)).strip()
+        if href.lower().startswith(("javascript:", "mailto:", "tel:")):
+            continue
+        url = urllib.parse.urljoin(page_url, href)
+        ctx = ""
+        for s, e, inner in blocks:
+            if s <= m.start() < e and len(inner) < 6000:
+                ctx = text_of(inner)
+        title_attr = re.search(r"title\s*=\s*[\"']([^\"']{6,300})[\"']", m.group(0), re.I)
+        ta = title_attr.group(1) if title_attr else ""
+        if NOISE_TITLE.search(ta):
+            ta = ""
+        lt = text_of(m.group(2)) or ta
+        head = ""
+        for hs, ht in heads:
+            if hs < m.start() and m.start() - hs < 20000 and 4 <= len(ht) <= 160 and not LABEL.match(ht):
+                head = ht
+        yield url, lt, ctx, head
+
+
+def mostly_hindi(t):
+    dev = len(re.findall(r"[\u0900-\u097F]", t or ""))
+    lat = len(re.findall(r"[A-Za-z]", t or ""))
+    return dev > lat
+
+
+LABEL = re.compile(r"^\s*(uploaded|upload date|date|dated|size|file size|download|s\.?\s*no|sr\.?\s*no|sl\.?\s*no|title|subject|description|language|type|year|action|view|details?|archive|new)\b.{0,25}$|:\s*$", re.I)
+NOISE_TITLE = re.compile(r"opens? in (a )?new (window|tab)|external (web)?site|file that opens|help section|will open|file size", re.I)
+FRAGMENT = re.compile(r"^\s*(\(|first|second|third|fourth|fifth|sixth|\d+(st|nd|rd|th)|amendment|corrigendum|addendum|notification|order|circular|rules?|annexure|part|vol)", re.I)
+
+
+def looks_like_filename(t):
+    t = re.sub(r"[()\[\]\s]+$", "", (t or "").strip())
+    return (" " not in t and "_" in t) or bool(re.fullmatch(r"[\w.\-()]+\.(pdf|docx?)", t, re.I))
+
+
+def tidy(t):
+    t = re.sub(r"\(\s*\)|\[\s*\]", " ", t or "")
+    return re.sub(r"\s+", " ", t).strip(" -|:,")
+
+
+def clean_row(ctx):
+    c = NOISE_TITLE.sub(" ", ctx or "")
+    c = re.sub(r"\(?\s*\d+(\.\d+)?\s*(kb|mb|bytes)\s*\)?", " ", c, flags=re.I)
+    c = re.sub(r"\b(download|view|click here|pdf|english|hindi|read more)\b", " ", c, flags=re.I)
+    c = re.sub(r"\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$", " ", tidy(c))       # trailing upload date column
+    c = re.sub(r"^\s*\d{1,4}[.)]?\s+", "", tidy(c))                        # leading serial number
+    return tidy(c)
+
+
+def best_title(link_text, ctx, head=""):
+    lt = tidy(link_text)
+    row = clean_row(ctx)
+    # link text is only part of the row's title (title split across links): use the whole row
+    if row and lt and lt.lower() in row.lower() and len(row) <= 260 and (len(lt) < 45 or FRAGMENT.match(lt)) and not looks_like_filename(row):
+        lt = row
+    ctx = tidy(ctx)
+    if NOISE_TITLE.search(lt) or looks_like_filename(lt):
+        lt = ""
+    if not (lt and not GENERIC_LINK.match(lt) and len(lt) >= 8):
+        c = NOISE_TITLE.sub(" ", ctx or "")
+        c = re.sub(r"\b(download|view|click here|pdf|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi)\b", " ", c, flags=re.I)
+        c = re.sub(r"^\s*\d{1,4}[.)]?\s+", "", re.sub(r"\s+", " ", c)).strip(" -|:")
+        lt = c[:300] if len(c) >= 8 and not looks_like_filename(c) else ""
+    if not lt:
+        return None
+    # fragments like "First Amendment Rules, 2023" get the section heading they sit under
+    h = re.sub(r"\s+", " ", head or "").strip(" :-")
+    if h and (len(lt) < 45 or FRAGMENT.match(lt)) and h.lower() not in lt.lower() and not SKIP_WORDS.search(h) and not mostly_hindi(h):
+        lt = f"{h}: {lt}"
+    return tidy(lt)[:300]
+
+
+def find_date(*texts):
+    for t in texts:
+        if not t:
+            continue
+        m = re.search(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b", t)
+        if m:
+            d, mo, y = map(int, m.groups())
+            if 1 <= mo <= 12 and 1 <= d <= 31 and 1950 <= y <= 2100:
+                return f"{y:04d}-{mo:02d}-{d:02d}"
+        m = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[,.]?\s+(\d{4})\b", t, re.I)
+        if m:
+            d, mo, y = int(m.group(1)), MONTHS[m.group(2).lower()[:3]], int(m.group(3))
+            if 1 <= d <= 31 and 1950 <= y <= 2100:
+                return f"{y:04d}-{mo:02d}-{d:02d}"
+    return None
+
+
+def find_year(*texts):
+    for t in texts:
+        m = re.search(r"(?<!\d)(19[5-9]\d|20[0-4]\d)(?!\d)", t or "")
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def doc_type(title):
+    t = title.lower()
+    for pat, typ in [(r"master direction", "Guidelines"), (r"master circular|circular", "Circular"), (r"\bsop\b|standard operating", "SOP"),
+                     (r"amendment", "Amendment"), (r"\bregulations?\b", "Regulations"), (r"\brules?\b", "Rules"), (r"\bact\b|adhiniyam", "Act"),
+                     (r"notification|gazette|g\.?s\.?r|s\.?o\.?\s*\d", "Notification"), (r"office memorandum|\bo\.?m\.?\b|\border\b", "Order"),
+                     (r"guideline|guidance|advisory|direction|instruction|norms|protocol", "Guidelines"), (r"\bpolicy\b", "Policy"),
+                     (r"scheme|yojana|mission|abhiyan", "Scheme"), (r"manual|handbook", "Manual"), (r"framework", "Framework"), (r"faq", "FAQ"),
+                     (r"draft", "Draft")]:
+        if re.search(pat, t):
+            return typ
+    return "Other"
+
+
+def is_document_url(url, ctype=""):
+    return bool(DOC_EXT.search(url)) or "pdf" in ctype or "msword" in ctype or "officedocument" in ctype
+
+
+def crawl(src, dry=False):
+    site = Site(src)
+    site.load_robots()
+    seeds = [site.base] + src.get("start", [])
+    queue, seen_pages, docs = [(u, 0, True) for u in seeds], set(), {}
+    while queue and len(seen_pages) < MAX_PAGES and len(docs) < MAX_DOCS:
+        url, depth, relevant = queue.pop(0)
+        if url in seen_pages or not site.same_site(url) or not site.allowed(url):
+            continue
+        seen_pages.add(url)
+        try:
+            final, ctype, data = site.fetch(url)
+            if depth == 0 and data.count(b"<a ") < 10:
+                time.sleep(5)
+                final, ctype, data = site.fetch(url)
+        except Exception as e:
+            site.log.append(f"page error {url}: {e}")
+            continue
+        if "html" not in ctype and not data[:200].lstrip().lower().startswith((b"<!doctype", b"<html")):
+            continue
+        page = data.decode("utf-8", "replace")
+        page_title = text_of((re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I) or [None, ""])[1])
+        page_is_docs = bool(SECTION_WORDS.search(page_title)) or relevant
+        for link, lt, ctx, head in links_in(page, final):
+            if not site.same_site(link):
+                continue
+            if DOC_EXT.search(link):
+                title = best_title(lt, ctx, head)
+                if not title or SKIP_WORDS.search(title) or mostly_hindi(title):
+                    continue
+                if not (DOC_WORDS.search(title) or (page_is_docs and depth > 0)):
+                    continue
+                key = link.split("#")[0]
+                if key not in docs:
+                    docs[key] = {"title": title, "url": key, "page": final, "context": ctx[:400], "page_title": page_title}
+            elif depth < 2 and link not in seen_pages:
+                label = lt or ""
+                rel = bool(SECTION_WORDS.search(label)) or bool(SECTION_WORDS.search(urllib.parse.urlparse(link).path.replace("-", " ").replace("_", " ")))
+                if rel and not SKIP_WORDS.search(label):
+                    queue.append((link, depth + 1, True))
+        # simple pagination: follow "next" / page=N links on document pages
+        if page_is_docs:
+            for link, lt, _, _ in links_in(page, final):
+                if site.same_site(link) and re.match(r"^\s*(next|›|»|>|\d{1,2})\s*$", lt or "") and re.search(r"page|pg|p=|start=|offset", link, re.I):
+                    if link not in seen_pages and len(seen_pages) + len(queue) < MAX_PAGES * 2:
+                        queue.append((link, depth, True))
+    # verify files (first bytes) — official domain only
+    verified = []
+    for d in list(docs.values())[:MAX_DOCS]:
+        if not site.allowed(d["url"]):
+            continue
+        try:
+            final, ctype, head = site.fetch(d["url"], want_bytes=8, timeout=45)
+            ok = head[:5] == b"%PDF-" or head[:4] == b"PK\x03\x04" or head[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+        except urllib.error.HTTPError as e:
+            ok = e.code == 416  # range not satisfiable still means the file exists
+        except Exception:
+            ok = False
+        if ok:
+            verified.append(d)
+        if dry and len(verified) >= 15:
+            break
+    return site, seen_pages, docs, verified
+
+
+def to_rows(src, verified):
+    rows = []
+    for d in verified:
+        title = re.sub(r"\s+", " ", d["title"]).strip()[:500]
+        date = find_date(title, d["context"], d["url"])
+        year = int(date[:4]) if date else find_year(title, d["url"])
+        sectors = list(dict.fromkeys(src.get("sectors", []) + [s for s in sectors_for(src["name"], title) if s != "governance-law" or not src.get("sectors")]))
+        rows.append({
+            "policy_id": "cr-" + hashlib.sha1(d["url"].encode()).hexdigest()[:20],
+            "title": title,
+            "instrument_type": doc_type(title),
+            "sector_ids": sectors,
+            "ministry": src["name"],
+            "issuing_body": src["name"],
+            "gazette_ref": None,
+            "year": year,
+            "date_issued": date,
+            "status": "Unknown",
+            "summary": None,
+            "keywords": [src["name"]],
+            "official_url": d["url"],
+            "trust_level": "official_listing",
+            "verification": {"source": f"{src['name']} ({urllib.parse.urlparse(src['url']).hostname})",
+                             "listed_on": d["page"], "listed_on_title": d["page_title"][:200],
+                             "content_checked": True, "check_method": "Listed on the official website under this title; file confirmed to be a document"},
+            "source_system": "crawler",
+            "source_record_id": d["url"],
+            "jurisdiction": "Central",
+        })
+    return rows
+
+
+def main():
+    args = sys.argv[1:]
+    only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    dry = "--dry-run" in args
+    report_path = args[args.index("--report") + 1] if "--report" in args else None
+    cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.json")))
+    sources = [s for s in cfg["sources"] if not only or s["id"] in only]
+    if not dry:
+        import load_indiacode as L
+    report = {}
+
+    def run(src):
+        t0 = time.time()
+        try:
+            site, pages, docs, verified = crawl(src, dry)
+        except Exception as e:
+            report[src["id"]] = {"error": str(e)}
+            print(f"[{src['id']}] FAILED: {e}", flush=True)
+            return
+        rows = to_rows(src, verified)
+        uploaded = 0
+        if not dry and rows:
+            for i in range(0, len(rows), 50):
+                L.rpc("ingest_policies", {"token": L.env("INGEST_TOKEN"), "rows": rows[i:i + 50], "source": "crawler"})
+            uploaded = len(rows)
+        report[src["id"]] = {"pages": len(pages), "candidates": len(docs), "verified": len(verified), "uploaded": uploaded,
+                             "seconds": round(time.time() - t0), "errors": site.log[:5],
+                             "sample": [r["title"] for r in rows[:5]]}
+        print(f"[{src['id']}] pages={len(pages)} candidates={len(docs)} verified={len(verified)} uploaded={uploaded} ({round(time.time() - t0)}s)", flush=True)
+        if dry:
+            for r in rows[:8]:
+                print(f"     {r['instrument_type']:<12} {r['date_issued'] or r['year'] or '':<10} {r['title'][:90]}")
+
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("SITE_WORKERS", "6"))) as ex:
+        list(ex.map(run, sources))
+    if report_path:
+        json.dump(report, open(report_path, "w"), indent=1, ensure_ascii=False)
+    total = sum(v.get("uploaded", 0) for v in report.values())
+    print("TOTAL uploaded:", total, "| sites with documents:", sum(1 for v in report.values() if v.get("verified")), "/", len(report))
+
+
+if __name__ == "__main__":
+    main()
