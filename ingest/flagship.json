@@ -221,6 +221,9 @@
    "keywords": [
     "NTP",
     "telecom policy"
+   ],
+   "alt_urls": [
+    "https://www.trai.gov.in/sites/default/files/2024-10/NTP_2012.pdf"
    ]
   },
   {
@@ -382,12 +385,12 @@
    "sectors": [
     "environment"
    ],
-   "url": "https://moef.gov.in/wp-content/uploads/2017/08/introduction-nfp.pdf",
+   "url": "https://moef.gov.in/uploads/2019/06/nfp.pdf",
    "keywords": [
     "forest policy"
    ],
    "alt_urls": [
-    "https://moef.gov.in/uploads/2017/08/introduction-nfp.pdf"
+    "https://tnbb.tn.gov.in/images/pdf/01.%20National%20Forest%20Policy%201988.pdf"
    ]
   },
   {
@@ -417,10 +420,17 @@
    "sectors": [
     "environment"
    ],
-   "url": "https://moef.gov.in/wp-content/uploads/2017/10/NWAP_2017-31.pdf",
+   "url": "https://cza.nic.in/page/en/national-wild-life-action-plan",
    "keywords": [
     "wildlife",
     "biodiversity"
+   ],
+   "page": true,
+   "must": [
+    "national wild",
+    "action plan",
+    "2017",
+    "2031"
    ]
   },
   {
@@ -431,10 +441,14 @@
    "sectors": [
     "social-welfare"
    ],
-   "url": "https://wcd.nic.in/sites/default/files/National%20Policy%20for%20Empowerment%20of%20Women%202001.pdf",
+   "url": "https://odishapolice.gov.in/sites/default/files/PDF/National%20Policy%20For%20The%20Empowerment%20Of%20Women2001.pdf",
    "keywords": [
     "women empowerment",
     "gender"
+   ],
+   "verify_content": true,
+   "alt_urls": [
+    "https://www.mcrhrdi.gov.in/87fc/policies/Women.pdf"
    ]
   },
   {
@@ -446,9 +460,13 @@
     "social-welfare",
     "education"
    ],
-   "url": "https://yas.gov.in/sites/yasshared/files/inline-files/National-Youth-Policy-Document.pdf",
+   "url": "https://dsde.goa.gov.in/wp-content/uploads/2022/07/National-Youth-Policy.pdf",
    "keywords": [
     "youth"
+   ],
+   "verify_content": true,
+   "alt_urls": [
+    "https://yas.gov.in/sites/default/files/National%20Youth%20Policy%202014%28hindi%29_2.pdf"
    ]
   },
   {
@@ -563,9 +581,13 @@
    "sectors": [
     "energy"
    ],
-   "url": "https://mnre.gov.in/img/documents/uploads/file_f-1673581748609.pdf",
+   "url": "https://nghm.mnre.gov.in/admin/uploads/1236.pdf",
    "keywords": [
     "green hydrogen"
+   ],
+   "verify_content": true,
+   "alt_urls": [
+    "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/jan/doc2023110150801.pdf"
    ]
   },
   {
@@ -677,10 +699,15 @@
    "sectors": [
     "social-welfare"
    ],
-   "url": "https://depwd.gov.in/wp-content/uploads/2021/08/National-Policy.pdf",
+   "url": "https://depwd.gov.in/policy/national-policy/",
    "keywords": [
     "disability",
     "persons with disabilities"
+   ],
+   "page": true,
+   "must": [
+    "national policy for persons with disabilities",
+    "2006"
    ]
   },
   {
@@ -691,7 +718,7 @@
    "sectors": [
     "social-welfare"
    ],
-   "url": "https://socialjustice.gov.in/writereaddata/UploadFile/National_Policy_for_Older_Persons_Year_1999.pdf",
+   "url": "https://socialjustice.gov.in/writereaddata/UploadFile/National%20Policy%20for%20Older%20Persons%20Year%201999.pdf",
    "keywords": [
     "senior citizens",
     "elderly"
@@ -706,9 +733,13 @@
     "industry-msme",
     "mining"
    ],
-   "url": "https://steel.gov.in/sites/default/files/NSP%202017.pdf",
+   "url": "https://steel.gov.in/sites/default/files/2025-02/NATIONALSTEEL.pdf",
    "keywords": [
     "steel"
+   ],
+   "verify_content": true,
+   "alt_urls": [
+    "https://static.investindia.gov.in/National%20Steel%20Policy.pdf"
    ]
   },
   {
@@ -723,6 +754,24 @@
    "url": "https://dpiit.gov.in/sites/default/files/NLP_2022_0.pdf",
    "keywords": [
     "logistics"
+   ]
+  },
+  {
+   "title": "AMRUT 2.0 Operational Guidelines",
+   "type": "Guidelines",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2021,
+   "sectors": [
+    "urban",
+    "water-sanitation"
+   ],
+   "url": "https://www.mea.gov.in/Images/CPV/AMRUT-Operational-Guidelines-website-10.pdf",
+   "verify_content": true,
+   "keywords": [
+    "AMRUT",
+    "AMRUT 2.0",
+    "urban water supply",
+    "sewerage"
    ]
   }
  ]

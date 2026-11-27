@@ -86,11 +86,11 @@ def confirm(d, sites):
         if not is_official(urllib.parse.urlparse(url).hostname):
             continue
         ok, why = check(url, sites, d if url == d["url"] else None)
-        if ok and url != d["url"]:            # a copy on another site must be shown to be the same document
+        if ok and (url != d["url"] or d.get("verify_content")) and not d.get("page"):   # copy not on the issuer's own site: prove it is this document
             ok, why = content_matches(url, d, sites)
         tried.append(f"{urllib.parse.urlparse(url).hostname}: {why}")
         if ok:
-            return url, ("direct" if url == d["url"] else "alt"), why, None
+            return url, ("direct" if url == d["url"] and not d.get("verify_content") else "alt"), why, None
         if not d.get("page") and any(b in why for b in BLOCKED):
             ok, why2, snap = archive_check(url)
             tried.append(f"archive: {why2}")
