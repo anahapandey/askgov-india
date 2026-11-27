@@ -43,7 +43,8 @@ SKIP_WORDS = re.compile(
     r"citizen'?s charter|rti|award|felicitation|quiz|competition|hindi pakhwada|swachhta pakhwada|yoga day|"
     r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
     r"charge of the post|relieving|joining report|gigw|stqc|compliance statement|website policy|hyperlink|"
-    r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback)\b|कार्यालय आदेश|स्थानांतरण", re.I)
+    r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback|filling up|"
+    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration)\b|कार्यालय आदेश|स्थानांतरण", re.I)
 GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -174,6 +175,8 @@ PEOPLE_ORDER = re.compile(
 
 def scrub(t):
     t = re.sub(r"[\"']\s*>.*$", " ", t or "")                       # leaked HTML attribute text
+    t = re.sub(r"\b(click here( to)?\s*)?(download|view)\s*(report|file|pdf)?\s*\(\s*[\d.]+\s*(kb|mb)\s*\)", " ", t, flags=re.I)
+    t = re.sub(r"\bclick here( to)?( download| view)?( report| file)?\b|\s+'\s*$|\bpdf\s*$", " ", t, flags=re.I)
     t = re.sub(r"\bvisibility\b|\b(view|download)\s*$", " ", t, flags=re.I)
     t = re.sub(r"\(\s*(pdf|doc|docx)?\s*,?\s*[\d.]*\s*(kb|mb)\s*\)", " ", t, flags=re.I)
     t = re.sub(r"साईज\s*:.*$|आकार\s*:.*$", " ", t)
