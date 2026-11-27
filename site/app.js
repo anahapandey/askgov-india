@@ -481,7 +481,7 @@
     view.innerHTML = `<div class="prose">
       <p class="crumbs"><a href="#/">Home</a> › Report an issue</p>
       <h1 class="page-title">Report an issue</h1>
-      <p class="muted">Tell us about a broken link, a wrong document, an outdated status, or an official policy we are missing. Please don't include personal information.</p>
+      <p class="muted">Tell us about a broken link, a wrong document, an outdated status, or an official policy we are missing. Reports are published openly as a public corrections log (on GitHub) so anyone can follow what was fixed. Please don't include your name, phone number or other personal information.</p>
       <form id="report" class="panel" novalidate>
         <div class="form-row"><label for="r-type">What is the problem?</label>
           <select id="r-type" name="issue_type">
