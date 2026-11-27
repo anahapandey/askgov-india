@@ -80,7 +80,7 @@
     {"id": "pfrda", "name": "Pension Fund Regulatory and Development Authority", "url": "https://www.pfrda.org.in/", "sectors": ["finance-banking"]},
     {"id": "ibbi", "name": "Insolvency and Bankruptcy Board of India", "url": "https://ibbi.gov.in/", "sectors": ["corporate", "finance-banking"]},
     {"id": "cci", "name": "Competition Commission of India", "url": "https://www.cci.gov.in/", "sectors": ["corporate", "commerce-trade"]},
-    {"id": "trai", "name": "Telecom Regulatory Authority of India", "url": "https://www.trai.gov.in/", "sectors": ["digital-telecom"]},
+    {"id": "trai", "name": "Telecom Regulatory Authority of India", "url": "https://www.trai.gov.in/", "sectors": ["digital-telecom"], "max_pages": 300},
     {"id": "cerc", "name": "Central Electricity Regulatory Commission", "url": "https://cercind.gov.in/", "sectors": ["energy"]},
     {"id": "bis", "name": "Bureau of Indian Standards", "url": "https://www.bis.gov.in/", "sectors": ["industry-msme", "food-consumer"]},
     {"id": "peso", "name": "Petroleum and Explosives Safety Organisation", "url": "https://peso.gov.in/", "sectors": ["industry-msme", "home-security"]},

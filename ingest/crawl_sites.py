@@ -46,6 +46,7 @@ SKIP_WORDS = re.compile(
     r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback|filling up|"
     r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration)\b|कार्यालय आदेश|स्थानांतरण", re.I)
 GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
+FILE_HOST = re.compile(r"(^|\.)s3waas\.gov\.in$", re.I)   # NIC's shared file servers for ministry websites
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
@@ -109,10 +110,22 @@ class Site:
                     break
                 with urllib.request.urlopen(urls[0], timeout=30) as r:
                     raw = r.read()
-                try:
-                    cert = x509.load_der_x509_certificate(raw)
-                except ValueError:
-                    cert = x509.load_pem_x509_certificate(raw)
+                cert = None
+                for loader in (x509.load_der_x509_certificate, x509.load_pem_x509_certificate):
+                    try:
+                        cert = loader(raw)
+                        break
+                    except ValueError:
+                        pass
+                if cert is None:                     # .p7c / .p7b bundle
+                    from cryptography.hazmat.primitives.serialization import pkcs7
+                    try:
+                        bundle = pkcs7.load_der_pkcs7_certificates(raw)
+                    except ValueError:
+                        bundle = pkcs7.load_pem_pkcs7_certificates(raw)
+                    if not bundle:
+                        break
+                    cert = bundle[0]
                 if cert.issuer == cert.subject:
                     break                       # a root: it must already be trusted, never add it
                 pems.append(cert.public_bytes(serialization.Encoding.PEM).decode())
@@ -208,10 +221,14 @@ def links_in(page_html, page_url):
     blocks = []
     for m in re.finditer(r"<(tr|li|p|div class=\"[^\"]*(?:item|row|card|list)[^\"]*\")[^>]*>(.*?)</(?:tr|li|p|div)>", page_html, re.S | re.I):
         blocks.append((m.start(), m.end(), m.group(2)))
-    for m in re.finditer(r"<a\b[^>]*href\s*=\s*[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", page_html, re.S | re.I):
+    for m in re.finditer(r"<a\b[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", page_html, re.S | re.I):
         href = html.unescape(m.group(1)).strip()
         if href.lower().startswith(("javascript:", "mailto:", "tel:")):
             continue
+        if "#" in href and not re.search(r"#!?/", href):      # in-page anchor: drop the fragment
+            href = href.split("#")[0]
+            if not href:
+                continue
         url = urllib.parse.urljoin(page_url, href)
         ctx = ""
         for s, e, inner in blocks:
@@ -378,7 +395,8 @@ def crawl(src, dry=False):
 def _crawl(site, src, dry):
     seeds = [site.base] + src.get("start", [])
     queue, seen_pages, docs = [(u, 0, True) for u in seeds], set(), {}
-    while queue and len(seen_pages) < MAX_PAGES and len(docs) < MAX_DOCS:
+    max_pages = int(src.get("max_pages", MAX_PAGES))
+    while queue and len(seen_pages) < max_pages and len(docs) < MAX_DOCS:
         url, depth, relevant = queue.pop(0)
         if url in seen_pages or not site.same_site(url) or not site.allowed(url):
             continue
@@ -404,7 +422,7 @@ def _crawl(site, src, dry):
         page_title = text_of((re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I) or [None, ""])[1])
         page_is_docs = bool(SECTION_WORDS.search(page_title)) or relevant
         for link, lt, ctx, head in links_in(page, final):
-            if not site.same_site(link):
+            if not (site.same_site(link) or (DOC_EXT.search(link) and FILE_HOST.search(urllib.parse.urlparse(link).hostname or ""))):
                 continue
             if DOC_EXT.search(link):
                 title = best_title(lt, ctx, head)
@@ -424,7 +442,7 @@ def _crawl(site, src, dry):
         if page_is_docs:
             for link, lt, _, _ in links_in(page, final):
                 if site.same_site(link) and re.match(r"^\s*(next|›|»|>|\d{1,2})\s*$", lt or "") and re.search(r"page|pg|p=|start=|offset", link, re.I):
-                    if link not in seen_pages and len(seen_pages) + len(queue) < MAX_PAGES * 2:
+                    if link not in seen_pages and len(seen_pages) + len(queue) < max_pages * 2:
                         queue.append((link, depth, True))
     # verify files (first bytes) — official domain only
     verified = []
