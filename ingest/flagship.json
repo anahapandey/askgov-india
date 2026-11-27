@@ -373,6 +373,357 @@
     "heat action plan",
     "heat wave"
    ]
+  },
+  {
+   "title": "National Forest Policy 1988",
+   "type": "Policy",
+   "ministry": "Ministry of Environment, Forest and Climate Change",
+   "year": 1988,
+   "sectors": [
+    "environment"
+   ],
+   "url": "https://moef.gov.in/wp-content/uploads/2017/08/introduction-nfp.pdf",
+   "keywords": [
+    "forest policy"
+   ],
+   "alt_urls": [
+    "https://moef.gov.in/uploads/2017/08/introduction-nfp.pdf"
+   ]
+  },
+  {
+   "title": "National Clean Air Programme (NCAP)",
+   "type": "Policy",
+   "ministry": "Ministry of Environment, Forest and Climate Change",
+   "year": 2019,
+   "sectors": [
+    "environment",
+    "health"
+   ],
+   "url": "https://moef.gov.in/wp-content/uploads/2019/05/NCAP_Report.pdf",
+   "keywords": [
+    "NCAP",
+    "air pollution",
+    "air quality"
+   ],
+   "alt_urls": [
+    "https://moef.gov.in/uploads/2019/05/NCAP_Report.pdf"
+   ]
+  },
+  {
+   "title": "National Wildlife Action Plan 2017-2031",
+   "type": "Policy",
+   "ministry": "Ministry of Environment, Forest and Climate Change",
+   "year": 2017,
+   "sectors": [
+    "environment"
+   ],
+   "url": "https://moef.gov.in/wp-content/uploads/2017/10/NWAP_2017-31.pdf",
+   "keywords": [
+    "wildlife",
+    "biodiversity"
+   ]
+  },
+  {
+   "title": "National Policy for Empowerment of Women 2001",
+   "type": "Policy",
+   "ministry": "Ministry of Women and Child Development",
+   "year": 2001,
+   "sectors": [
+    "social-welfare"
+   ],
+   "url": "https://wcd.nic.in/sites/default/files/National%20Policy%20for%20Empowerment%20of%20Women%202001.pdf",
+   "keywords": [
+    "women empowerment",
+    "gender"
+   ]
+  },
+  {
+   "title": "National Youth Policy 2014",
+   "type": "Policy",
+   "ministry": "Ministry of Youth Affairs and Sports",
+   "year": 2014,
+   "sectors": [
+    "social-welfare",
+    "education"
+   ],
+   "url": "https://yas.gov.in/sites/yasshared/files/inline-files/National-Youth-Policy-Document.pdf",
+   "keywords": [
+    "youth"
+   ]
+  },
+  {
+   "title": "National Sports Policy 2001",
+   "type": "Policy",
+   "ministry": "Ministry of Youth Affairs and Sports",
+   "year": 2001,
+   "sectors": [
+    "culture-tourism"
+   ],
+   "url": "https://yas.gov.in/sites/yasshared/files/inline-files/National%20Sports%20Policy%202001.pdf",
+   "keywords": [
+    "sports"
+   ]
+  },
+  {
+   "title": "National Tourism Policy 2002",
+   "type": "Policy",
+   "ministry": "Ministry of Tourism",
+   "year": 2002,
+   "sectors": [
+    "culture-tourism"
+   ],
+   "url": "https://tourism.gov.in/sites/default/files/2019-04/National%20Tourism%20Policy%202002.pdf",
+   "keywords": [
+    "tourism"
+   ]
+  },
+  {
+   "title": "National Urban Transport Policy 2006",
+   "type": "Policy",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2006,
+   "sectors": [
+    "urban",
+    "transport"
+   ],
+   "url": "https://mohua.gov.in/upload/uploadfiles/files/TransportPolicy.pdf",
+   "keywords": [
+    "urban transport",
+    "public transport",
+    "metro"
+   ]
+  },
+  {
+   "title": "Smart Cities Mission: Statement and Guidelines",
+   "type": "Guidelines",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2015,
+   "sectors": [
+    "urban"
+   ],
+   "url": "https://smartcities.gov.in/sites/default/files/SmartCityGuidelines.pdf",
+   "keywords": [
+    "smart cities"
+   ]
+  },
+  {
+   "title": "AMRUT (Atal Mission for Rejuvenation and Urban Transformation): Mission Statement and Guidelines",
+   "type": "Guidelines",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2015,
+   "sectors": [
+    "urban",
+    "water-sanitation"
+   ],
+   "url": "https://amrut.gov.in/upload/uploadfiles/files/AMRUT%20Guidelines%20.pdf",
+   "keywords": [
+    "AMRUT",
+    "urban water supply",
+    "sewerage"
+   ]
+  },
+  {
+   "title": "National Strategy for Artificial Intelligence (#AIforAll)",
+   "type": "Framework",
+   "ministry": "NITI Aayog",
+   "year": 2018,
+   "sectors": [
+    "digital-telecom",
+    "science-tech"
+   ],
+   "url": "https://www.niti.gov.in/sites/default/files/2023-03/National-Strategy-for-Artificial-Intelligence.pdf",
+   "keywords": [
+    "AI",
+    "artificial intelligence",
+    "AI strategy"
+   ]
+  },
+  {
+   "title": "National Electric Mobility Mission Plan 2020",
+   "type": "Policy",
+   "ministry": "Ministry of Heavy Industries",
+   "year": 2013,
+   "sectors": [
+    "transport",
+    "energy",
+    "industry-msme"
+   ],
+   "url": "https://dhi.nic.in/writereaddata/Content/NEMMP2020.pdf",
+   "keywords": [
+    "electric vehicles",
+    "EV",
+    "e-mobility"
+   ]
+  },
+  {
+   "title": "National Green Hydrogen Mission",
+   "type": "Scheme",
+   "ministry": "Ministry of New and Renewable Energy",
+   "year": 2023,
+   "sectors": [
+    "energy"
+   ],
+   "url": "https://mnre.gov.in/img/documents/uploads/file_f-1673581748609.pdf",
+   "keywords": [
+    "green hydrogen"
+   ]
+  },
+  {
+   "title": "National Policy on Software Products 2019",
+   "type": "Policy",
+   "ministry": "Ministry of Electronics and Information Technology",
+   "year": 2019,
+   "sectors": [
+    "digital-telecom",
+    "industry-msme"
+   ],
+   "url": "https://www.meity.gov.in/writereaddata/files/National_Policy_on_Software_Products-2019.pdf",
+   "keywords": [
+    "software products"
+   ]
+  },
+  {
+   "title": "National Strategy on Blockchain 2021",
+   "type": "Framework",
+   "ministry": "Ministry of Electronics and Information Technology",
+   "year": 2021,
+   "sectors": [
+    "digital-telecom"
+   ],
+   "url": "https://www.meity.gov.in/writereaddata/files/NationalStrategyBCT_%20Jan2021_final.pdf",
+   "keywords": [
+    "blockchain"
+   ]
+  },
+  {
+   "title": "National Policy on Safety, Health and Environment at Workplace 2009",
+   "type": "Policy",
+   "ministry": "Ministry of Labour and Employment",
+   "year": 2009,
+   "sectors": [
+    "labour",
+    "health"
+   ],
+   "url": "https://labour.gov.in/sites/default/files/SafetyHealthandEnvironmentatWorkPlace.pdf",
+   "keywords": [
+    "occupational safety",
+    "workplace safety"
+   ]
+  },
+  {
+   "title": "National Policy on Information and Communication Technology (ICT) in School Education 2012",
+   "type": "Policy",
+   "ministry": "Ministry of Education",
+   "year": 2012,
+   "sectors": [
+    "education",
+    "digital-telecom"
+   ],
+   "url": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/revised_policy%20document%20ofICT.pdf",
+   "keywords": [
+    "ICT in schools",
+    "digital education"
+   ]
+  },
+  {
+   "title": "Guidelines on Accredited Social Health Activists (ASHA)",
+   "type": "Guidelines",
+   "ministry": "Ministry of Health and Family Welfare",
+   "year": 2005,
+   "sectors": [
+    "health",
+    "rural"
+   ],
+   "url": "https://nhm.gov.in/images/pdf/communitisation/task-group-reports/guidelines-on-asha.pdf",
+   "keywords": [
+    "ASHA",
+    "community health workers",
+    "frontline health workers"
+   ]
+  },
+  {
+   "title": "National Urban Health Mission: Framework for Implementation",
+   "type": "Framework",
+   "ministry": "Ministry of Health and Family Welfare",
+   "year": 2013,
+   "sectors": [
+    "health",
+    "urban"
+   ],
+   "url": "https://nhm.gov.in/images/pdf/NUHM/Implementation_Framework_NUHM.pdf",
+   "keywords": [
+    "NUHM",
+    "urban health"
+   ]
+  },
+  {
+   "title": "National Policy for Farmers 2007",
+   "type": "Policy",
+   "ministry": "Ministry of Agriculture and Farmers Welfare",
+   "year": 2007,
+   "sectors": [
+    "agriculture"
+   ],
+   "url": "https://agriwelfare.gov.in/Documents/NPF_2007.pdf",
+   "keywords": [
+    "farmers policy"
+   ]
+  },
+  {
+   "title": "National Policy for Persons with Disabilities 2006",
+   "type": "Policy",
+   "ministry": "Department of Empowerment of Persons with Disabilities",
+   "year": 2006,
+   "sectors": [
+    "social-welfare"
+   ],
+   "url": "https://depwd.gov.in/wp-content/uploads/2021/08/National-Policy.pdf",
+   "keywords": [
+    "disability",
+    "persons with disabilities"
+   ]
+  },
+  {
+   "title": "National Policy on Older Persons 1999",
+   "type": "Policy",
+   "ministry": "Ministry of Social Justice and Empowerment",
+   "year": 1999,
+   "sectors": [
+    "social-welfare"
+   ],
+   "url": "https://socialjustice.gov.in/writereaddata/UploadFile/National_Policy_for_Older_Persons_Year_1999.pdf",
+   "keywords": [
+    "senior citizens",
+    "elderly"
+   ]
+  },
+  {
+   "title": "National Steel Policy 2017",
+   "type": "Policy",
+   "ministry": "Ministry of Steel",
+   "year": 2017,
+   "sectors": [
+    "industry-msme",
+    "mining"
+   ],
+   "url": "https://steel.gov.in/sites/default/files/NSP%202017.pdf",
+   "keywords": [
+    "steel"
+   ]
+  },
+  {
+   "title": "National Logistics Policy 2022",
+   "type": "Policy",
+   "ministry": "Department for Promotion of Industry and Internal Trade",
+   "year": 2022,
+   "sectors": [
+    "transport",
+    "commerce-trade"
+   ],
+   "url": "https://dpiit.gov.in/sites/default/files/NLP_2022_0.pdf",
+   "keywords": [
+    "logistics"
+   ]
   }
  ]
 }
