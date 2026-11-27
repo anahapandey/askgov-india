@@ -8,7 +8,7 @@
   const STATUSES = ["In force", "Amended", "Superseded", "Repealed", "Draft", "Unknown"];
   const TRUST = {
     verified: { label: "Verified copy", icon: "✔", text: "We fetched this document from an official government website, checked that it is the document named, and keep a saved copy in case the original link moves." },
-    official_listing: { label: "Official source", icon: "🏛", text: "Listed from an official government database (such as India Code). The link opens the government's own page for this document." },
+    official_listing: { label: "Official source", icon: "🏛", text: "Listed on an official government database (such as India Code) or a ministry or regulator's own website. The link opens the government's own copy of this document." },
     needs_review: { label: "Being verified", icon: "⏳", text: "We know this document exists, but we have not yet confirmed an exact official link for it. Treat details here as provisional and check the official source." }
   };
   const TRUSTED_SUFFIX = [".gov.in", ".nic.in"];
@@ -147,7 +147,8 @@
         <div class="stat"><b>${fmtNum(s.total)}</b><span>official documents listed</span></div>
         <div class="stat"><b>${fmtNum(sectors.length)}</b><span>sectors</span></div>
         <div class="stat"><b>${fmtNum(s.ministries)}</b><span>ministries covered</span></div>
-        <div class="stat"><b>${fmtNum((s.verified || 0) + (s.official || 0))}</b><span>with an official link</span></div>`;
+        <div class="stat"><b>${fmtNum((s.verified || 0) + (s.official || 0))}</b><span>with an official link</span></div>
+        <p class="stats-note"><a href="#/coverage">See exactly which sources are covered, and which aren't yet →</a></p>`;
       document.getElementById("sectors").innerHTML = sectorGrid(sectors);
       document.getElementById("recent").innerHTML = recent.map(card).join("") || `<div class="empty">Nothing yet.</div>`;
       api("v_jurisdictions?select=jurisdiction,n&jurisdiction=neq.Central&order=jurisdiction.asc").then((js) => {
@@ -410,10 +411,22 @@
       <p>AskGov India is an independent, free index of official Government of India policies. It is not a government website and does not replace the official text. Its job is to help you find the right official document quickly and see whether it is current.</p>
       <h2>Where listings come from</h2>
       <ul>
-        <li><strong>India Code</strong> (indiacode.gov.in), the Legislative Department's official repository of central Acts, Rules, Regulations, Notifications, Orders and Circulars.</li>
-        <li><strong>Ministry and regulator websites</strong> for guidelines, SOPs and FAQs that are not published on India Code.</li>
-        <li><strong>The Gazette of India</strong> (egazette.gov.in) and PIB for new notifications. Being added.</li>
+        <li><strong>India Code</strong> (indiacode.gov.in), the Legislative Department's official repository. We import every central and state Act with its Rules, Regulations, Notifications, Orders and Circulars, and the full text of each Act section by section, so a search finds the exact section that mentions your topic.</li>
+        <li><strong>Ministry and regulator websites</strong> for guidelines, SOPs, circulars and office memoranda that are not on India Code. Our crawler visits each official site once a week.</li>
+        <li><strong>Planned:</strong> the Gazette of India, PIB press releases and myScheme.</li>
       </ul>
+      <p>The <a href="#/coverage">Coverage page</a> lists every source, how many documents it gives, and which sites we can't read yet and why.</p>
+      <h2>How the crawler checks a document</h2>
+      <ol>
+        <li>It only visits official sites (.gov.in, .nic.in and a short named list), identifies itself honestly as "AskGovIndiaBot", follows each site's robots.txt and waits between requests.</li>
+        <li>It only keeps links that point to an actual file (PDF or Word). It opens the start of each file to confirm that it really is a document, not an error page.</li>
+        <li>The title is taken from how the ministry lists the document. Button text ("Download", "View"), recruitment and tender notices, and staff orders are filtered out.</li>
+        <li>If a site blocks automated access, we don't try to get around it. We record it on the Coverage page instead.</li>
+      </ol>
+      <h2>Repealed laws</h2>
+      <p>We flag a law as repealed only when two things are both true: an Act in force says, in its repeal section, that the law is "hereby repealed", and India Code no longer lists the law as in force. The repealed law's page names the Act that repealed it and links to that section.</p>
+      <h2>Summaries</h2>
+      <p>We don't write our own summaries of laws. Where India Code gives the law's official long title ("An Act to provide for…"), we show it. Machine-generated abstracts are withheld, because we found many that described the wrong Act.</p>
       <h2>Our rules</h2>
       <ol>
         <li><strong>Government sources only.</strong> We only link to government websites (addresses ending in .gov.in or .nic.in, plus a short named list such as rbi.org.in and sansad.in). If the only copy we have found is on a private website, we say so and do not link to it.</li>
@@ -424,7 +437,7 @@
       <h2>What the badges mean</h2>
       ${Object.entries(TRUST).map(([k, v]) => `<p>${badge(k)} ${esc(v.text)}</p>`).join("")}
       <h2>How it stays up to date</h2>
-      <p>An automated job checks the official sources every week, adds newly published documents, updates status changes and re-checks links. The date of the last check appears at the bottom of every page.</p>
+      <p>Automated jobs check India Code and the ministry websites every week. They add newly published documents, update status changes and refresh the Coverage page. The date of the last check appears at the bottom of every page.</p>
       <h2>Open data</h2>
       <p>This is a digital public good: the code is open source and the index is free to reuse with attribution. The official documents remain the property of the Government of India.</p>
       <h2>Not legal advice</h2>
@@ -465,6 +478,76 @@
     });
   }
 
+  const COVER = {
+    covered: { label: "Covered", cls: "ok", text: "Documents are collected automatically every week." },
+    partial: { label: "Partly covered", cls: "info", text: "Only some documents could be collected so far." },
+    planned: { label: "Planned", cls: "info", text: "Not yet imported. Work planned." },
+    needs_work: { label: "Not yet readable", cls: "warn", text: "The site works, but our crawler can't read its document lists yet." },
+    unreachable: { label: "Not responding", cls: "warn", text: "The site did not respond to our servers." },
+    blocked: { label: "Blocks automated access", cls: "bad", text: "The site refuses automated requests. We respect that and don't disguise our crawler." },
+    certificate: { label: "Security certificate problem", cls: "bad", text: "We can't confirm that this site's files are genuine." },
+    robots: { label: "Asks not to be indexed", cls: "bad", text: "The site's robots.txt asks automated tools to stay out. We respect that." }
+  };
+  const COVER_ORDER = ["covered", "partial", "needs_work", "unreachable", "blocked", "certificate", "robots", "planned"];
+
+  async function coveragePage() {
+    const my = navSeq;
+    setTitle("Coverage");
+    view.innerHTML = `<p class="crumbs"><a href="#/">Home</a> › Coverage</p>
+      <h1 class="page-title">Coverage: what's in AskGov, and what isn't yet</h1>
+      <p class="muted" style="max-width:760px">We want you to know how far you can rely on a search here. This page lists every official source we collect from, how many documents each one gives, and, where a source can't be read, the reason. It is updated automatically after every weekly check.</p>
+      <div class="stats cov3" id="cov-stats"><p class="muted">Loading…</p></div>
+      <div id="cov-body"></div>`;
+    let sum, rows;
+    try {
+      [sum, rows] = await Promise.all([api("v_coverage_summary?select=*"), api("v_coverage?select=*&order=name.asc")]);
+    } catch (e) { if (!stale(my)) showError(e); return; }
+    if (stale(my)) return;
+    const s = sum[0] || {};
+    document.getElementById("cov-stats").innerHTML = `
+      <div class="stat"><b>${fmtNum(s.total_documents)}</b><span>official documents in total</span></div>
+      <div class="stat"><b>${fmtNum(s.central_laws)}</b><span>central Acts, Rules and notifications</span></div>
+      <div class="stat"><b>${fmtNum(s.state_laws)}</b><span>state laws from ${fmtNum(s.states)} states and UTs</span></div>
+      <div class="stat"><b>${fmtNum(s.sections)}</b><span>law sections searchable word by word</span></div>
+      <div class="stat"><b>${fmtNum(s.website_documents)}</b><span>guidelines and circulars from ministry sites</span></div>
+      <div class="stat"><b>${fmtNum(s.sites_covered)} of ${fmtNum(s.sites_total)}</b><span>ministry and regulator websites readable</span></div>`;
+    const dbs = rows.filter((r) => r.kind === "database");
+    const sites = rows.filter((r) => r.kind !== "database");
+    const counts = {};
+    sites.forEach((r) => { counts[r.status] = (counts[r.status] || 0) + 1; });
+    const total = sites.length || 1;
+    const pill = (st) => `<span class="cov-pill ${COVER[st] ? COVER[st].cls : ""}">${esc(COVER[st] ? COVER[st].label : st)}</span>`;
+    const docsLink = (r) => r.documents ? `<a href="#/search?ministry=${enc(r.name)}">${fmtNum(r.documents)} documents</a>` : `<span class="muted">0 documents</span>`;
+    const groups = COVER_ORDER.filter((st) => counts[st]).map((st) => {
+      const list = sites.filter((r) => r.status === st).sort((a, b) => (b.documents - a.documents) || a.name.localeCompare(b.name));
+      const alt = list.find((r) => r.alternative);
+      return `<details class="cov-group" ${st === "covered" || st === "blocked" ? "open" : ""}>
+        <summary>${pill(st)} <b>${list.length}</b> ${list.length === 1 ? "site" : "sites"} <span class="muted">· ${esc(COVER[st] ? COVER[st].text : "")}</span></summary>
+        ${alt ? `<p class="cov-alt"><b>Where to find these documents meanwhile:</b> ${esc(alt.alternative)}</p>` : ""}
+        <ul class="cov-list">${list.map((r) => `<li>
+          <div class="cov-name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a> <span class="muted">${esc(hostOf(r.url))}</span></div>
+          <div class="cov-meta">${docsLink(r)}${!["covered", "partial"].includes(st) && r.reason ? ` · <span class="muted">${esc(r.reason)}</span>` : ""}</div>
+        </li>`).join("")}</ul></details>`;
+    }).join("");
+    document.getElementById("cov-body").innerHTML = `
+      <h2 class="section">Official databases</h2>
+      <ul class="cov-list panel">${dbs.sort((a, b) => COVER_ORDER.indexOf(a.status) - COVER_ORDER.indexOf(b.status)).map((r) => `<li>
+        <div class="cov-name">${pill(r.status)} <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></div>
+        <div class="cov-meta">${r.status === "covered" ? `<b>${fmtNum(s.central_laws + s.state_laws)} documents</b> · ` : ""}<span class="muted">${esc(r.reason || "")}</span></div></li>`).join("")}</ul>
+      <h2 class="section">Ministry and regulator websites</h2>
+      <p class="muted">For guidelines, SOPs, circulars and orders that are not on India Code. We check ${fmtNum(sites.length)} official websites.</p>
+      <div class="cov-bar" role="img" aria-label="${COVER_ORDER.filter((st) => counts[st]).map((st) => `${counts[st]} ${COVER[st].label}`).join(", ")}">
+        ${COVER_ORDER.filter((st) => counts[st]).map((st) => `<span class="${COVER[st].cls}" style="flex:${counts[st]}" title="${esc(COVER[st].label)}: ${counts[st]}"></span>`).join("")}
+      </div>
+      <p class="cov-legend">${COVER_ORDER.filter((st) => counts[st]).map((st) => `${pill(st)} ${counts[st]}`).join(" ")}</p>
+      ${groups}
+      <div class="panel" style="margin-top:20px">
+        <p><b>Important:</b> when a ministry's website can't be read, its <b>laws are still here</b>. Acts, Rules and statutory notifications come from India Code, which covers every ministry. What may be missing are its non-statutory guidelines, circulars and office memoranda.</p>
+        <p>Know an official source or document we're missing? <a href="#/report?type=missing_policy">Tell us</a>.</p>
+        <p class="muted">Last checked: ${esc(fmtDate((s.last_checked || "").slice(0, 10)))}</p>
+      </div>`;
+  }
+
   /* ---------- router ---------- */
   async function route() {
     const { parts, params } = parseHash();
@@ -478,6 +561,7 @@
       else if (parts[0] === "search") await listing("search", null, params);
       else if (parts[0] === "p" && parts[1]) await policyPage(parts[1], params);
       else if (parts[0] === "about") aboutPage();
+      else if (parts[0] === "coverage") await coveragePage();
       else if (parts[0] === "report") reportPage(params);
       else view.innerHTML = `<div class="empty pad">Page not found. <a href="#/">Go home</a></div>`;
     } catch (e) { showError(e); }

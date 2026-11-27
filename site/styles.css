@@ -174,3 +174,26 @@ mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; 
 .sections summary { cursor: pointer; font-weight: 600; }
 .secno { display: inline-block; min-width: 2.2em; color: var(--muted); font-weight: 600; }
 .secbody { margin-top: 6px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* Coverage page */
+.stats-note { grid-column: 1 / -1; margin: 4px 0 0; font-size: 15px; }
+.cov-pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.cov-pill.ok { background: var(--ok-soft); color: var(--ok); }
+.cov-pill.info { background: var(--info-soft); color: var(--info); }
+.cov-pill.warn { background: var(--warn-soft); color: var(--warn); }
+.cov-pill.bad { background: var(--surface-2); color: var(--danger); }
+.cov-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 2px; margin: 14px 0 8px; }
+.cov-bar span.ok { background: var(--ok); } .cov-bar span.info { background: var(--info); }
+.cov-bar span.warn { background: var(--warn); } .cov-bar span.bad { background: var(--danger); opacity: .75; }
+.cov-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; margin: 0 0 12px; }
+.cov-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 10px 0; padding: 4px 16px; }
+.cov-group summary { cursor: pointer; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cov-alt { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 4px 0 10px; }
+.cov-list { list-style: none; margin: 0; padding: 0; }
+.cov-list li { padding: 10px 0; border-top: 1px solid var(--border); }
+.cov-list.panel li:first-child, .cov-group .cov-list li:first-child { border-top: 0; }
+.cov-name { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; font-weight: 600; }
+.cov-name .muted { font-weight: 400; font-size: 13px; overflow-wrap: anywhere; }
+.cov-meta { font-size: 14px; margin-top: 2px; }
+.stats.cov3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .stats.cov3 { grid-template-columns: repeat(2, 1fr); } }

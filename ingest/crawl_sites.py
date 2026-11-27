@@ -514,6 +514,34 @@ def to_rows(src, verified):
     return rows
 
 
+ALT_ROUTE = ("This ministry's Acts and Rules are still in AskGov from India Code. Its circulars and guidelines "
+             "can be read directly on its website; we are adding PIB press releases and the e-Gazette as further sources.")
+
+
+def site_status(src, rep):
+    """Plain-language coverage status for the public Coverage page."""
+    errs = " | ".join(rep.get("errors") or []) + " " + (rep.get("error") or "")
+    up = rep.get("uploaded", 0) or 0
+    row = {"source_id": src["id"], "name": src["name"], "url": src["url"], "sectors": src.get("sectors", []),
+           "pages": rep.get("pages"), "candidates": rep.get("candidates"), "uploaded": up, "detail": errs.strip()[:500] or None,
+           "alternative": None}
+    if up >= 20:
+        row.update(status="covered", reason="Documents are collected from this site automatically every week.")
+    elif up > 0:
+        row.update(status="partial", reason="Only a few documents could be collected; most of this site's lists are in a format our crawler can't read yet.")
+    elif re.search(r"HTTP Error 403|Forbidden", errs):
+        row.update(status="blocked", reason="The site refuses automated requests from our servers (it returns 'access forbidden'). We respect that and do not disguise our crawler.", alternative=ALT_ROUTE)
+    elif re.search(r"expired|self-signed|self signed", errs):
+        row.update(status="certificate", reason="The site's security certificate is expired or self-signed, so we cannot confirm that its files are genuine.", alternative=ALT_ROUTE)
+    elif rep.get("pages") == 0:
+        row.update(status="robots", reason="The site asks automated tools not to index it (robots.txt). We respect that.", alternative=ALT_ROUTE)
+    elif re.search(r"timed out|unreachable|reset by peer|refused|Name or service not known|No address|getaddrinfo|50[234]", errs):
+        row.update(status="unreachable", reason="The site did not respond to our servers. Many government sites block traffic from outside India.", alternative=ALT_ROUTE)
+    else:
+        row.update(status="needs_work", reason="The site loads, but its document lists are built in a way our crawler can't read yet. We are working on it.", alternative=ALT_ROUTE)
+    return row
+
+
 def main():
     args = sys.argv[1:]
     only = args[args.index("--only") + 1].split(",") if "--only" in args else None
@@ -554,6 +582,12 @@ def main():
         list(ex.map(run, sources))
     if report_path:
         json.dump(report, open(report_path, "w"), indent=1, ensure_ascii=False)
+    if not dry:
+        rows = [site_status(src, report[src["id"]]) for src in sources if src["id"] in report]
+        try:
+            L.rpc("ingest_source_status", {"token": L.env("INGEST_TOKEN"), "rows": rows})
+        except SystemExit as e:
+            print("could not save coverage status:", e, flush=True)
     total = sum(v.get("uploaded", 0) for v in report.values())
     print("TOTAL uploaded:", total, "| sites with documents:", sum(1 for v in report.values() if v.get("verified")), "/", len(report))
 
