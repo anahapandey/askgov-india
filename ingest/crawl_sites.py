@@ -84,7 +84,7 @@ class Site:
         try:
             return self._fetch(url, want_bytes, timeout)
         except urllib.error.URLError as e:
-            if "unable to get local issuer" in str(e) and not self.chain_fixed:
+            if re.search(r"unable to get (local )?issuer", str(e)) and not self.chain_fixed:
                 self.chain_fixed = True
                 self.fix_chain(urllib.parse.urlparse(url).hostname)
                 return self._fetch(url, want_bytes, timeout)

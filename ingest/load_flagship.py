@@ -20,9 +20,17 @@ def is_official(host):
     return host.endswith((".gov.in", ".nic.in")) or any(host == h or host.endswith("." + h) for h in TRUSTED_EXACT)
 
 
-def check(url, sites):
+def check(url, sites, entry=None):
     host = urllib.parse.urlparse(url).hostname
     site = sites.setdefault(host, C.Site({"id": host, "name": host, "url": f"https://{host}/"}))
+    if entry and entry.get("page"):              # an official page for this one document (no direct file link)
+        try:
+            _, ctype, data = site.fetch(url, timeout=60)
+            text = C.text_of(data.decode("utf-8", "replace")).lower()
+            missing = [w for w in entry.get("must", []) if w.lower() not in text]
+            return (not missing and "html" in ctype), ("confirmed official page" if not missing else f"page lacks: {', '.join(missing)}")
+        except Exception as e:
+            return False, str(e)[:160]
     try:
         _, ctype, head = site.fetch(url, want_bytes=8, timeout=60)
         ok = head[:5] == b"%PDF-" or head[:4] == b"PK\x03\x04" or head[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
@@ -41,7 +49,7 @@ def main():
         if not is_official(urllib.parse.urlparse(d["url"]).hostname):
             report.append((d["title"], False, "not an official government domain"))
             continue
-        ok, why = check(d["url"], sites)
+        ok, why = check(d["url"], sites, d)
         report.append((d["title"], ok, why))
         print(f"{'OK ' if ok else '-- '} {d['title'][:70]:<70} {why}", flush=True)
         if ok:
