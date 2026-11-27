@@ -44,7 +44,7 @@ SKIP_WORDS = re.compile(
     r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
     r"charge of the post|relieving|joining report|gigw|stqc|compliance statement|website policy|hyperlink|"
     r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback|filling up|"
-    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration)\b|कार्यालय आदेश|स्थानांतरण", re.I)
+    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|m/s\s)\b|कार्यालय आदेश|स्थानांतरण", re.I)
 GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
 FILE_HOST = re.compile(r"(^|\.)s3waas\.gov\.in$", re.I)   # NIC's shared file servers for ministry websites
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
@@ -277,7 +277,8 @@ def clean_row(ctx):
 
 
 JUNK_TITLE = re.compile(
-    r"^\s*((what'?s new|latest|downloads?|read more|more|view|visibility|public notice|notice|notices|"
+    r"^\s*((what'?s new|latest|downloads?|read more|more|view|visibility|public notice|notice|notices|publish(ed)? date|"
+    r"published on|post date|regulations?|regulation and amendment|reports?|press release( no\.? ?\d+)?|view details|"
     r"archives?|documents?|others?|miscellaneous|year\s*\d{4}(\s*-\s*\d{2,4})?|\d{4}(\s*-\s*\d{2,4})?)"
     r"[\s:,.\-]*)+$", re.I)
 PEOPLE_ORDER = re.compile(
@@ -293,6 +294,12 @@ def scrub(t):
     t = re.sub(r"\bvisibility\b|\b(view|download)\s*$", " ", t, flags=re.I)
     t = re.sub(r"\(\s*(pdf|doc|docx)?\s*,?\s*[\d.]*\s*(kb|mb)\s*\)", " ", t, flags=re.I)
     t = re.sub(r"साईज\s*:.*$|आकार\s*:.*$", " ", t)
+    t = re.sub(r"\(?\s*[\d.]+\s*(किलोबाइट|मेगा\s*बाइट|kb|mb|bytes)\s*\)?", " ", t, flags=re.I)
+    t = re.sub(r"\b(accessible version|view details|download)\s*$", " ", t, flags=re.I)
+    t = re.sub(r"^\s*(post(ed)? date|publish(ed)?( date| on)?|date of (issue|upload)|uploaded on)\s*:?\s*", "", t, flags=re.I)
+    t = re.sub(r"\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$", "", t)     # trailing listing date (kept separately as date_issued)
+    if "%20" in t and t.count(" ") < 3:
+        t = ""
     # "... 2026-10-23 signed-notification-xyz." trailing date + URL-ish filename
     t = re.sub(r"(\b\d{4}-\d{2}-\d{2})\s+\S*(%20|[-_])\S*\.?\s*$", r"\1", t)
     return tidy(t)
@@ -432,7 +439,7 @@ def _crawl(site, src, dry):
                     continue
                 key = link.split("#")[0]
                 if key not in docs:
-                    docs[key] = {"title": title, "url": key, "page": final, "context": ctx[:400], "page_title": page_title}
+                    docs[key] = {"title": title, "url": key, "page": final, "context": ctx[:1200], "page_title": page_title}
             elif depth < 2 and link not in seen_pages:
                 label = lt or ""
                 rel = bool(SECTION_WORDS.search(label)) or bool(SECTION_WORDS.search(urllib.parse.urlparse(link).path.replace("-", " ").replace("_", " ")))
@@ -444,6 +451,18 @@ def _crawl(site, src, dry):
                 if site.same_site(link) and re.match(r"^\s*(next|›|»|>|\d{1,2})\s*$", lt or "") and re.search(r"page|pg|p=|start=|offset", link, re.I):
                     if link not in seen_pages and len(seen_pages) + len(queue) < max_pages * 2:
                         queue.append((link, depth, True))
+    # a "title" shared by many documents on one site is really a section heading or label:
+    # use the document's own table row instead, or drop it
+    counts = {}
+    for d in docs.values():
+        counts[d["title"].lower()] = counts.get(d["title"].lower(), 0) + 1
+    for k, d in list(docs.items()):
+        if counts[d["title"].lower()] >= 3:
+            row = scrub(clean_row(d["context"]))
+            if len(row) >= 15 and row.lower() != d["title"].lower() and not JUNK_TITLE.match(row) and not mostly_hindi(row) and not SKIP_WORDS.search(row):
+                d["title"] = row[:300]
+            else:
+                del docs[k]
     # verify files (first bytes) — official domain only
     verified = []
     for d in list(docs.values())[:MAX_DOCS]:
