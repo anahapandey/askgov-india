@@ -162,7 +162,36 @@ def clean_row(ctx):
     return tidy(c)
 
 
+JUNK_TITLE = re.compile(
+    r"^\s*((what'?s new|latest|downloads?|read more|more|view|visibility|public notice|notice|notices|"
+    r"archives?|documents?|others?|miscellaneous|year\s*\d{4}(\s*-\s*\d{2,4})?|\d{4}(\s*-\s*\d{2,4})?)"
+    r"[\s:,.\-]*)+$", re.I)
+PEOPLE_ORDER = re.compile(
+    r"\b(appointment|nomination|re-?appointment|extension of (the )?tenure|additional charge|interim charge|"
+    r"assignment of (interim )?charge|upgradation|empanel|consultants?)\b.{0,120}\b(shri|smt|sh\.|ms\.|mr\.|dr\.|director|"
+    r"chairman|ceo|md\b|managing director|board|posts?)\b", re.I)
+
+
+def scrub(t):
+    t = re.sub(r"[\"']\s*>.*$", " ", t or "")                       # leaked HTML attribute text
+    t = re.sub(r"\bvisibility\b|\b(view|download)\s*$", " ", t, flags=re.I)
+    t = re.sub(r"\(\s*(pdf|doc|docx)?\s*,?\s*[\d.]*\s*(kb|mb)\s*\)", " ", t, flags=re.I)
+    t = re.sub(r"साईज\s*:.*$|आकार\s*:.*$", " ", t)
+    # "... 2026-10-23 signed-notification-xyz." trailing date + URL-ish filename
+    t = re.sub(r"(\b\d{4}-\d{2}-\d{2})\s+\S*(%20|[-_])\S*\.?\s*$", r"\1", t)
+    return tidy(t)
+
+
 def best_title(link_text, ctx, head=""):
+    t = _best_title(link_text, ctx, head)
+    for _ in range(3):
+        t = scrub(t) if t else t
+    if not t or len(t) < 10 or JUNK_TITLE.match(t) or PEOPLE_ORDER.search(t) or mostly_hindi(t):
+        return None
+    return t[:300]
+
+
+def _best_title(link_text, ctx, head=""):
     lt = tidy(link_text)
     row = clean_row(ctx)
     # link text is only part of the row's title (title split across links): use the whole row
@@ -245,6 +274,9 @@ def crawl(src, dry=False):
         except Exception as e:
             site.log.append(f"page error {url}: {e}")
             continue
+        if depth == 0 and url == site.base:
+            js = bool(re.search(rb"<noscript>[^<]*(enable|javascript)|id=\"(root|app|__next)\"", data[:200000], re.I))
+            site.log.append(f"home {final} type={ctype.split(';')[0]} bytes={len(data)} links={data.count(b'<a ')} js_app={js}")
         if "html" not in ctype and not data[:200].lstrip().lower().startswith((b"<!doctype", b"<html")):
             continue
         page = data.decode("utf-8", "replace")
@@ -352,6 +384,9 @@ def main():
         report[src["id"]] = {"pages": len(pages), "candidates": len(docs), "verified": len(verified), "uploaded": uploaded,
                              "seconds": round(time.time() - t0), "errors": site.log[:5],
                              "sample": [r["title"] for r in rows[:5]]}
+        if not uploaded:
+            for line in site.log[:4]:
+                print(f"  [{src['id']}] {line[:300]}", flush=True)
         print(f"[{src['id']}] pages={len(pages)} candidates={len(docs)} verified={len(verified)} uploaded={uploaded} ({round(time.time() - t0)}s)", flush=True)
         if dry:
             for r in rows[:8]:
