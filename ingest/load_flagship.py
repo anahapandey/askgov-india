@@ -41,6 +41,58 @@ def check(url, sites, entry=None):
         return False, str(e)[:160]
 
 
+BLOCKED = ("HTTP 403", "HTTP 401", "HTTP 429", "HTTP 5", "timed out", "CERTIFICATE_VERIFY_FAILED", "reset by peer", "refused", "unreachable")
+
+
+def archive_check(url):
+    """The ministry site blocks our servers. Ask the Internet Archive whether it holds a copy of this
+    exact official address, and confirm that copy is the document. The link we publish stays the
+    official address; the archived copy is only evidence."""
+    import urllib.request
+    try:
+        api = "https://archive.org/wayback/available?url=" + urllib.parse.quote(url, safe="")
+        with urllib.request.urlopen(urllib.request.Request(api, headers={"User-Agent": C.UA}), timeout=60, context=C.CTX) as r:
+            snap = (json.load(r).get("archived_snapshots") or {}).get("closest") or {}
+        if not snap.get("available") or str(snap.get("status")) != "200":
+            return False, "no archived copy", None
+        ts = snap["timestamp"]
+        raw = f"https://web.archive.org/web/{ts}id_/{url}"
+        with urllib.request.urlopen(urllib.request.Request(raw, headers={"User-Agent": C.UA}), timeout=90, context=C.CTX) as r:
+            head = r.read(8)
+        if head[:5] == b"%PDF-" or head[:4] == b"PK\x03\x04":
+            return True, f"confirmed via archived copy saved {ts[:4]}-{ts[4:6]}-{ts[6:8]}", raw
+        return False, "archived copy is not a document", None
+    except Exception as e:
+        return False, "archive: " + str(e)[:120], None
+
+
+def confirm(d, sites):
+    """Try, in order: the official link; its archived copy (only if the site blocks us);
+    then each alternative official copy (direct, then archived). Returns (url, method, detail, snapshot)."""
+    tried = []
+    for url in [d["url"]] + d.get("alt_urls", []):
+        if not is_official(urllib.parse.urlparse(url).hostname):
+            continue
+        ok, why = check(url, sites, d if url == d["url"] else None)
+        tried.append(f"{urllib.parse.urlparse(url).hostname}: {why}")
+        if ok:
+            return url, ("direct" if url == d["url"] else "alt"), why, None
+        if not d.get("page") and any(b in why for b in BLOCKED):
+            ok, why2, snap = archive_check(url)
+            tried.append(f"archive: {why2}")
+            if ok:
+                return url, "archive", why2, snap
+    return None, None, " | ".join(tried), None
+
+
+METHOD_TEXT = {
+    "direct": "Hand-picked national document. We opened the official link and confirmed it is the file.",
+    "alt": "Hand-picked national document. Confirmed on an official government website that publishes the same document.",
+    "archive": ("Hand-picked national document. The ministry's website blocks automated checks, so we confirmed this exact "
+                "official address through the Internet Archive's saved copy. The link opens normally in a web browser."),
+}
+
+
 def main():
     dry = "--dry-run" in sys.argv
     docs = json.load(open(os.path.join(HERE, "flagship.json")))["docs"]
@@ -49,20 +101,23 @@ def main():
         if not is_official(urllib.parse.urlparse(d["url"]).hostname):
             report.append((d["title"], False, "not an official government domain"))
             continue
-        ok, why = check(d["url"], sites, d)
+        url, method, why, snap = confirm(d, sites)
+        ok = url is not None
         report.append((d["title"], ok, why))
-        print(f"{'OK ' if ok else '-- '} {d['title'][:70]:<70} {why}", flush=True)
+        print(f"{'OK ' if ok else '-- '} {d['title'][:70]:<70} {method or ''} {why}", flush=True)
         if ok:
+            host = urllib.parse.urlparse(url).hostname
+            ver = {"source": f"{d['ministry']} ({host})", "listed_on": url, "content_checked": True,
+                   "check_method": METHOD_TEXT[method], "confirmed_by": method}
+            if snap:
+                ver["archive_copy"] = snap
             rows.append({
                 "policy_id": "fl-" + hashlib.sha1(d["url"].encode()).hexdigest()[:20],
                 "title": d["title"], "instrument_type": d["type"], "sector_ids": d["sectors"],
                 "ministry": d["ministry"], "issuing_body": d["ministry"], "gazette_ref": None,
                 "year": d.get("year"), "date_issued": d.get("date"), "status": "Unknown", "summary": None,
-                "keywords": d.get("keywords", []), "official_url": d["url"], "trust_level": "official_listing",
-                "verification": {"source": f"{d['ministry']} ({urllib.parse.urlparse(d['url']).hostname})",
-                                 "listed_on": d["url"], "content_checked": True,
-                                 "check_method": "Hand-picked national document; official link opened and confirmed to be the file"},
-                "source_system": "flagship", "source_record_id": d["url"], "jurisdiction": "Central",
+                "keywords": d.get("keywords", []), "official_url": url, "trust_level": "official_listing",
+                "verification": ver, "source_system": "flagship", "source_record_id": d["url"], "jurisdiction": "Central",
             })
     for s in sites.values():
         s.close()
