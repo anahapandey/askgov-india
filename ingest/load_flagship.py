@@ -6,7 +6,7 @@ Run weekly (and from an India-based machine later) so blocked links get another 
 
 Usage: SUPABASE_URL=... SUPABASE_ANON_KEY=... INGEST_TOKEN=... python3 load_flagship.py [--dry-run]
 """
-import hashlib, json, os, sys, urllib.error, urllib.parse
+import hashlib, json, os, re, sys, urllib.error, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crawl_sites as C  # Site (polite fetch, certificate-chain repair), safe_url, UA
@@ -45,6 +45,18 @@ BLOCKED = ("HTTP 403", "HTTP 401", "HTTP 429", "HTTP 5", "timed out", "CERTIFICA
 
 
 def archive_check(url):
+    """Polite wrapper: the Internet Archive refuses rapid requests, so wait between calls and retry."""
+    import time
+    result = (False, "archive: not tried", None)
+    for attempt in range(4):
+        time.sleep(6 + attempt * 20)
+        result = _archive_check(url)
+        if result[0] or not re.search(r"refused|timed out|429|503|reset", result[1]):
+            return result
+    return result
+
+
+def _archive_check(url):
     """The ministry site blocks our servers. Ask the Internet Archive whether it holds a copy of this
     exact official address, and confirm that copy is the document. The link we publish stays the
     official address; the archived copy is only evidence."""
@@ -74,6 +86,8 @@ def confirm(d, sites):
         if not is_official(urllib.parse.urlparse(url).hostname):
             continue
         ok, why = check(url, sites, d if url == d["url"] else None)
+        if ok and url != d["url"]:            # a copy on another site must be shown to be the same document
+            ok, why = content_matches(url, d, sites)
         tried.append(f"{urllib.parse.urlparse(url).hostname}: {why}")
         if ok:
             return url, ("direct" if url == d["url"] else "alt"), why, None
@@ -83,6 +97,28 @@ def confirm(d, sites):
             if ok:
                 return url, "archive", why2, snap
     return None, None, " | ".join(tried), None
+
+
+STOP = {"the", "of", "and", "for", "on", "in", "a", "an", "to", "policy", "national", "edition", "guidelines"}
+
+
+def content_matches(url, d, sites):
+    """Download the file and check that its first pages name the document (title words and year)."""
+    try:
+        import io
+        from pypdf import PdfReader
+        host = urllib.parse.urlparse(url).hostname
+        site = sites[host]
+        _, _, data = site._fetch(C.safe_url(url), want_bytes=25_000_000, timeout=180)   # whole file (needed to read a PDF)
+        text = " ".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(data)).pages[:4]).lower()
+        text = re.sub(r"\s+", " ", text)
+        words = [w for w in re.findall(r"[a-z]+|\d{4}", d["title"].lower()) if w not in STOP and len(w) > 2]
+        missing = [w for w in words if w not in text]
+        if len(missing) <= max(0, len(words) // 4):
+            return True, f"same document confirmed on {host}"
+        return False, f"file on {host} does not look like this document (missing: {', '.join(missing[:5])})"
+    except Exception as e:
+        return False, "content check failed: " + str(e)[:120]
 
 
 METHOD_TEXT = {

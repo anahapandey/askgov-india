@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - name: Install certificate helper and headless browser (for JavaScript-only sites)
         run: |
-          pip install --quiet cryptography playwright
+          pip install --quiet cryptography playwright pypdf
           python3 -m playwright install --with-deps chromium
       - name: Check database secrets
         env:
