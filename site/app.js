@@ -353,6 +353,7 @@
             <h2>How much can I trust this?</h2>
             <div class="trust-box ${esc(p.trust_level)}"><strong>${t.icon} ${esc(t.label)}.</strong> ${esc(t.text)}
               ${v.review_note ? `<p style="margin:8px 0 0"><strong>Note:</strong> ${esc(v.review_note)}</p>` : ""}</div>
+            ${v.check_method ? `<p style="font-size:14px;margin:10px 0 0"><strong>How we confirmed this:</strong> ${esc(v.check_method)}${v.archive_copy ? ` <a href="${esc(v.archive_copy)}" target="_blank" rel="noopener noreferrer">See the archived copy ↗</a>` : ""}</p>` : ""}
             <p class="muted" style="font-size:13px">Source: ${esc(v.source || (p.source_system === "pilot" ? "Researched for the waste-management pilot" : p.source_system || ""))}${p.last_checked_at ? ` · Last checked ${fmtDate(p.last_checked_at.slice(0, 10))}` : ""}</p>
             <a class="btn secondary" href="#/report?id=${enc(p.policy_id)}">Report a problem with this page</a>
           </div>
@@ -433,6 +434,14 @@
         <li>The title is taken from how the ministry lists the document. Button text ("Download", "View"), recruitment and tender notices, and staff orders are filtered out.</li>
         <li>If a site blocks automated access, we don't try to get around it. We record it on the Coverage page instead.</li>
       </ol>
+      <h2>Key national policies</h2>
+      <p>Some ministry websites block automated checks, including some that hold major national policies. For a hand-picked list of these documents we confirm each official link in one of three ways, in this order:</p>
+      <ol>
+        <li>We open the official link and confirm it is the file.</li>
+        <li>If the ministry's site blocks us, we check the Internet Archive's saved copy of that exact official address. We still link to the official address, which opens normally in a web browser.</li>
+        <li>Or we find the same document on another official government website, and confirm that its first pages name the document.</li>
+      </ol>
+      <p>Each document's page says which method was used. A document we can't confirm is not shown.</p>
       <h2>Repealed laws</h2>
       <p>We flag a law as repealed only when two things are both true: an Act in force says, in its repeal section, that the law is "hereby repealed", and India Code no longer lists the law as in force. The repealed law's page names the Act that repealed it and links to that section.</p>
       <h2>Summaries</h2>
