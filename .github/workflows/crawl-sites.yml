@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install certificate helper and headless browser (for JavaScript-only sites)
+        run: |
+          pip install --quiet cryptography playwright
+          python3 -m playwright install --with-deps chromium
       - name: Check database secrets
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

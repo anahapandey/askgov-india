@@ -61,6 +61,10 @@ class Site:
         self.robots = None
         self.lock = threading.Lock()
         self.log = []
+        self.ctx = CTX
+        self.chain_fixed = False
+        self.render = bool(src.get("render"))
+        self.page = None
 
     def same_site(self, url):
         h = (urllib.parse.urlparse(url).hostname or "").lower()
@@ -73,6 +77,85 @@ class Site:
             return True
 
     def fetch(self, url, want_bytes=None, timeout=60):
+        url = safe_url(url)
+        if self.render and not want_bytes and not DOC_EXT.search(url):
+            return self.fetch_rendered(url)
+        try:
+            return self._fetch(url, want_bytes, timeout)
+        except urllib.error.URLError as e:
+            if "unable to get local issuer" in str(e) and not self.chain_fixed:
+                self.chain_fixed = True
+                self.fix_chain(urllib.parse.urlparse(url).hostname)
+                return self._fetch(url, want_bytes, timeout)
+            raise
+
+    def fix_chain(self, host):
+        """The server sent an incomplete certificate chain. Download the missing intermediate
+        certificate(s) from the address named in the site's own certificate (AIA), then verify the
+        full chain against the normal trusted roots. Verification is never switched off."""
+        try:
+            from cryptography import x509
+            from cryptography.hazmat.primitives import serialization
+            from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
+            cert = x509.load_pem_x509_certificate(ssl.get_server_certificate((host, 443), timeout=30).encode())
+            pems = []
+            for _ in range(3):
+                try:
+                    aia = cert.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+                except x509.ExtensionNotFound:
+                    break
+                urls = [d.access_location.value for d in aia if d.access_method == AuthorityInformationAccessOID.CA_ISSUERS]
+                if not urls:
+                    break
+                with urllib.request.urlopen(urls[0], timeout=30) as r:
+                    raw = r.read()
+                try:
+                    cert = x509.load_der_x509_certificate(raw)
+                except ValueError:
+                    cert = x509.load_pem_x509_certificate(raw)
+                if cert.issuer == cert.subject:
+                    break                       # a root: it must already be trusted, never add it
+                pems.append(cert.public_bytes(serialization.Encoding.PEM).decode())
+            if pems:
+                ctx = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
+                ctx.verify_flags &= ~getattr(ssl, "VERIFY_X509_PARTIAL_CHAIN", 0)   # chain must reach a trusted root
+                ctx.load_verify_locations(cadata="".join(pems))
+                self.ctx = ctx
+                self.log.append(f"added {len(pems)} missing intermediate certificate(s) for {host}")
+        except Exception as e:
+            self.log.append(f"could not repair certificate chain for {host}: {e}")
+
+    def fetch_rendered(self, url):
+        """For sites whose pages are drawn by JavaScript: load the page in headless Chromium
+        (same honest user-agent, same politeness delay) and return the rendered HTML."""
+        with self.lock:
+            wait = self.last + self.delay - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            self.last = time.time()
+        if self.page is None:
+            from playwright.sync_api import sync_playwright
+            self._pw = sync_playwright().start()
+            self._browser = self._pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+            self.page = self._browser.new_page(user_agent=UA, locale="en-IN")
+        resp = self.page.goto(url, wait_until="load", timeout=60000)
+        if resp is not None and resp.status >= 400:
+            raise urllib.error.HTTPError(url, resp.status, "rendered page error", None, None)
+        try:
+            self.page.wait_for_load_state("networkidle", timeout=10000)
+        except Exception:
+            pass
+        return self.page.url, "text/html", self.page.content().encode("utf-8")
+
+    def close(self):
+        if self.page is not None:
+            try:
+                self._browser.close()
+                self._pw.stop()
+            except Exception:
+                pass
+
+    def _fetch(self, url, want_bytes=None, timeout=60):
         with self.lock:
             wait = self.last + self.delay - time.time()
             if wait > 0:
@@ -82,7 +165,7 @@ class Site:
         if want_bytes:
             headers["Range"] = f"bytes=0-{want_bytes - 1}"
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=self.ctx) as r:
             ctype = r.headers.get("Content-Type", "")
             data = r.read(want_bytes or 3_000_000)
             return r.geturl(), ctype, data
@@ -98,6 +181,19 @@ class Site:
             self.robots = rp
         except Exception:
             self.robots = None
+
+
+def safe_url(url):
+    """Percent-encode non-ASCII characters (e.g. Hindi words in a link) so the request is valid."""
+    return urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
+
+
+def can_render():
+    try:
+        import playwright  # noqa: F401
+        return os.environ.get("NO_BROWSER") != "1"
+    except ImportError:
+        return False
 
 
 def text_of(fragment):
@@ -261,7 +357,25 @@ def is_document_url(url, ctype=""):
 
 def crawl(src, dry=False):
     site = Site(src)
+    for alt in src.get("alt", []):                       # the ministry moved to a new address
+        try:
+            site._fetch(safe_url(site.base), timeout=30)
+            break
+        except urllib.error.HTTPError:
+            break
+        except Exception as e:
+            if not re.search(r"Name or service not known|No address associated|nodename|getaddrinfo", str(e)):
+                break
+            site.log.append(f"{site.base} does not resolve; trying {alt}")
+            site = Site(dict(src, url=alt))
     site.load_robots()
+    try:
+        return _crawl(site, src, dry)
+    finally:
+        site.close()
+
+
+def _crawl(site, src, dry):
     seeds = [site.base] + src.get("start", [])
     queue, seen_pages, docs = [(u, 0, True) for u in seeds], set(), {}
     while queue and len(seen_pages) < MAX_PAGES and len(docs) < MAX_DOCS:
@@ -273,6 +387,10 @@ def crawl(src, dry=False):
             final, ctype, data = site.fetch(url)
             if depth == 0 and data.count(b"<a ") < 10:
                 time.sleep(5)
+                final, ctype, data = site.fetch(url)
+            if depth == 0 and data.count(b"<a ") < 10 and not site.render and can_render():
+                site.render = True                   # page is drawn by JavaScript: use a real browser
+                site.log.append("homepage has almost no links; switching to headless browser")
                 final, ctype, data = site.fetch(url)
         except Exception as e:
             site.log.append(f"page error {url}: {e}")
