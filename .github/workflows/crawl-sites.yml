@@ -45,6 +45,13 @@ jobs:
           else
             python3 -I ingest/crawl_sites.py --report crawl-report.json
           fi
+      - name: Check and publish hand-picked national policies
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/load_flagship.py
       - name: Save per-site report
         if: always()
         uses: actions/upload-artifact@v4
