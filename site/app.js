@@ -101,11 +101,11 @@
     </a>`;
   }
   function topicBox(t) {
-    return `<div class="topic">
-      <p class="topic-label">Topic: <strong>${esc(t.label)}</strong></p>
+    return `<details class="topic" ${window.innerWidth > 860 ? "open" : ""}>
+      <summary class="topic-label">Topic: <strong>${esc(t.label)}</strong> <span class="muted">· what applies</span></summary>
       ${t.note ? `<p>${esc(t.note)}</p>` : ""}
       ${t.related && t.related.length ? `<div class="tags">${t.related.map((r) => `<a class="chip" href="#/search?q=${enc(r)}">${esc(r)}</a>`).join("")}</div>` : ""}
-    </div>`;
+    </details>`;
   }
   const LIST_COLS = "policy_id,title,instrument_type,ministry,year,date_issued,status,trust_level,gazette_ref,jurisdiction,parent_act_name:verification->>parent_act_name,repealed_by:verification->>repealed_by";
 
@@ -128,6 +128,13 @@
           ${["Frontline workers", "Start a business", "GST", "Labour codes", "Farmers", "Women's safety", "Plastic waste", "Data privacy"].map((s) => `<a class="chip" href="#/search?q=${enc(s)}">${esc(s)}</a>`).join("")}
         </div>
       </section>
+      <h2 class="section">I want to…</h2>
+      <div class="intents">
+        <a class="intent" href="#/search?q=gig%20workers"><b>Find every law and rule on a topic</b><span>Central and state laws, with the exact sections that mention it. Example: gig workers</span></a>
+        <a class="intent" href="#/search?state=Maharashtra"><b>See what applies in my state</b><span>Laws, rules and plans for any state or UT. Pick a state below</span></a>
+        <a class="intent" href="#/search?status=Repealed"><b>Check if a law is still in force</b><span>Repealed laws are flagged with the Act that replaced them</span></a>
+        <a class="intent" href="#/coverage"><b>Find a ministry's guidelines and circulars</b><span>See which ministry and regulator websites are covered</span></a>
+      </div>
       <div class="stats" id="stats"></div>
       <h2 class="section">Browse by sector</h2>
       <div class="sector-grid" id="sectors"><p class="muted">Loading sectors…</p></div>
@@ -137,17 +144,17 @@
       <div class="list" id="recent"><p class="muted">Loading…</p></div>`;
     try {
       const [stats, sectors, recent] = await Promise.all([
-        api("v_stats?select=*"),
+        api("v_coverage_summary?select=*"),
         getSectors(),
         api(`policies?select=${LIST_COLS}&date_issued=lte.${new Date().toISOString().slice(0, 10)}&order=date_issued.desc.nullslast&limit=6`)
       ]);
       if (!document.getElementById("stats")) return;
       const s = stats[0] || {};
       document.getElementById("stats").innerHTML = `
-        <div class="stat"><b>${fmtNum(s.total)}</b><span>official documents listed</span></div>
-        <div class="stat"><b>${fmtNum(sectors.length)}</b><span>sectors</span></div>
-        <div class="stat"><b>${fmtNum(s.ministries)}</b><span>ministries covered</span></div>
-        <div class="stat"><b>${fmtNum((s.verified || 0) + (s.official || 0))}</b><span>with an official link</span></div>
+        <div class="stat"><b>${fmtNum(s.total_documents)}</b><span>official documents</span></div>
+        <div class="stat"><b>${fmtNum((s.states || 0) - 0)}</b><span>states and UTs, plus central laws</span></div>
+        <div class="stat"><b>${fmtNum(s.sections)}</b><span>law sections searchable word by word</span></div>
+        <div class="stat"><b>${fmtNum(s.sites_covered)} of ${fmtNum(s.sites_total)}</b><span>ministry and regulator websites readable</span></div>
         <p class="stats-note"><a href="#/coverage">See exactly which sources are covered, and which aren't yet →</a></p>`;
       document.getElementById("sectors").innerHTML = sectorGrid(sectors);
       document.getElementById("recent").innerHTML = recent.map(card).join("") || `<div class="empty">Nothing yet.</div>`;
@@ -214,7 +221,7 @@
         <details class="filters" aria-label="Filters" ${window.innerWidth > 860 || f.type || f.ministry || f.status || f.trust || f.state ? "open" : ""}>
           <summary>Filters &amp; sorting</summary>
           ${states.length > 1 ? `<label for="f-state">Central or state</label><select id="f-state" data-f="state">${opt(states.sort((a, b) => (a.jurisdiction === "Central" ? -1 : b.jurisdiction === "Central" ? 1 : a.jurisdiction.localeCompare(b.jurisdiction))).map((j) => ({ value: j.jurisdiction, label: `${j.jurisdiction === "Central" ? "Central government" : j.jurisdiction} (${Number(j.n).toLocaleString("en-IN")})` })), f.state, "All (central and states)")}</select>` : ""}
-          <label for="f-type">Document type</label><select id="f-type" data-f="type">${opt(TYPES, f.type, "All types")}</select>
+          <label for="f-type">Document type <a class="hint" href="#/about">what do these mean?</a></label><select id="f-type" data-f="type">${opt(TYPES, f.type, "All types")}</select>
           ${ministries.length ? `<label for="f-ministry">Ministry</label><select id="f-ministry" data-f="ministry">${opt(ministries.map((m) => ({ value: m.ministry, label: `${m.ministry} (${m.n})` })), f.ministry, "All ministries")}</select>` : ""}
           <label for="f-status">Status</label><select id="f-status" data-f="status">${opt(STATUSES.map((s) => ({ value: s, label: statusLabel(s) })), f.status, "Any status")}</select>
           <label for="f-trust">Verification</label><select id="f-trust" data-f="trust">${opt(Object.entries(TRUST).map(([k, v]) => ({ value: k, label: v.label })), f.trust, "Any")}</select>
@@ -249,11 +256,11 @@
       lastQuery = f.q;
       if (f.q) {
         const [rows, topic] = await Promise.all([
-          api("rpc/search_policies_v3", { rpc: {
+          api("rpc/search_policies_v4", { rpc: {
             q: f.q, p_sector: mode === "sector" ? id : null, p_sub: f.sub || null, p_type: f.type || null,
             p_ministry: f.ministry || null, p_status: f.status || null, p_trust: f.trust || null, p_jurisdiction: f.state || null,
             p_sort: f.sort, p_limit: CFG.pageSize, p_offset: (page - 1) * CFG.pageSize } }),
-          page === 1 ? api("rpc/match_topic", { rpc: { q: f.q } }).catch(() => []) : Promise.resolve([])
+          page === 1 ? api("rpc/match_topic_strict", { rpc: { q: f.q } }).catch(() => []) : Promise.resolve([])
         ]);
         if (stale(my)) return;
         res = { data: rows, total: rows.length ? Number(rows[0].total) : 0 };
@@ -265,7 +272,10 @@
       const { data, total } = res;
       const from = total ? (page - 1) * CFG.pageSize + 1 : 0, to = Math.min(total, page * CFG.pageSize);
       document.getElementById("count").textContent = total ? `Showing ${fmtNum(from)}–${fmtNum(to)} of ${fmtNum(total)} documents` : "No documents found";
-      document.getElementById("results").innerHTML = data.map(card).join("") ||
+      const firstRelated = data.findIndex((x) => x.match_kind === "related");
+      const relNote = `<div class="related-note"><strong>${firstRelated === 0 && page === 1 ? `No document matches all the words in “${esc(f.q)}”.` : "Related documents"}</strong>
+          These match only some of your words, so check that they are what you need.${firstRelated === 0 && page === 1 ? ` If an official document is missing, <a href="#/report?type=missing_policy">tell us</a>.` : ""}</div>`;
+      document.getElementById("results").innerHTML = data.map((x, i) => (i === firstRelated ? relNote : "") + card(x)).join("") ||
         `<div class="empty"><p><strong>No documents found${f.q ? ` for “${esc(f.q)}”` : ""}.</strong></p>
           <p>Try a simpler word (for example “wages” instead of “minimum wage rules”), remove filters, or browse a <a href="#/sectors">sector</a>.</p>
           <p>Know of an official policy we are missing? <a href="#/report?type=missing_policy">Tell us</a> and we will add it.</p></div>`;
@@ -434,6 +444,16 @@
         <li><strong>Visible status.</strong> Each document shows whether it is in force, amended, superseded or repealed, or that its status is not yet confirmed.</li>
         <li><strong>Public corrections.</strong> Anyone can report a broken link, a wrong document or a missing policy. Reports are reviewed before anything changes.</li>
       </ol>
+      <h2>Types of documents</h2>
+      <dl class="glossary">
+        <dt>Act</dt><dd>A law passed by Parliament or a state legislature. It sets out the main rights, duties and powers.</dd>
+        <dt>Rules and Regulations</dt><dd>Detailed provisions made by the government or a regulator under an Act, using powers the Act gives them. They have the force of law.</dd>
+        <dt>Notification</dt><dd>A formal announcement in the Gazette, for example bringing an Act into force, appointing an authority or amending rules.</dd>
+        <dt>Order and Circular</dt><dd>Instructions issued by a ministry, department or regulator, usually to explain or apply a law or policy.</dd>
+        <dt>Policy</dt><dd>A government statement of goals and approach (for example a national policy). It guides action but is not itself a law.</dd>
+        <dt>Guidelines and SOPs</dt><dd>Practical instructions on how a scheme, law or programme should be carried out.</dd>
+        <dt>Scheme</dt><dd>A government programme that provides benefits or support, with its own eligibility rules.</dd>
+      </dl>
       <h2>What the badges mean</h2>
       ${Object.entries(TRUST).map(([k, v]) => `<p>${badge(k)} ${esc(v.text)}</p>`).join("")}
       <h2>How it stays up to date</h2>

@@ -362,10 +362,16 @@ def find_year(*texts):
     return None
 
 
+ACT_NAME = re.compile(r"^(the\s+)?[^,]{3,160}\bact\b[\s,.]*(\(.*\))?[\s,.]*(no\.?\s*\d+\s*of\s*)?(\d{4})?[\s.)]*$", re.I)
+REFERS_TO_ACT = re.compile(r"\b(under|of|u/s|section|notification|order|appointment|penalty|amendment|rules|regulations)\b.*\bact\b", re.I)
+
+
 def doc_type(title):
     t = title.lower()
+    if ACT_NAME.match(t) and not REFERS_TO_ACT.search(t.split(" act")[0] + " act"):
+        return "Act"
     for pat, typ in [(r"master direction", "Guidelines"), (r"master circular|circular", "Circular"), (r"\bsop\b|standard operating", "SOP"),
-                     (r"amendment", "Amendment"), (r"\bregulations?\b", "Regulations"), (r"\brules?\b", "Rules"), (r"\bact\b|adhiniyam", "Act"),
+                     (r"amendment", "Amendment"), (r"\bregulations?\b", "Regulations"), (r"\brules?\b", "Rules"), (r"adhiniyam", "Act"),
                      (r"notification|gazette|g\.?s\.?r|s\.?o\.?\s*\d", "Notification"), (r"office memorandum|\bo\.?m\.?\b|\border\b", "Order"),
                      (r"guideline|guidance|advisory|direction|instruction|norms|protocol", "Guidelines"), (r"\bpolicy\b", "Policy"),
                      (r"scheme|yojana|mission|abhiyan", "Scheme"), (r"manual|handbook", "Manual"), (r"framework", "Framework"), (r"faq", "FAQ"),

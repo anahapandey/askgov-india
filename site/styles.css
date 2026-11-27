@@ -58,8 +58,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .nav-cta { border: 1px solid var(--border); }
 .notice { background: var(--surface-2); font-size: 13px; color: var(--muted); padding: 6px 0; border-top: 1px solid var(--border); }
 @media (max-width: 640px) {
-  .nav a:not(.nav-cta) { display: none; }
-  .nav a.nav-cta { font-size: 14px; padding: 6px 8px; }
+  .topbar-inner { flex-wrap: wrap; row-gap: 4px; height: auto; min-height: 0; padding-top: 8px; padding-bottom: 6px; }
+  .nav { width: 100%; justify-content: space-between; gap: 2px; padding: 2px 0 8px; }
+  .nav a { font-size: 13px; padding: 6px 6px; white-space: nowrap; }
+  .hide-sm { display: none; }
 }
 
 /* Hero */
@@ -197,3 +199,19 @@ mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; 
 .cov-meta { font-size: 14px; margin-top: 2px; }
 .stats.cov3 { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 720px) { .stats.cov3 { grid-template-columns: repeat(2, 1fr); } }
+
+/* search: topic box, related results, entry points, glossary */
+.topic summary { cursor: pointer; list-style: revert; }
+.topic[open] summary { margin-bottom: 8px; }
+.related-note { background: var(--warn-soft); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 6px 0 10px; font-size: 15px; }
+.related-note strong { display: block; margin-bottom: 2px; }
+.hint { font-weight: 400; font-size: 13px; margin-left: 4px; }
+.intents { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.intent { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; text-decoration: none; color: var(--text); box-shadow: var(--shadow); }
+.intent:hover { border-color: var(--brand); }
+.intent b { color: var(--brand); font-size: 16px; }
+.intent span { color: var(--muted); font-size: 14px; }
+@media (max-width: 960px) { .intents { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .intents { grid-template-columns: 1fr; } }
+.glossary dt { font-weight: 700; margin-top: 10px; }
+.glossary dd { margin: 2px 0 0; color: var(--muted); }
