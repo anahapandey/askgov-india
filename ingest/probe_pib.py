@@ -1,6 +1,6 @@
 """One-off exploration of PIB page structure (run in GitHub Actions; prints findings only)."""
 import re, sys, urllib.request, ssl, html
-UA = "AskGovIndia/1.0 (+https://askgov-india.netlify.app/#/about; public-interest policy index)"
+UA = "Mozilla/5.0 (compatible; AskGovIndiaBot/1.0; public-interest policy index)"
 CTX = ssl.create_default_context()
 
 def get(u):
