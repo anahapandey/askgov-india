@@ -44,7 +44,7 @@ SKIP_WORDS = re.compile(
     r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
     r"charge of the post|relieving|joining report|gigw|stqc|compliance statement|website policy|hyperlink|"
     r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback|filling up|"
-    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|m/s\s)\b|कार्यालय आदेश|स्थानांतरण", re.I)
+    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|magazine|coffee table book|summit|district industries cent(re|er)|meeting notice|type approval certificate)\b|(^|\s)m/s\b|^\s*(sch|ord)\(\d{4}\)|कार्यालय आदेश|स्थानांतरण", re.I)
 GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
 FILE_HOST = re.compile(r"(^|\.)s3waas\.gov\.in$", re.I)   # NIC's shared file servers for ministry websites
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
@@ -297,6 +297,13 @@ def scrub(t):
     t = re.sub(r"\(?\s*[\d.]+\s*(किलोबाइट|मेगा\s*बाइट|kb|mb|bytes)\s*\)?", " ", t, flags=re.I)
     t = re.sub(r"\b(accessible version|view details|download)\s*$", " ", t, flags=re.I)
     t = re.sub(r"^\s*(post(ed)? date|publish(ed)?( date| on)?|date of (issue|upload)|uploaded on)\s*:?\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*(language\s*(hindi|english)\s*|digital knowledge corner\s*:\s*)", "", t, flags=re.I)   # state portal labels
+    # Delhi portal filing codes: "Act(2026)/8/15 F. 14 (111)/LA-2026/ala1/76-86 THE DELHI ..." -> "THE DELHI ..."
+    t = re.sub(r"^\s*(act|egaz|cir|not|ord|sch)\(\d{4}\)/\S*\s+((no\.|f\.|no\.\s*f\.)\s*|\S*[\d/]\S*\s+)*", "", t, flags=re.I)
+    t = re.sub(r"^\s*department\s+i/\d+/\d{4}\s+", "", t, flags=re.I)
+    t = re.sub(r"\s+(acts|circulars|e-gazette|notifications?|orders)\s+[a-z]+\s*$", "", t, flags=re.I)   # listing category label
+    t = re.sub(r"^[“\"]+|[”\"]+$", "", t.strip())
+    t = re.sub(r"\s*(read more\b|\(?\s*(english|hindi)?\s*language\)?\s*size\s*:|size\s*:|last updated on|uploading updated on|updated on\s*[–-]).*$", "", t, flags=re.I)
     t = re.sub(r"\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$", "", t)     # trailing listing date (kept separately as date_issued)
     if "%20" in t and t.count(" ") < 3:
         t = ""
