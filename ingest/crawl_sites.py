@@ -515,7 +515,7 @@ def to_rows(src, verified):
                              "content_checked": True, "check_method": "Listed on the official website under this title; file confirmed to be a document"},
             "source_system": "crawler",
             "source_record_id": d["url"],
-            "jurisdiction": "Central",
+            "jurisdiction": src.get("jurisdiction", "Central"),
         })
     return rows
 
