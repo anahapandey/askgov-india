@@ -793,6 +793,55 @@
     "industry-msme"
    ],
    "jurisdiction": "Bihar"
+  },
+  {
+   "id": "tg-invest",
+   "name": "Invest Telangana, Government of Telangana",
+   "url": "https://invest.telangana.gov.in/",
+   "sectors": [
+    "industry-msme",
+    "commerce-trade"
+   ],
+   "jurisdiction": "Telangana"
+  },
+  {
+   "id": "cg-invest",
+   "name": "Invest Chhattisgarh, Government of Chhattisgarh",
+   "url": "https://invest.cg.gov.in/",
+   "sectors": [
+    "industry-msme",
+    "commerce-trade"
+   ],
+   "jurisdiction": "Chhattisgarh"
+  },
+  {
+   "id": "goa-portal",
+   "name": "Government of Goa portal",
+   "url": "https://www.goa.gov.in/",
+   "sectors": [
+    "social-welfare"
+   ],
+   "jurisdiction": "Goa",
+   "max_pages": 150
+  },
+  {
+   "id": "gj-dst",
+   "name": "Department of Science and Technology, Government of Gujarat",
+   "url": "https://dst.gujarat.gov.in/",
+   "sectors": [
+    "science-tech",
+    "digital-telecom"
+   ],
+   "jurisdiction": "Gujarat"
+  },
+  {
+   "id": "gj-gidc",
+   "name": "Gujarat Industrial Development Corporation",
+   "url": "https://gidc.gujarat.gov.in/",
+   "sectors": [
+    "industry-msme"
+   ],
+   "jurisdiction": "Gujarat"
   }
  ]
 }
