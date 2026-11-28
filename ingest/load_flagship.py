@@ -93,6 +93,8 @@ def confirm(d, sites):
             return url, ("direct" if url == d["url"] and not d.get("verify_content") else "alt"), why, None
         if not d.get("page") and any(b in why for b in BLOCKED):
             ok, why2, snap = archive_check(url)
+            if ok and (url != d["url"] or d.get("verify_content")):   # not the issuer's own site: prove it is this document
+                ok, why2 = archived_content_matches(snap, d)
             tried.append(f"archive: {why2}")
             if ok:
                 return url, "archive", why2, snap
@@ -121,6 +123,26 @@ def content_matches(url, d, sites):
         return False, "content check failed: " + str(e)[:120]
 
 
+def text_matches(data, d):
+    import io
+    from pypdf import PdfReader
+    text = re.sub(r"\s+", " ", " ".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(data)).pages[:4]).lower())
+    words = [w for w in re.findall(r"[a-z]+|\d{4}", d["title"].lower()) if w not in STOP and len(w) > 2]
+    missing = [w for w in words if w not in text]
+    return len(missing) <= max(0, len(words) // 4), missing
+
+
+def archived_content_matches(snap, d):
+    import urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request(snap, headers={"User-Agent": C.UA}), timeout=180, context=C.CTX) as r:
+            data = r.read(25_000_000)
+        ok, missing = text_matches(data, d)
+        return ok, ("archived copy confirmed to be this document" if ok else f"archived copy does not look like this document (missing: {', '.join(missing[:5])})")
+    except Exception as e:
+        return False, "archived content check failed: " + str(e)[:120]
+
+
 METHOD_TEXT = {
     "direct": "Hand-picked national document. We opened the official link and confirmed it is the file.",
     "alt": "Hand-picked national document. Confirmed on an official government website that publishes the same document.",
@@ -141,6 +163,12 @@ def main():
         ok = url is not None
         report.append((d["title"], ok, why))
         print(f"{'OK ' if ok else '-- '} {d['title'][:70]:<70} {method or ''} {why}", flush=True)
+        if not ok:   # never leave a document listed that no longer passes the check
+            rows.append({"policy_id": "fl-" + hashlib.sha1(d["url"].encode()).hexdigest()[:20], "title": d["title"],
+                         "instrument_type": d["type"], "sector_ids": d["sectors"], "ministry": d["ministry"], "issuing_body": d["ministry"],
+                         "year": d.get("year"), "status": "Unknown", "keywords": d.get("keywords", []), "official_url": d["url"],
+                         "trust_level": "hidden", "verification": {"hidden_reason": "official link could not be confirmed this week", "last_result": why[:300]},
+                         "source_system": "flagship", "source_record_id": d["url"], "jurisdiction": "Central"})
         if ok:
             host = urllib.parse.urlparse(url).hostname
             ver = {"source": f"{d['ministry']} ({host})", "listed_on": url, "content_checked": True,
@@ -157,7 +185,7 @@ def main():
             })
     for s in sites.values():
         s.close()
-    n_ok = len(rows)
+    n_ok = sum(1 for r in rows if r["trust_level"] != "hidden")
     print(f"TOTAL confirmed {n_ok} of {len(docs)}", flush=True)
     if dry:
         return
