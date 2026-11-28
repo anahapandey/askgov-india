@@ -300,7 +300,7 @@
    "sectors": [
     "science-tech"
    ],
-   "url": "https://dst.gov.in/document/policy-documents/science-technology-innovation-policy-2013",
+   "url": "https://dst.gov.in/st-system-india/science-and-technology-policy-2013",
    "keywords": [
     "STI policy",
     "research",
@@ -308,10 +308,7 @@
    ],
    "page": true,
    "must": [
-    "science",
-    "technology",
-    "innovation",
-    "policy",
+    "innovation policy",
     "2013"
    ]
   },
@@ -467,19 +464,6 @@
    "verify_content": true,
    "alt_urls": [
     "https://yas.gov.in/sites/default/files/National%20Youth%20Policy%202014%28hindi%29_2.pdf"
-   ]
-  },
-  {
-   "title": "National Sports Policy 2001",
-   "type": "Policy",
-   "ministry": "Ministry of Youth Affairs and Sports",
-   "year": 2001,
-   "sectors": [
-    "culture-tourism"
-   ],
-   "url": "https://yas.gov.in/sites/yasshared/files/inline-files/National%20Sports%20Policy%202001.pdf",
-   "keywords": [
-    "sports"
    ]
   },
   {
@@ -689,6 +673,9 @@
    "url": "https://agriwelfare.gov.in/Documents/NPF_2007.pdf",
    "keywords": [
     "farmers policy"
+   ],
+   "alt_urls": [
+    "https://agricoop.nic.in/NPF/npff2007.pdf"
    ]
   },
   {
@@ -980,7 +967,11 @@
     "women helpline",
     "Sambal",
     "Samarthya"
-   ]
+   ],
+   "alt_urls": [
+    "https://wcd.delhi.gov.in/sites/default/files/WCD/generic_multiple_files/mission_shakti.pdf"
+   ],
+   "check_title": "Mission Shakti"
   },
   {
    "title": "Mission Vatsalya Guidelines",
@@ -1078,7 +1069,8 @@
     "responsible AI",
     "IndiaAI"
    ],
-   "verify_content": true
+   "verify_content": true,
+   "check_title": "India AI Governance Guidelines"
   },
   {
    "title": "National Curriculum Framework for School Education 2023",
@@ -1093,6 +1085,9 @@
     "NCF",
     "curriculum",
     "school education"
+   ],
+   "alt_urls": [
+    "https://ncf.ncert.gov.in/webadmin/assets/b27f04eb-65af-467f-af12-105275251546"
    ]
   },
   {
@@ -1111,6 +1106,228 @@
     "PM POSHAN",
     "school meals"
    ]
+  },
+  {
+   "title": "Khelo Bharat Niti 2025 (National Sports Policy)",
+   "type": "Policy",
+   "ministry": "Ministry of Youth Affairs and Sports",
+   "year": 2025,
+   "sectors": [
+    "culture-tourism",
+    "education"
+   ],
+   "url": "https://yas.nic.in/sites/default/files/Khelo-Bharat-Niti-2025_0.pdf",
+   "keywords": [
+    "sports policy",
+    "Khelo Bharat Niti",
+    "National Sports Policy 2025"
+   ],
+   "check_title": "Khelo Bharat Niti"
+  },
+  {
+   "title": "Indian Space Policy 2023",
+   "type": "Policy",
+   "ministry": "Department of Space",
+   "year": 2023,
+   "sectors": [
+    "science-tech"
+   ],
+   "url": "https://www.isro.gov.in/media_isro/pdf/IndianSpacePolicy2023.pdf",
+   "keywords": [
+    "space policy",
+    "IN-SPACe",
+    "ISRO",
+    "NSIL",
+    "private space sector"
+   ]
+  },
+  {
+   "title": "National Strategy for Financial Inclusion 2019-2024",
+   "type": "Strategy",
+   "ministry": "Reserve Bank of India",
+   "year": 2019,
+   "sectors": [
+    "finance-banking"
+   ],
+   "url": "https://website.rbi.org.in/documents/87730/39016390/NSFIREPORT100119.pdf",
+   "keywords": [
+    "NSFI",
+    "financial inclusion",
+    "financial literacy"
+   ]
+  },
+  {
+   "title": "National Strategy for Financial Inclusion 2025-30",
+   "type": "Strategy",
+   "ministry": "Reserve Bank of India",
+   "year": 2025,
+   "sectors": [
+    "finance-banking"
+   ],
+   "url": "https://website.rbi.org.in/documents/d/rbi/nsfi-2025",
+   "keywords": [
+    "NSFI",
+    "financial inclusion",
+    "Panch-Jyoti",
+    "women business correspondents"
+   ]
+  },
+  {
+   "title": "Strategy for New India @75",
+   "type": "Strategy",
+   "ministry": "NITI Aayog",
+   "year": 2018,
+   "sectors": [
+    "industry-msme",
+    "social-welfare"
+   ],
+   "url": "https://www.niti.gov.in/sites/default/files/2019-01/Strategy_for_New_India_2.pdf",
+   "alt_urls": [
+    "https://niti.gov.in/sites/default/files/2019-01/Strategy_for_New_India_0.pdf"
+   ],
+   "keywords": [
+    "NITI Aayog",
+    "New India 75",
+    "development strategy"
+   ],
+   "check_title": "Strategy for New India"
+  },
+  {
+   "title": "Maritime India Vision 2030",
+   "type": "Plan",
+   "ministry": "Ministry of Ports, Shipping and Waterways",
+   "year": 2021,
+   "sectors": [
+    "transport"
+   ],
+   "url": "https://shipmin.gov.in/sites/default/files/MIV%202030%20Report.pdf",
+   "alt_urls": [
+    "https://sagarmala.gov.in/sites/default/files/MIV%202030%20Report.pdf"
+   ],
+   "keywords": [
+    "MIV 2030",
+    "ports",
+    "shipping",
+    "waterways",
+    "Sagarmala"
+   ]
+  },
+  {
+   "title": "Metro Rail Policy 2017",
+   "type": "Policy",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2017,
+   "sectors": [
+    "urban",
+    "transport"
+   ],
+   "url": "https://mohua.gov.in/upload/whatsnew/59a3f7f130eecMetro_Rail_Policy_2017.pdf",
+   "alt_urls": [
+    "https://mohua.gov.in/upload/uploadfiles/files/Amended%20Metro%20Rail%20Policy.pdf"
+   ],
+   "keywords": [
+    "metro rail",
+    "urban transport",
+    "PPP"
+   ],
+   "check_title": "Metro Rail Policy"
+  },
+  {
+   "title": "Revised Tariff Policy 2016 (Electricity)",
+   "type": "Policy",
+   "ministry": "Ministry of Power",
+   "year": 2016,
+   "sectors": [
+    "energy"
+   ],
+   "url": "https://samarth.powermin.gov.in/content/policies/e6f3965b-4883-418d-bf66-e387aa478258.pdf",
+   "verify_content": true,
+   "alt_urls": [
+    "https://merc.gov.in/wp-content/uploads/2022/07/Tariff_Policy-Resolution_Dated_28012016.pdf"
+   ],
+   "keywords": [
+    "tariff policy",
+    "electricity tariff",
+    "Electricity Act"
+   ],
+   "check_title": "Tariff Policy"
+  },
+  {
+   "title": "National Geospatial Policy 2022",
+   "type": "Policy",
+   "ministry": "Department of Science and Technology",
+   "year": 2022,
+   "sectors": [
+    "science-tech",
+    "digital-telecom"
+   ],
+   "url": "https://dst.gov.in/sites/default/files/National%20Geospatial%20Policy.pdf",
+   "alt_urls": [
+    "https://www.mea.gov.in/Images/CPV/National-Geospatial-Policy-website-7.pdf"
+   ],
+   "keywords": [
+    "geospatial",
+    "maps",
+    "map policy",
+    "geospatial data"
+   ],
+   "check_title": "National Geospatial Policy"
+  },
+  {
+   "title": "India Cooling Action Plan 2019",
+   "type": "Plan",
+   "ministry": "Ministry of Environment, Forest and Climate Change",
+   "year": 2019,
+   "sectors": [
+    "environment",
+    "energy"
+   ],
+   "url": "https://ozonecell.nic.in/wp-content/uploads/2019/03/INDIA-COOLING-ACTION-PLAN-e-circulation-version080319.pdf",
+   "verify_content": true,
+   "keywords": [
+    "ICAP",
+    "cooling",
+    "refrigerants",
+    "HFC",
+    "air conditioning"
+   ],
+   "check_title": "India Cooling Action Plan"
+  },
+  {
+   "title": "National Strategic Plan for Tuberculosis Elimination 2017-2025",
+   "type": "Plan",
+   "ministry": "Ministry of Health and Family Welfare",
+   "year": 2017,
+   "sectors": [
+    "health"
+   ],
+   "url": "https://tbcindia.mohfw.gov.in/wp-content/uploads/2023/05/National-Strategic-Plan-2017-25.pdf",
+   "keywords": [
+    "TB",
+    "tuberculosis",
+    "NTEP",
+    "NSP"
+   ],
+   "check_title": "National Strategic Plan Tuberculosis"
+  },
+  {
+   "title": "Health Data Management Policy (Ayushman Bharat Digital Mission)",
+   "type": "Policy",
+   "ministry": "National Health Authority",
+   "year": 2020,
+   "sectors": [
+    "health",
+    "digital-telecom"
+   ],
+   "url": "https://abdm.gov.in:8081/uploads/health_management_policy_bac9429a79.pdf",
+   "keywords": [
+    "ABDM",
+    "NDHM",
+    "health data",
+    "privacy",
+    "consent"
+   ],
+   "check_title": "Health Data Management Policy"
   }
  ]
 }

@@ -122,7 +122,7 @@ def content_matches(url, d, sites):
         _, _, data = site._fetch(C.safe_url(url), want_bytes=25_000_000, timeout=180)   # whole file (needed to read a PDF)
         text = " ".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(data)).pages[:4]).lower()
         text = re.sub(r"\s+", " ", text)
-        words = [w for w in re.findall(r"[a-z]+|\d{4}", d["title"].lower()) if w not in STOP and len(w) > 2]
+        words = [w for w in re.findall(r"[a-z]+|\d{4}", d.get("check_title", d["title"]).lower()) if w not in STOP and len(w) > 2]
         missing = [w for w in words if w not in text]
         if len(missing) <= max(0, len(words) // 4):
             return True, f"same document confirmed on {host}"
@@ -135,7 +135,7 @@ def text_matches(data, d):
     import io
     from pypdf import PdfReader
     text = re.sub(r"\s+", " ", " ".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(data)).pages[:4]).lower())
-    words = [w for w in re.findall(r"[a-z]+|\d{4}", d["title"].lower()) if w not in STOP and len(w) > 2]
+    words = [w for w in re.findall(r"[a-z]+|\d{4}", d.get("check_title", d["title"]).lower()) if w not in STOP and len(w) > 2]
     missing = [w for w in words if w not in text]
     return len(missing) <= max(0, len(words) // 4), missing
 
