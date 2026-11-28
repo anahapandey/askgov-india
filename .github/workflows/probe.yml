@@ -1,0 +1,28 @@
+name: Probe a source (exploration only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Probe script name in ingest/ (must start with probe_)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run probe
+        env:
+          SCRIPT: ${{ github.event.inputs.script }}
+        run: |
+          case "$SCRIPT" in probe_*.py) ;; *) echo "only probe_*.py scripts"; exit 1;; esac
+          [[ "$SCRIPT" =~ ^probe_[a-z0-9_]+\.py$ ]] || { echo "bad name"; exit 1; }
+          python3 -I "ingest/$SCRIPT"
