@@ -44,7 +44,7 @@ SKIP_WORDS = re.compile(
     r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
     r"charge of the post|relieving|joining report|gigw|stqc|compliance statement|website policy|hyperlink|"
     r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback|filling up|"
-    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|magazine|coffee table book|summit|district industries cent(re|er)|meeting notice|type approval certificate)\b|(^|\s)m/s\b|^\s*(sch|ord)\(\d{4}\)|कार्यालय आदेश|स्थानांतरण", re.I)
+    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|magazine|coffee table book|summit|district industries cent(re|er)|meeting notice|type approval certificate|economic survey|budget (in brief|speech)|statistical? (hand ?book|report)|annual statistic|census (of|report)|[a-z]+ census report|annual administration report|economy in figures|price trends|input survey)\b|(^|\s)m/s\b|^\s*(sch|ord)\(\d{4}\)|कार्यालय आदेश|स्थानांतरण", re.I)
 GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
 FILE_HOST = re.compile(r"(^|\.)s3waas\.gov\.in$", re.I)   # NIC's shared file servers for ministry websites
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
