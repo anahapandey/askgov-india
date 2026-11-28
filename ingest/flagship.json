@@ -773,6 +773,344 @@
     "urban water supply",
     "sewerage"
    ]
+  },
+  {
+   "title": "Motor Vehicle Aggregator Guidelines 2020",
+   "type": "Guidelines",
+   "ministry": "Ministry of Road Transport and Highways",
+   "year": 2020,
+   "sectors": [
+    "transport",
+    "labour"
+   ],
+   "url": "https://morth.nic.in/sites/default/files/circulars_document/Motor%20Vehicle%20Aggregators%20Guidelines-2020.pdf",
+   "keywords": [
+    "ride hailing",
+    "cab aggregators",
+    "gig workers",
+    "drivers"
+   ],
+   "alt_urls": [
+    "https://cgtransport.gov.in/GadgetPDF_File/26112020_Motor%20Vehicle%20Aggregators26-11-2020.pdf"
+   ]
+  },
+  {
+   "title": "Motor Vehicle Aggregator Guidelines 2025",
+   "type": "Guidelines",
+   "ministry": "Ministry of Road Transport and Highways",
+   "year": 2025,
+   "sectors": [
+    "transport",
+    "labour"
+   ],
+   "url": "https://morth.gov.in/sites/default/files/circulars_document/MV-Aggregators-Guidelines-2025%20-%20English%20and%20Hindi.pdf",
+   "keywords": [
+    "ride hailing",
+    "cab aggregators",
+    "gig workers",
+    "bike taxi",
+    "drivers"
+   ]
+  },
+  {
+   "title": "Drone Rules, 2021",
+   "type": "Rules",
+   "ministry": "Ministry of Civil Aviation",
+   "year": 2021,
+   "sectors": [
+    "transport",
+    "science-tech"
+   ],
+   "url": "https://egazette.nic.in/WriteReadData/2021/229221.pdf",
+   "keywords": [
+    "drones",
+    "UAS",
+    "drone rules"
+   ],
+   "alt_urls": [
+    "https://www.thc.nic.in/Central%20Governmental%20Rules/Drone%20Rules,%202021.pdf"
+   ]
+  },
+  {
+   "title": "Drone (Amendment) Rules, 2022",
+   "type": "Amendment",
+   "ministry": "Ministry of Civil Aviation",
+   "year": 2022,
+   "sectors": [
+    "transport",
+    "science-tech"
+   ],
+   "url": "https://www.civilaviation.gov.in/sites/default/files/2023-10/Drone%20%28Amendment%29%20Rules%2C%202022%20dated%2011%20Feb%202022_0.pdf",
+   "keywords": [
+    "drones",
+    "drone pilot certificate"
+   ]
+  },
+  {
+   "title": "Drone (Amendment) Rules, 2023",
+   "type": "Amendment",
+   "ministry": "Ministry of Civil Aviation",
+   "year": 2023,
+   "sectors": [
+    "transport",
+    "science-tech"
+   ],
+   "url": "https://www.civilaviation.gov.in/sites/default/files/2024-04/Drone%20%28Amendment%29%20Rules%2C%202023.pdf",
+   "keywords": [
+    "drones",
+    "remote pilot certificate"
+   ]
+  },
+  {
+   "title": "National Civil Aviation Policy 2016",
+   "type": "Policy",
+   "ministry": "Ministry of Civil Aviation",
+   "year": 2016,
+   "sectors": [
+    "transport"
+   ],
+   "url": "https://www.civilaviation.gov.in/sites/default/files/2025-10/national-civil-aviation-policy-2016_0_1.pdf",
+   "keywords": [
+    "aviation policy",
+    "UDAN",
+    "regional connectivity"
+   ]
+  },
+  {
+   "title": "Consolidated FDI Policy Circular 2020",
+   "type": "Policy",
+   "ministry": "Department for Promotion of Industry and Internal Trade",
+   "year": 2020,
+   "sectors": [
+    "commerce-trade",
+    "finance-banking",
+    "industry-msme"
+   ],
+   "url": "https://dpiit.gov.in/sites/default/files/FDI-PolicyCircular-2020-29October2020_1.pdf",
+   "keywords": [
+    "FDI",
+    "foreign direct investment",
+    "foreign investment"
+   ],
+   "alt_urls": [
+    "https://invest.up.gov.in/wp-content/uploads/go/FDI-PolicyCircular.pdf"
+   ]
+  },
+  {
+   "title": "National Policy for Rare Diseases 2021",
+   "type": "Policy",
+   "ministry": "Ministry of Health and Family Welfare",
+   "year": 2021,
+   "sectors": [
+    "health"
+   ],
+   "url": "https://main.mohfw.gov.in/sites/default/files/Final%20NPRD%2C%202021.pdf",
+   "keywords": [
+    "rare diseases",
+    "NPRD"
+   ],
+   "alt_urls": [
+    "https://rarediseases.mohfw.gov.in/uploads/Documents/Approved-Rare-Diseases-Policy.pdf"
+   ]
+  },
+  {
+   "title": "India's Long-Term Low-Carbon Development Strategy (2022)",
+   "type": "Policy",
+   "ministry": "Ministry of Environment, Forest and Climate Change",
+   "year": 2022,
+   "sectors": [
+    "environment",
+    "energy"
+   ],
+   "url": "https://moef.gov.in/uploads/2024/01/India_LTLEDS.pdf",
+   "keywords": [
+    "LT-LEDS",
+    "net zero",
+    "climate strategy",
+    "low carbon"
+   ]
+  },
+  {
+   "title": "National Medical Devices Policy 2023",
+   "type": "Policy",
+   "ministry": "Department of Pharmaceuticals",
+   "year": 2023,
+   "sectors": [
+    "health",
+    "industry-msme"
+   ],
+   "url": "https://www.pharma-dept.gov.in/sites/default/files/Gazette%20Notification%20%20National%20Medical%20Devices%20Policy%202023_0.pdf",
+   "keywords": [
+    "medical devices",
+    "NMDP"
+   ]
+  },
+  {
+   "title": "Mission Saksham Anganwadi and Poshan 2.0: Scheme Guidelines",
+   "type": "Guidelines",
+   "ministry": "Ministry of Women and Child Development",
+   "year": 2022,
+   "sectors": [
+    "social-welfare",
+    "health",
+    "food-consumer"
+   ],
+   "url": "https://wcd.nic.in/sites/default/files/Final%20Saksham%20Guidelines%20with%20covering%20letter%20%281%29.pdf",
+   "keywords": [
+    "anganwadi",
+    "poshan",
+    "nutrition",
+    "ICDS",
+    "anganwadi workers"
+   ]
+  },
+  {
+   "title": "Mission Shakti Guidelines (2021-22 to 2025-26)",
+   "type": "Guidelines",
+   "ministry": "Ministry of Women and Child Development",
+   "year": 2022,
+   "sectors": [
+    "social-welfare",
+    "home-security"
+   ],
+   "url": "https://wcd.nic.in/sites/default/files/Mission%20Shakti%20Guidelines%20for%20implementation%20during%2015th%20Finance%20Commission%20period%202021-22%20to%202025-26_0.pdf",
+   "keywords": [
+    "women safety",
+    "one stop centre",
+    "women helpline",
+    "Sambal",
+    "Samarthya"
+   ]
+  },
+  {
+   "title": "Mission Vatsalya Guidelines",
+   "type": "Guidelines",
+   "ministry": "Ministry of Women and Child Development",
+   "year": 2022,
+   "sectors": [
+    "social-welfare"
+   ],
+   "url": "https://mphc.gov.in/PDF/web_pdf/JJC/16.%20MISSION%20VATSALYA/GUIDELINES%20OF%20MISSION%20VATSALYA%20DATED%2005%20JULY%202022.pdf",
+   "keywords": [
+    "child protection",
+    "childline",
+    "child care institutions"
+   ],
+   "verify_content": true
+  },
+  {
+   "title": "PMAY-Urban 2.0 Operational Guidelines",
+   "type": "Guidelines",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2024,
+   "sectors": [
+    "urban"
+   ],
+   "url": "https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf",
+   "keywords": [
+    "PMAY",
+    "housing for all",
+    "affordable housing"
+   ]
+  },
+  {
+   "title": "Pradhan Mantri Fasal Bima Yojana: Revamped Operational Guidelines 2020",
+   "type": "Guidelines",
+   "ministry": "Ministry of Agriculture and Farmers Welfare",
+   "year": 2020,
+   "sectors": [
+    "agriculture",
+    "finance-banking"
+   ],
+   "url": "https://www.tnhorticulture.tn.gov.in/uploads/guideline1653630889Revamped%20Operational%20Guidelines_17th%20August%202020.pdf",
+   "keywords": [
+    "PMFBY",
+    "crop insurance"
+   ],
+   "verify_content": true
+  },
+  {
+   "title": "National Agroforestry Policy 2014",
+   "type": "Policy",
+   "ministry": "Ministry of Agriculture and Farmers Welfare",
+   "year": 2014,
+   "sectors": [
+    "agriculture",
+    "environment"
+   ],
+   "url": "https://agricoop.gov.in/sites/default/files/National_agroforestry_policy_2014.pdf",
+   "keywords": [
+    "agroforestry",
+    "trees outside forests"
+   ]
+  },
+  {
+   "title": "National Mineral Policy 2019",
+   "type": "Policy",
+   "ministry": "Ministry of Mines",
+   "year": 2019,
+   "sectors": [
+    "mining"
+   ],
+   "url": "https://mines.gov.in/writereaddata/UploadFile/NMP12032019.pdf",
+   "keywords": [
+    "mineral policy",
+    "mining"
+   ],
+   "alt_urls": [
+    "https://mines.gov.in/writereaddata/Content/NMP12032019.pdf",
+    "https://ibm.gov.in/writereaddata/files/11222021124313NMP_2019.pdf"
+   ]
+  },
+  {
+   "title": "India AI Governance Guidelines 2025",
+   "type": "Guidelines",
+   "ministry": "Ministry of Electronics and Information Technology",
+   "year": 2025,
+   "sectors": [
+    "digital-telecom",
+    "science-tech"
+   ],
+   "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf",
+   "keywords": [
+    "AI governance",
+    "artificial intelligence",
+    "responsible AI",
+    "IndiaAI"
+   ],
+   "verify_content": true
+  },
+  {
+   "title": "National Curriculum Framework for School Education 2023",
+   "type": "Framework",
+   "ministry": "Ministry of Education",
+   "year": 2023,
+   "sectors": [
+    "education"
+   ],
+   "url": "https://dsel.education.gov.in/sites/default/files/update/ncf_2023.pdf",
+   "keywords": [
+    "NCF",
+    "curriculum",
+    "school education"
+   ]
+  },
+  {
+   "title": "PM POSHAN Scheme Guidelines",
+   "type": "Guidelines",
+   "ministry": "Ministry of Education",
+   "year": 2022,
+   "sectors": [
+    "education",
+    "food-consumer",
+    "health"
+   ],
+   "url": "https://pmposhan.education.gov.in/Files/Guidelines/2023/Guidelines%20on%20PM%20POSHAN%20SCHEME.pdf",
+   "keywords": [
+    "mid day meal",
+    "PM POSHAN",
+    "school meals"
+   ]
   }
  ]
 }

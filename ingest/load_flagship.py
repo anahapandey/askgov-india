@@ -41,6 +41,7 @@ def check(url, sites, entry=None):
         return False, str(e)[:160]
 
 
+DNS_FAIL = ("Name or service not known", "No address associated", "getaddrinfo")
 BLOCKED = ("HTTP 403", "HTTP 401", "HTTP 429", "HTTP 5", "timed out", "CERTIFICATE_VERIFY_FAILED", "reset by peer", "refused", "unreachable")
 
 
@@ -91,8 +92,15 @@ def confirm(d, sites):
         tried.append(f"{urllib.parse.urlparse(url).hostname}: {why}")
         if ok:
             return url, ("direct" if url == d["url"] and not d.get("verify_content") else "alt"), why, None
-        if not d.get("page") and any(b in why for b in BLOCKED):
+        dns = any(x in why for x in DNS_FAIL)
+        if not d.get("page") and (any(b in why for b in BLOCKED) or dns):
             ok, why2, snap = archive_check(url)
+            if ok and dns:   # address does not resolve from our servers: only trust a recent saved copy (proof it is still live)
+                import datetime
+                ts = re.search(r"/web/(\d{8})", snap).group(1)
+                age = (datetime.date.today() - datetime.date(int(ts[:4]), int(ts[4:6]), int(ts[6:8]))).days
+                if age > 365:
+                    ok, why2 = False, f"address not found and newest archived copy is {age} days old"
             if ok and (url != d["url"] or d.get("verify_content")):   # not the issuer's own site: prove it is this document
                 ok, why2 = archived_content_matches(snap, d)
             tried.append(f"archive: {why2}")
