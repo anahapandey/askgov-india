@@ -163,7 +163,11 @@ def main():
     dry = "--dry-run" in sys.argv
     docs = json.load(open(os.path.join(HERE, "flagship.json")))["docs"]
     sites, rows, report = {}, [], []
+    allowed = {"Act", "Rules", "Amendment", "Regulations", "Notification", "Order", "Circular", "Guidelines", "SOP",
+               "Scheme", "Policy", "Ordinance", "Bill", "Draft", "FAQ", "Manual", "Framework", "Other"}
     for d in docs:
+        if d["type"] not in allowed:   # the database rejects other types, which would block the whole save
+            d["type"] = "Other"
         if not is_official(urllib.parse.urlparse(d["url"]).hostname):
             report.append((d["title"], False, "not an official government domain"))
             continue

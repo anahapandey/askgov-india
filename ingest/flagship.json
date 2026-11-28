@@ -1143,7 +1143,7 @@
   },
   {
    "title": "National Strategy for Financial Inclusion 2019-2024",
-   "type": "Strategy",
+   "type": "Framework",
    "ministry": "Reserve Bank of India",
    "year": 2019,
    "sectors": [
@@ -1158,7 +1158,7 @@
   },
   {
    "title": "National Strategy for Financial Inclusion 2025-30",
-   "type": "Strategy",
+   "type": "Framework",
    "ministry": "Reserve Bank of India",
    "year": 2025,
    "sectors": [
@@ -1174,7 +1174,7 @@
   },
   {
    "title": "Strategy for New India @75",
-   "type": "Strategy",
+   "type": "Framework",
    "ministry": "NITI Aayog",
    "year": 2018,
    "sectors": [
@@ -1194,7 +1194,7 @@
   },
   {
    "title": "Maritime India Vision 2030",
-   "type": "Plan",
+   "type": "Policy",
    "ministry": "Ministry of Ports, Shipping and Waterways",
    "year": 2021,
    "sectors": [
@@ -1275,7 +1275,7 @@
   },
   {
    "title": "India Cooling Action Plan 2019",
-   "type": "Plan",
+   "type": "Policy",
    "ministry": "Ministry of Environment, Forest and Climate Change",
    "year": 2019,
    "sectors": [
@@ -1295,7 +1295,7 @@
   },
   {
    "title": "National Strategic Plan for Tuberculosis Elimination 2017-2025",
-   "type": "Plan",
+   "type": "Policy",
    "ministry": "Ministry of Health and Family Welfare",
    "year": 2017,
    "sectors": [
