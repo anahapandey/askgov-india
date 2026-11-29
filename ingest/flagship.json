@@ -1637,6 +1637,45 @@
     "ethics committee",
     "UCPMP"
    ]
+  },
+  {
+   "title": "National Water Mission: Revised Mission Document (2021)",
+   "type": "Framework",
+   "ministry": "Ministry of Jal Shakti (Department of Water Resources)",
+   "year": 2021,
+   "sectors": [
+    "water-sanitation",
+    "environment"
+   ],
+   "url": "https://nwm.gov.in/sites/default/files/Revised-Mission_Document-NWM.pdf",
+   "check_title": "National Water Mission",
+   "keywords": [
+    "water use efficiency",
+    "NAPCC",
+    "climate change",
+    "groundwater"
+   ]
+  },
+  {
+   "title": "National Mission on Sustainable Habitat 2021-2030",
+   "type": "Framework",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2021,
+   "sectors": [
+    "urban",
+    "environment"
+   ],
+   "url": "https://mohua.gov.in/upload/uploadfiles/files/NMSH-2021.pdf",
+   "alt_urls": [
+    "https://ies.gov.in/files/government_reports_document/NMSH_2021_2.pdf"
+   ],
+   "check_title": "Sustainable Habitat",
+   "keywords": [
+    "NMSH",
+    "urban climate resilience",
+    "NAPCC",
+    "low-carbon cities"
+   ]
   }
  ]
 }
