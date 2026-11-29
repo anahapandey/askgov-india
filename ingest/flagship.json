@@ -1575,6 +1575,68 @@
     "data governance",
     "datasets"
    ]
+  },
+  {
+   "title": "National Monetisation Pipeline (2021): Volume I, Monetisation Guidebook",
+   "type": "Framework",
+   "ministry": "NITI Aayog",
+   "year": 2021,
+   "sectors": [
+    "finance-banking",
+    "transport",
+    "energy",
+    "urban"
+   ],
+   "url": "https://niti.gov.in/sites/default/files/2023-02/NATIONALMONETISATIONPIPELIN-Vol1.pdf",
+   "alt_urls": [
+    "https://www.niti.gov.in/sites/default/files/2021-08/Vol_I_NATIONAL_MONETISATION_PIPELINE_23_Aug_2021.pdf"
+   ],
+   "check_title": "National Monetisation Pipeline",
+   "keywords": [
+    "asset monetisation",
+    "NMP",
+    "InvIT",
+    "infrastructure"
+   ]
+  },
+  {
+   "title": "National Monetisation Pipeline 2.0 (2026)",
+   "type": "Framework",
+   "ministry": "NITI Aayog",
+   "year": 2026,
+   "sectors": [
+    "finance-banking",
+    "transport",
+    "energy",
+    "urban"
+   ],
+   "url": "https://www.niti.gov.in/sites/default/files/2026-02/National-Monetisation-Pipeline.pdf",
+   "check_title": "National Monetisation Pipeline",
+   "keywords": [
+    "asset monetisation",
+    "NMP 2.0",
+    "infrastructure"
+   ]
+  },
+  {
+   "title": "Uniform Code for Pharmaceutical Marketing Practices 2024 (UCPMP)",
+   "type": "Guidelines",
+   "ministry": "Department of Pharmaceuticals",
+   "year": 2024,
+   "date": "2024-03-12",
+   "sectors": [
+    "health",
+    "industry-msme"
+   ],
+   "url": "https://www.pharma-dept.gov.in/sites/default/files/UCPMP%202024%20for%20website_0.pdf",
+   "check_title": "Uniform Code for Pharmaceutical Marketing Practices",
+   "keywords": [
+    "pharma marketing",
+    "medical representatives",
+    "gifts",
+    "ethics committee",
+    "UCPMP"
+   ]
   }
  ]
 }
