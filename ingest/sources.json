@@ -871,6 +871,37 @@
     "industry-msme"
    ],
    "jurisdiction": "Sikkim"
+  },
+  {
+   "id": "jh-portal",
+   "name": "Government of Jharkhand portal (State Policies)",
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicy",
+   "sectors": [
+    "industry-msme",
+    "social-welfare"
+   ],
+   "jurisdiction": "Jharkhand",
+   "max_pages": 80
+  },
+  {
+   "id": "hr-portal",
+   "name": "Government of Haryana portal",
+   "url": "https://haryana.gov.in/",
+   "sectors": [
+    "social-welfare"
+   ],
+   "jurisdiction": "Haryana",
+   "max_pages": 120
+  },
+  {
+   "id": "nl-portal",
+   "name": "Government of Nagaland portal",
+   "url": "https://nagaland.gov.in/",
+   "sectors": [
+    "social-welfare"
+   ],
+   "jurisdiction": "Nagaland",
+   "max_pages": 120
   }
  ]
 }
