@@ -17,11 +17,18 @@ TYPES = {"broken_link": "Broken link", "wrong_document": "Link opens the wrong d
 LABEL = "website-report"
 
 
-def gh(*args, input=None):
-    r = subprocess.run(["gh", *args], input=input, capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip()[:300])
-    return r.stdout
+def gh(*args, input=None, retries=0):
+    """Run a gh command. Read-only calls pass retries>0 so a brief GitHub outage (502/503/504) doesn't fail the job;
+    issue creation is never retried, so a slow-but-successful create can't make a duplicate issue."""
+    import time
+    for attempt in range(retries + 1):
+        r = subprocess.run(["gh", *args], input=input, capture_output=True, text=True)
+        if r.returncode == 0:
+            return r.stdout
+        transient = re.search(r"\b(502|503|504)\b|timed? ?out|connection reset", r.stderr, re.I)
+        if attempt == retries or not transient:
+            raise RuntimeError(r.stderr.strip()[:300])
+        time.sleep(30 * (attempt + 1))
 
 
 def looks_like_spam(msg):
@@ -57,7 +64,7 @@ def main():
         L.rpc("mark_report", {"token": token, "p_report_id": r["report_id"], "p_github_issue": num, "p_status": "open"})
         print(f"report {r['report_id']} -> issue #{num}")
 
-    closed = json.loads(gh("issue", "list", "--repo", repo, "--label", LABEL, "--state", "closed", "--limit", "200", "--json", "number"))
+    closed = json.loads(gh("issue", "list", "--repo", repo, "--label", LABEL, "--state", "closed", "--limit", "200", "--json", "number", retries=3))
     for i in closed:
         L.rpc("mark_report", {"token": token, "p_report_id": None, "p_github_issue": i["number"], "p_status": "resolved"})
     print(f"synced: {len(new)} new, {len(closed)} closed issues checked")
