@@ -1429,6 +1429,69 @@
     "civil society",
     "NGO Darpan"
    ]
+  },
+  {
+   "title": "National Policy on Research and Development and Innovation in the Pharma-MedTech Sector 2023",
+   "type": "Policy",
+   "ministry": "Department of Pharmaceuticals",
+   "year": 2023,
+   "sectors": [
+    "health",
+    "industry-msme",
+    "science-tech"
+   ],
+   "url": "https://pharma-dept.gov.in/important-document/gazette-notification-regarding-national-policy-research-development-and",
+   "page": true,
+   "must": [
+    "research",
+    "innovation"
+   ],
+   "keywords": [
+    "pharmaceuticals",
+    "medical devices",
+    "R&D",
+    "PRIP"
+   ]
+  },
+  {
+   "title": "Model Tenancy Act 2021",
+   "type": "Other",
+   "ministry": "Ministry of Housing and Urban Affairs",
+   "year": 2021,
+   "sectors": [
+    "urban"
+   ],
+   "url": "https://revenue.py.gov.in/downloads/notification/Model%20Tenancy%20Act.pdf",
+   "verify_content": true,
+   "check_title": "Model Tenancy Act",
+   "keywords": [
+    "rent",
+    "tenancy",
+    "landlord",
+    "rent authority",
+    "model law for states"
+   ]
+  },
+  {
+   "title": "Hydrocarbon Exploration and Licensing Policy (HELP) 2016",
+   "type": "Policy",
+   "ministry": "Ministry of Petroleum and Natural Gas",
+   "year": 2016,
+   "sectors": [
+    "energy",
+    "mining"
+   ],
+   "url": "https://mopng.gov.in/exp-and-prod/help",
+   "page": true,
+   "must": [
+    "hydrocarbon exploration and licensing policy"
+   ],
+   "keywords": [
+    "oil and gas",
+    "exploration",
+    "OALP",
+    "revenue sharing contract"
+   ]
   }
  ]
 }
