@@ -1521,6 +1521,60 @@
     "NCFE",
     "financial education"
    ]
+  },
+  {
+   "title": "National Mineral Exploration Policy (Non-Fuel and Non-Coal Minerals) 2016",
+   "type": "Policy",
+   "ministry": "Ministry of Mines",
+   "year": 2016,
+   "sectors": [
+    "mining"
+   ],
+   "url": "https://mines.nic.in/writereaddata/Content/NMEP.pdf",
+   "alt_urls": [
+    "https://mines.gov.in/writereaddata/Content/NMEP.pdf"
+   ],
+   "check_title": "National Mineral Exploration Policy",
+   "keywords": [
+    "mineral exploration",
+    "NMEP",
+    "exploration blocks"
+   ]
+  },
+  {
+   "title": "National Health Policy 2002",
+   "type": "Policy",
+   "ministry": "Ministry of Health and Family Welfare",
+   "year": 2002,
+   "sectors": [
+    "health"
+   ],
+   "url": "https://ncvbdc.mohfw.gov.in/WriteReadData/l892s/Annexure-14%20%20National%20Health%20Policy%202002.pdf",
+   "verify_content": true,
+   "check_title": "National Health Policy 2002",
+   "keywords": [
+    "health policy",
+    "NHP 2002",
+    "public health"
+   ]
+  },
+  {
+   "title": "National Data Governance Framework Policy (draft, 2022)",
+   "type": "Draft",
+   "ministry": "Ministry of Electronics and Information Technology",
+   "year": 2022,
+   "date": "2022-05-26",
+   "sectors": [
+    "digital-telecom"
+   ],
+   "url": "https://www.meity.gov.in/writereaddata/files/National-Data-Governance-Framework-Policy.pdf",
+   "check_title": "National Data Governance Framework Policy",
+   "keywords": [
+    "non-personal data",
+    "India Data Management Office",
+    "data governance",
+    "datasets"
+   ]
   }
  ]
 }
