@@ -44,7 +44,7 @@ SKIP_WORDS = re.compile(
     r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
     r"charge of the post|relieving|joining report|gigw|stqc|compliance statement|website policy|hyperlink|"
     r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback|filling up|"
-    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|magazine|coffee table book|summit|district industries cent(re|er)|meeting notice|type approval certificate|economic survey|budget (in brief|speech)|statistical? (hand ?book|report)|annual statistic|census (of|report)|[a-z]+ census report|annual administration report|economy in figures|price trends|input survey|minutes of (the )?meeting|annual progress report|revision petition|zoom meeting|rank ?list)\b|^\s*mom of |(^|\s)m/s\b|^\s*(sch|ord)\(\d{4}\)|कार्यालय आदेश|स्थानांतरण", re.I)
+    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|magazine|coffee table book|summit|district industries cent(re|er)|meeting notice|type approval certificate|economic survey|budget (in brief|speech)|statistical? (hand ?book|report)|annual statistic|census (of|report)|[a-z]+ census report|annual administration report|economy in figures|price trends|input survey|minutes of (the )?meeting|annual progress report|revision petition|zoom meeting|rank ?list|request for proposals?|notice inviting tenders?|e-?tendering|press releases?|presentation by|presentation on|\bppt\b|workshop held|conference held|selected candidates|shortlisted)\b|^\s*mom of |^\s*(engagement of (retired|consultants?|young professionals?|legal|accountant)|hiring of) |^\s*in the matter of |^\s*(construction|renovation|repair(ing)?) of |^\s*petition (no\.|under|for)|(^|\s)m/s\b|^\s*(sch|ord)\(\d{4}\)|कार्यालय आदेश|स्थानांतरण", re.I)
 GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
 FILE_HOST = re.compile(r"(^|\.)s3waas\.gov\.in$", re.I)   # NIC's shared file servers for ministry websites
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
@@ -310,6 +310,8 @@ def scrub(t):
     t = re.sub(r"^\s*department\s+i/\d+/\d{4}\s+", "", t, flags=re.I)
     t = re.sub(r"\s+(acts|circulars|e-gazette|notifications?|orders)\s+[a-z]+\s*$", "", t, flags=re.I)   # listing category label
     t = re.sub(r"^[“\"]+|[”\"]+$", "", t.strip())
+    t = re.sub(r"\s*(:\s*download (policy|act)|pdf\s*·\s*view the document)\s*$", "", t, flags=re.I)   # listing button text
+    t = re.sub(r"^\s*(subjects?|navigation)\s*:\s*", "", t, flags=re.I)
     t = re.sub(r"\s*(read more\b|\(?\s*(english|hindi)?\s*language\)?\s*size\s*:|size\s*:|last updated on|uploading updated on|updated on\s*[–-]).*$", "", t, flags=re.I)
     # trailing listing date (kept separately as date_issued), unless the title needs it ("... dated 12.03.2024", "up to 31.3.2026")
     m = re.search(r"\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$", t)
