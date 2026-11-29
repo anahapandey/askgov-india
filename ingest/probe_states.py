@@ -2,23 +2,7 @@
 import re, ssl, urllib.request, urllib.error, html
 UA = "Mozilla/5.0 (compatible; AskGovIndiaBot/1.0; public-interest policy index)"
 CTX = ssl.create_default_context()
-URLS = ["https://www.tn.gov.in/", "https://industries.tn.gov.in/", "https://www.tn.gov.in/documents/dept/15",
-        "https://kum.karnataka.gov.in/", "https://itbtst.karnataka.gov.in/", "https://invest.karnataka.gov.in/", "https://ebiz.karnataka.gov.in/",
-        "https://ic.gujarat.gov.in/", "https://gidc.gujarat.gov.in/", "https://dst.gujarat.gov.in/", "https://gujaratindia.gov.in/",
-        "https://industries.telangana.gov.in/", "https://it.telangana.gov.in/", "https://invest.telangana.gov.in/",
-        "https://apindustries.gov.in/", "https://apedb.ap.gov.in/", "https://goir.ap.gov.in/",
-        "https://invest.mp.gov.in/", "https://mpidc.mp.gov.in/", "https://industry.mp.gov.in/",
-        "https://pbindustries.gov.in/", "https://investpunjab.gov.in/",
-        "https://wbindustries.gov.in/", "https://wb.gov.in/", "https://wbidc.wb.gov.in/",
-        "https://industries.assam.gov.in/", "https://jharkhandindustry.gov.in/", "https://industries.cg.gov.in/",
-        "https://invest.cg.gov.in/", "https://investuttarakhand.uk.gov.in/", "https://emerginghimachal.hp.gov.in/",
-        "https://himachal.nic.in/", "https://jkindustriescommerce.nic.in/", "https://www.goa.gov.in/", "https://goaidc.goa.gov.in/",
-        "https://industries.rajasthan.gov.in/", "https://rajasthan.gov.in/", "https://maitri.maharashtra.gov.in/",
-        "https://mahait.maharashtra.gov.in/", "https://kerala.gov.in/", "https://kerala.gov.in/policies",
-        "https://startupmission.kerala.gov.in/", "https://industries.haryana.gov.in/", "https://investharyana.in/",
-        "https://industries.bihar.gov.in/", "https://industries.up.gov.in/", "https://itpolicy.up.gov.in/",
-        "https://odishait.gov.in/", "https://industries.odisha.gov.in/", "https://sikkim.gov.in/", "https://tripura.gov.in/",
-        "https://meghalaya.gov.in/", "https://industries.meghalaya.gov.in/"]
+URLS = ['https://guidance.tn.gov.in/', 'https://www.tn.gov.in/policy_notes', 'https://tnindustries.gov.in/', 'https://sipcot.tn.gov.in/', 'https://kiadb.karnataka.gov.in/', 'https://karnatakaindustry.gov.in/', 'https://investkarnataka.karnataka.gov.in/', 'https://itbt.karnataka.gov.in/', 'https://investinap.ap.gov.in/', 'https://apiic.ap.gov.in/', 'https://industries.ap.gov.in/', 'https://investpunjab.gov.in/', 'https://pbindustries.gov.in/', 'https://wbidc.wb.gov.in/', 'https://wbiic.wb.gov.in/', 'https://silpasathi.wb.gov.in/', 'https://investassam.gov.in/', 'https://industries.assam.gov.in/', 'https://invest.jharkhand.gov.in/', 'https://jharkhandindustry.gov.in/', 'https://investuttarakhand.uk.gov.in/', 'https://doiuk.uk.gov.in/', 'https://invest.mp.gov.in/', 'https://mpidc.mp.gov.in/', 'https://industry.mp.gov.in/', 'https://emerginghimachal.hp.gov.in/', 'https://himachal.nic.in/en-IN/policies.html', 'https://hpsidc.nic.in/', 'https://invest.jk.gov.in/', 'https://industries.jk.gov.in/', 'https://investtripura.gov.in/', 'https://industries.mizoram.gov.in/', 'https://industries.nagaland.gov.in/', 'https://manipur.gov.in/', 'https://industries.sikkim.gov.in/', 'https://investmeghalaya.gov.in/', 'https://industries.arunachal.gov.in/', 'https://investbihar.gov.in/', 'https://state.bihar.gov.in/industries/', 'https://haryanaindustries.gov.in/policies', 'https://dot.kerala.gov.in/', 'https://sports.kerala.gov.in/', 'https://tourism.gov.in/policies']
 for u in URLS:
     try:
         with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40, context=CTX) as r:
