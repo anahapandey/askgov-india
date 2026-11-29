@@ -527,9 +527,10 @@
       <p class="muted" style="max-width:760px">We want you to know how far you can rely on a search here. This page lists every official source we collect from, how many documents each one gives, and, where a source can't be read, the reason. It is updated automatically after every weekly check.</p>
       <div class="stats cov3" id="cov-stats"><p class="muted">Loading…</p></div>
       <div id="cov-body"></div>`;
-    let sum, rows;
+    let sum, rows, statesCov = [];
     try {
-      [sum, rows] = await Promise.all([api("v_coverage_summary?select=*"), api("v_coverage?select=*&order=name.asc")]);
+      [sum, rows, statesCov] = await Promise.all([api("v_coverage_summary?select=*"), api("v_coverage?select=*&order=name.asc"),
+        api("v_state_coverage?select=*&order=jurisdiction.asc").catch(() => [])]);
     } catch (e) { if (!stale(my)) showError(e); return; }
     if (stale(my)) return;
     const s = sum[0] || {};
@@ -563,7 +564,15 @@
       <ul class="cov-list panel">${dbs.sort((a, b) => COVER_ORDER.indexOf(a.status) - COVER_ORDER.indexOf(b.status)).map((r) => `<li>
         <div class="cov-name">${pill(r.status)} <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></div>
         <div class="cov-meta">${r.status === "covered" ? `<b>${fmtNum(s.central_laws + s.state_laws)} documents</b> · ` : ""}<span class="muted">${esc(r.reason || "")}</span></div></li>`).join("")}</ul>
-      <h2 class="section">Ministry and regulator websites</h2>
+      ${statesCov.length ? `<h2 class="section">State governments</h2>
+      <p class="muted" style="max-width:760px"><b>Every state's Acts and Rules that India Code publishes are here.</b> State <b>policies, government orders and circulars</b> are only partly covered: many state websites cannot be read from our servers yet, so for most states only a handful of policy documents are listed. Check the state's own website for the latest orders.</p>
+      <div class="panel" style="overflow-x:auto"><table class="cov-table">
+        <thead><tr><th scope="col">State or UT</th><th scope="col">Acts and Rules</th><th scope="col">Policies, orders and circulars</th></tr></thead>
+        <tbody>${statesCov.map((r) => `<tr><th scope="row"><a href="#/search?state=${enc(r.jurisdiction)}">${esc(r.jurisdiction)}</a></th>
+          <td>${fmtNum(r.laws)}</td>
+          <td>${r.website_documents >= 20 ? `${fmtNum(r.website_documents)}` : r.website_documents > 0 ? `${fmtNum(r.website_documents)} <span class="muted">· partial</span>` : `<span class="muted">not yet covered</span>`}</td></tr>`).join("")}</tbody>
+      </table></div>` : ""}
+      <h2 class="section">Ministry, regulator and state government websites</h2>
       <p class="muted">For guidelines, SOPs, circulars and orders that are not on India Code. We check ${fmtNum(sites.length)} official websites.</p>
       <div class="cov-bar" role="img" aria-label="${COVER_ORDER.filter((st) => counts[st]).map((st) => `${counts[st]} ${COVER[st].label}`).join(", ")}">
         ${COVER_ORDER.filter((st) => counts[st]).map((st) => `<span class="${COVER[st].cls}" style="flex:${counts[st]}" title="${esc(COVER[st].label)}: ${counts[st]}"></span>`).join("")}

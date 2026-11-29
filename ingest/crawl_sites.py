@@ -312,7 +312,7 @@ def scrub(t):
     t = re.sub(r"^[“\"]+|[”\"]+$", "", t.strip())
     t = re.sub(r"\s*(:\s*download (policy|act)|pdf\s*·\s*view the document)\s*$", "", t, flags=re.I)   # listing button text
     t = re.sub(r"^\s*(subjects?|navigation|main navigation|document|what's new|all documents|forms)\s*:\s*", "", t, flags=re.I)
-    t = re.sub(r"^\s*other acts\s+", "", t, flags=re.I)
+    t = re.sub(r"^\s*(other acts|acts (&|and) policies)\s+", "", t, flags=re.I)
     t = re.sub(r"\s*(-->|»)\s*$|^(form \S+)\s+word$", r"\2", t, flags=re.I)
     t = re.sub(r"\s*(read more\b|\(?\s*(english|hindi)?\s*language\)?\s*size\s*:|size\s*:|last updated on|uploading updated on|updated on\s*[–-]).*$", "", t, flags=re.I)
     # trailing listing date (kept separately as date_issued), unless the title needs it ("... dated 12.03.2024", "up to 31.3.2026")

@@ -192,6 +192,10 @@ mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; 
 .cov-group summary { cursor: pointer; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cov-alt { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 4px 0 10px; }
 .cov-list { list-style: none; margin: 0; padding: 0; }
+.cov-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.cov-table th, .cov-table td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: top; }
+.cov-table thead th { border-top: 0; font-weight: 600; }
+.cov-table tbody th { font-weight: 500; }
 .cov-list li { padding: 10px 0; border-top: 1px solid var(--border); }
 .cov-list.panel li:first-child, .cov-group .cov-list li:first-child { border-top: 0; }
 .cov-name { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; font-weight: 600; }
