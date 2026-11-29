@@ -842,6 +842,35 @@
     "industry-msme"
    ],
    "jurisdiction": "Gujarat"
+  },
+  {
+   "id": "ml-invest",
+   "name": "Invest Meghalaya, Government of Meghalaya",
+   "url": "https://investmeghalaya.gov.in/",
+   "sectors": [
+    "industry-msme",
+    "commerce-trade"
+   ],
+   "jurisdiction": "Meghalaya"
+  },
+  {
+   "id": "hp-invest",
+   "name": "Emerging Himachal (Industries Department), Government of Himachal Pradesh",
+   "url": "https://emerginghimachal.hp.gov.in/",
+   "sectors": [
+    "industry-msme",
+    "commerce-trade"
+   ],
+   "jurisdiction": "Himachal Pradesh"
+  },
+  {
+   "id": "sk-industries",
+   "name": "Commerce and Industries Department, Government of Sikkim",
+   "url": "https://industries.sikkim.gov.in/",
+   "sectors": [
+    "industry-msme"
+   ],
+   "jurisdiction": "Sikkim"
   }
  ]
 }
