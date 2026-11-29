@@ -311,7 +311,10 @@ def scrub(t):
     t = re.sub(r"\s+(acts|circulars|e-gazette|notifications?|orders)\s+[a-z]+\s*$", "", t, flags=re.I)   # listing category label
     t = re.sub(r"^[“\"]+|[”\"]+$", "", t.strip())
     t = re.sub(r"\s*(read more\b|\(?\s*(english|hindi)?\s*language\)?\s*size\s*:|size\s*:|last updated on|uploading updated on|updated on\s*[–-]).*$", "", t, flags=re.I)
-    t = re.sub(r"\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$", "", t)     # trailing listing date (kept separately as date_issued)
+    # trailing listing date (kept separately as date_issued), unless the title needs it ("... dated 12.03.2024", "up to 31.3.2026")
+    m = re.search(r"\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$", t)
+    if m and not re.search(r"\b(dated|dt|date|on|up ?to|upto|as on|of|from|till|to|w\.?e\.?f|effective|for|in|-|–|:)\.?\s*$", t[:m.start()], re.I):
+        t = t[:m.start()]
     if "%20" in t and t.count(" ") < 3:
         t = ""
     # "... 2026-10-23 signed-notification-xyz." trailing date + URL-ish filename
