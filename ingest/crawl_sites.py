@@ -327,6 +327,26 @@ def scrub(t):
     return tidy(t)
 
 
+GENERIC_HEAD = re.compile(r"^\s*(policy name|policy|policies|title|subject|description|name|document( name)?|particulars|details|file|view|download)\s*$", re.I)
+
+
+def title_from_filename(url):
+    """Readable title from a descriptive file name ('.../ViewFile?file=4. Jharkhand Electric Vehicle Policy 2022.pdf').
+    Returns None for codes like 'PN170224.pdf' or 'doc2024827.pdf'."""
+    q = urllib.parse.urlparse(url)
+    vals = [v for vs in urllib.parse.parse_qs(q.query).values() for v in vs] + [q.path.rsplit("/", 1)[-1]]
+    for v in vals:
+        v = urllib.parse.unquote(v)
+        if not DOC_EXT.search(v):
+            continue
+        t = re.sub(r"\.(pdf|docx?|odt)$", "", v.rsplit("/", 1)[-1], flags=re.I)
+        t = re.sub(r"[_+]+|%20", " ", t)
+        t = re.sub(r"^\s*\d{1,3}\s*[.)-]\s*", "", t).strip()
+        if len(t) >= 12 and len(t.split()) >= 3 and re.search(r"[a-z]{3}", t) and not mostly_hindi(t):
+            return tidy(t)
+    return None
+
+
 def best_title(link_text, ctx, head=""):
     t = _best_title(link_text, ctx, head)
     for _ in range(3):
@@ -461,6 +481,8 @@ def _crawl(site, src, dry):
                 continue
             if DOC_EXT.search(link):
                 title = best_title(lt, ctx, head)
+                if not title or GENERIC_HEAD.match(title):   # e.g. an eye icon under a "Policy Name" column
+                    title = title_from_filename(link) or title
                 if not title or SKIP_WORDS.search(title) or mostly_hindi(title):
                     continue
                 if not (DOC_WORDS.search(title) or (page_is_docs and depth > 0)):
