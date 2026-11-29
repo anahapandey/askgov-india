@@ -2,7 +2,12 @@
 import re, ssl, json, urllib.request, html, urllib.parse
 UA = "Mozilla/5.0 (compatible; AskGovIndiaBot/1.0; public-interest policy index)"
 U = "https://cercind.gov.in/Draft_reg.html"
-b = urllib.request.urlopen(urllib.request.Request(U, headers={"User-Agent": UA}), timeout=60, context=ssl.create_default_context()).read().decode("utf-8", "replace")
+import time
+for i in range(5):
+    try:
+        b = urllib.request.urlopen(urllib.request.Request(U, headers={"User-Agent": UA}), timeout=90, context=ssl.create_default_context()).read().decode("utf-8", "replace"); break
+    except Exception as e:
+        print("retry", i, e, flush=True); time.sleep(20 * (i + 1))
 print("bytes", len(b), "rows", b.lower().count("<tr"))
 def txt(s): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 out = {}
