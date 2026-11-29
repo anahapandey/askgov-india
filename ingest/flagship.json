@@ -122,6 +122,9 @@
     "labour"
    ],
    "url": "https://nrega.nic.in/netnrega/WriteReaddata/Circulars/Operational_guidelines_4thEdition_eng_2013.pdf",
+   "alt_urls": [
+    "https://nrega.dord.gov.in/netnrega/WriteReaddata/Circulars/Operational_guidelines_4thEdition_eng_2013.pdf"
+   ],
    "keywords": [
     "MGNREGA",
     "NREGA",
@@ -300,7 +303,7 @@
    "sectors": [
     "science-tech"
    ],
-   "url": "https://dst.gov.in/st-system-india/science-and-technology-policy-2013",
+   "url": "https://dst.gov.in/document/policy-documents/science-technology-innovation-policy-2013",
    "keywords": [
     "STI policy",
     "research",
@@ -1328,6 +1331,104 @@
     "consent"
    ],
    "check_title": "Health Data Management Policy"
+  },
+  {
+   "title": "National Electricity Policy 2005",
+   "type": "Policy",
+   "ministry": "Ministry of Power",
+   "year": 2005,
+   "date": "2005-02-12",
+   "sectors": [
+    "energy"
+   ],
+   "url": "https://wbpower.gov.in/policy-pdf/Policy/National%20Electricity%20Policy,%202005.pdf",
+   "verify_content": true,
+   "check_title": "National Electricity Policy",
+   "keywords": [
+    "electricity",
+    "power sector",
+    "Electricity Act 2003"
+   ]
+  },
+  {
+   "title": "National Population Policy 2000",
+   "type": "Policy",
+   "ministry": "Ministry of Health and Family Welfare",
+   "year": 2000,
+   "sectors": [
+    "health",
+    "social-welfare"
+   ],
+   "url": "https://www.py.gov.in/sites/default/files/nationalpopulationpolicy.pdf",
+   "verify_content": true,
+   "check_title": "National Population Policy",
+   "keywords": [
+    "population",
+    "family planning",
+    "fertility"
+   ]
+  },
+  {
+   "title": "Telemedicine Practice Guidelines 2020",
+   "type": "Guidelines",
+   "ministry": "Ministry of Health and Family Welfare",
+   "year": 2020,
+   "date": "2020-03-25",
+   "sectors": [
+    "health",
+    "digital-telecom"
+   ],
+   "url": "https://www.mohfw.gov.in/pdf/Telemedicine.pdf",
+   "alt_urls": [
+    "https://covid19dashboard.mohfw.gov.in/pdf/Telemedicine.pdf"
+   ],
+   "check_title": "Telemedicine Practice Guidelines",
+   "keywords": [
+    "telemedicine",
+    "teleconsultation",
+    "online consultation",
+    "digital health"
+   ]
+  },
+  {
+   "title": "National Data Sharing and Accessibility Policy 2012 (NDSAP)",
+   "type": "Policy",
+   "ministry": "Department of Science and Technology",
+   "year": 2012,
+   "sectors": [
+    "digital-telecom",
+    "science-tech"
+   ],
+   "url": "https://dst.gov.in/sites/default/files/nsdi_gazette_0.pdf",
+   "verify_content": true,
+   "check_title": "Data Sharing and Accessibility Policy",
+   "keywords": [
+    "open data",
+    "NDSAP",
+    "data.gov.in",
+    "government data"
+   ]
+  },
+  {
+   "title": "National Policy on the Voluntary Sector 2007",
+   "type": "Policy",
+   "ministry": "Planning Commission (now NITI Aayog)",
+   "year": 2007,
+   "sectors": [
+    "social-welfare"
+   ],
+   "url": "https://digitallibrary.niti.gov.in/handle/123456789/6130",
+   "page": true,
+   "must": [
+    "voluntary sector",
+    "2007"
+   ],
+   "keywords": [
+    "NGO",
+    "voluntary organisations",
+    "civil society",
+    "NGO Darpan"
+   ]
   }
  ]
 }

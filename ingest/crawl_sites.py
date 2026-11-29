@@ -178,7 +178,14 @@ class Site:
         if want_bytes:
             headers["Range"] = f"bytes=0-{want_bytes - 1}"
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout, context=self.ctx) as r:
+        try:
+            r = urllib.request.urlopen(req, timeout=timeout, context=self.ctx)
+        except urllib.error.HTTPError as e:
+            if e.code != 416 or "Range" not in headers:
+                raise
+            headers.pop("Range")   # some servers refuse partial downloads; ask for the file normally
+            r = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout, context=self.ctx)
+        with r:
             ctype = r.headers.get("Content-Type", "")
             data = r.read(want_bytes or 3_000_000)
             return r.geturl(), ctype, data
