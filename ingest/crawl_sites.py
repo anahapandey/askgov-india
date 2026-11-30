@@ -84,6 +84,12 @@ class Site:
         try:
             return self._fetch(url, want_bytes, timeout)
         except urllib.error.URLError as e:
+            if "UNSAFE_LEGACY_RENEGOTIATION" in str(e) and not getattr(self, "legacy_tls", False):
+                # an old server that needs the legacy TLS handshake (certificate still fully verified)
+                self.legacy_tls = True
+                self.ctx = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
+                self.ctx.options |= getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0x4)
+                return self._fetch(url, want_bytes, timeout)
             if re.search(r"unable to get (local )?issuer", str(e)) and not self.chain_fixed:
                 self.chain_fixed = True
                 self.fix_chain(urllib.parse.urlparse(url).hostname)

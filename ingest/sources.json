@@ -902,6 +902,42 @@
    ],
    "jurisdiction": "Nagaland",
    "max_pages": 120
+  },
+  {
+   "id": "mp-invest",
+   "name": "Invest MP, Government of Madhya Pradesh",
+   "url": "https://invest.mp.gov.in/?p=15759",
+   "start": [
+    "https://invest.mp.gov.in/?p=14030",
+    "https://invest.mp.gov.in/?p=17316"
+   ],
+   "sectors": [
+    "industry-msme",
+    "commerce-trade"
+   ],
+   "jurisdiction": "Madhya Pradesh",
+   "max_pages": 60
+  },
+  {
+   "id": "uk-housing",
+   "name": "Housing and Urban Development Authority, Government of Uttarakhand",
+   "url": "https://uhuda.uk.gov.in/document-category/policies-guidelines",
+   "sectors": [
+    "urban"
+   ],
+   "jurisdiction": "Uttarakhand",
+   "max_pages": 40
+  },
+  {
+   "id": "uk-pwd",
+   "name": "Public Works Department, Government of Uttarakhand",
+   "url": "https://pwd.uk.gov.in/document-category/act-notification-policy/",
+   "sectors": [
+    "transport",
+    "urban"
+   ],
+   "jurisdiction": "Uttarakhand",
+   "max_pages": 40
   }
  ]
 }
