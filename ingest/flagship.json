@@ -1844,6 +1844,73 @@
    "jurisdiction": "Jharkhand",
    "verify_content": true,
    "check_title": "Food Feed Processing Policy 2024"
+  },
+  {
+   "title": "General Financial Rules 2017",
+   "type": "Rules",
+   "ministry": "Ministry of Finance (Department of Expenditure)",
+   "year": 2017,
+   "sectors": [
+    "finance-banking"
+   ],
+   "url": "https://www.niti.gov.in/sites/default/files/2021-08/GFR2017_06082021.pdf",
+   "alt_urls": [
+    "https://finance.py.gov.in/sites/default/files/gfr2017.pdf",
+    "https://dsel.education.gov.in/sites/default/files/GFR-2017.pdf"
+   ],
+   "keywords": [
+    "GFR",
+    "GFR 2017",
+    "public procurement",
+    "government spending",
+    "budget"
+   ],
+   "verify_content": true,
+   "check_title": "General Financial Rules 2017"
+  },
+  {
+   "title": "Public Procurement (Preference to Make in India) Order 2017 (revised 19 July 2024)",
+   "type": "Order",
+   "ministry": "Ministry of Commerce and Industry (DPIIT)",
+   "year": 2024,
+   "sectors": [
+    "industry-msme",
+    "commerce-trade"
+   ],
+   "url": "https://dpiit.gov.in/sites/default/files/PPP-MII_Revision_Order_19July2024.pdf",
+   "alt_urls": [
+    "https://www.dot.gov.in/static/uploads/2026/05/2dcea4c9d16dac8330428634a661b440.pdf"
+   ],
+   "keywords": [
+    "Make in India",
+    "public procurement",
+    "local content",
+    "PPP-MII",
+    "Class-I local supplier"
+   ],
+   "verify_content": true,
+   "check_title": "Public Procurement Preference Make India Order 2017"
+  },
+  {
+   "title": "National Offshore Wind Energy Policy 2015",
+   "type": "Policy",
+   "ministry": "Ministry of New and Renewable Energy",
+   "year": 2015,
+   "sectors": [
+    "energy"
+   ],
+   "url": "https://cdnbbsr.s3waas.gov.in/s3716e1b8c6cd17b771da77391355749f3/uploads/2022/12/2022121969.pdf",
+   "alt_urls": [
+    "https://cdnbbsr.s3waas.gov.in/s3716e1b8c6cd17b771da77391355749f3/uploads/2022/12/2022121944-1.pdf"
+   ],
+   "keywords": [
+    "offshore wind",
+    "wind energy",
+    "renewable energy",
+    "EEZ"
+   ],
+   "verify_content": true,
+   "check_title": "Offshore Wind Energy Policy"
   }
  ]
 }
