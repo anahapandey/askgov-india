@@ -37,8 +37,8 @@ DOC_WORDS = re.compile(
     r"g\.?s\.?r\.?|s\.?o\.?\s*\d|faq|handbook|guidance|protocol)\b", re.I)
 SKIP_WORDS = re.compile(
     r"\b(tender|e-?tender|corrigendum to tender|bid|rfp|eoi|expression of interest|auction|recruitment|vacanc|"
-    r"walk-?in|interview|result|admit card|answer key|merit list|shortlist|selection list|transfer|posting|"
-    r"promotion|seniority|deputation|apar|leave|salary slip|photo|gallery|video|newsletter|annual report|"
+    r"walk-?in|interview|result|admit card|answer key|merit list|shortlist|selection list|transfer(?! of property|\)? (and posting )?(policy|rules))|posting(?!\)? (policy|rules))|"
+    r"(?<!investment )(?<!export )(?<!industrial )(?<!tourism )(?<!trade )promotion(?! (policy|act|rules|council|board))|seniority(?! rules)|deputation(?! rules)|apar|leave(?!\)? (rules|policy))|salary slip|photo|gallery|video|newsletter|annual report|"
     r"monthly report|minutes of|agenda|press note|brochure|calendar|holiday|telephone|directory|who'?s who|"
     r"citizen'?s charter|rti|award|felicitation|quiz|competition|hindi pakhwada|swachhta pakhwada|yoga day|"
     r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
