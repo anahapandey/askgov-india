@@ -481,7 +481,8 @@ def _crawl(site, src, dry):
                 continue
             if DOC_EXT.search(link):
                 title = best_title(lt, ctx, head)
-                if not title or GENERIC_HEAD.match(title):   # e.g. an eye icon under a "Policy Name" column
+                if not title or GENERIC_HEAD.match(title) or title.strip().lower() == (page_title or "").strip().lower():
+                    # an eye icon under a "Policy Name" column, or the page's own heading reused for every file
                     title = title_from_filename(link) or title
                 if not title or SKIP_WORDS.search(title) or mostly_hindi(title):
                     continue
