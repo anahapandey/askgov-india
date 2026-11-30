@@ -1676,6 +1676,174 @@
     "NAPCC",
     "low-carbon cities"
    ]
+  },
+  {
+   "title": "Jharkhand Procurement Policy 2014",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2014,
+   "sectors": [
+    "industry-msme",
+    "finance-banking"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=15",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=8.%20Jharkhand%20Procurement%20Policy%202014.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "Procurement Policy 2014"
+  },
+  {
+   "title": "Jharkhand Industrial and Investment Promotion Policy 2021",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2021,
+   "sectors": [
+    "industry-msme"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=14",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=7.%20Jharkhand%20Industrial%20and%20Investment%20Promotion%20Policy%202021.pdf",
+    "https://chemindia.chemicals.gov.in/Policiespdf/Jharkhand%20Industrial%20and%20Investment%20Policy%202021.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "Industrial Investment Promotion Policy 2021"
+  },
+  {
+   "title": "Jharkhand Industrial Park and Logistic Policy 2022",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2022,
+   "sectors": [
+    "industry-msme",
+    "transport"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=13",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=6.%20Jharkhand%20Industrial%20Park%20and%20Logistic%20Policy%202022.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "Industrial Park Logistic Policy 2022"
+  },
+  {
+   "title": "Jharkhand Ethanol Production Promotion Policy 2022",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2022,
+   "sectors": [
+    "energy",
+    "industry-msme"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=12",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=5.%20Jharkhand%20Ethanol%20Production%20Promotion%20Policy%2C%202022.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "Ethanol Production Promotion Policy 2022"
+  },
+  {
+   "title": "Jharkhand Electric Vehicle Policy 2022",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2022,
+   "sectors": [
+    "transport",
+    "energy"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=11",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=4.%20Jharkhand%20Electric%20Vehicle%20Policy%202022.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "Electric Vehicle Policy 2022"
+  },
+  {
+   "title": "Jharkhand MSME Promotion Policy 2023",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2023,
+   "sectors": [
+    "industry-msme"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=10",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=3.%20Jharkhand%20MSME%20Promotion%20Policy%202023.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "MSME Promotion Policy 2023"
+  },
+  {
+   "title": "Jharkhand Export Policy 2023",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2023,
+   "sectors": [
+    "commerce-trade",
+    "industry-msme"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=9",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=2.%20Jharkhand%20Export%20Policy%202023.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "Export Policy 2023"
+  },
+  {
+   "title": "Jharkhand Food and Feed Processing Policy 2024",
+   "type": "Policy",
+   "ministry": "Department of Industries, Government of Jharkhand",
+   "year": 2024,
+   "sectors": [
+    "food-consumer",
+    "agriculture",
+    "industry-msme"
+   ],
+   "url": "https://www.jharkhand.gov.in/Home/StatePolicyDownload?id=8",
+   "alt_urls": [
+    "https://www.jharkhand.gov.in/Home/ViewStatePolicyFile?file=1.%20Jharkhand%20Food%20and%20Feed%20Processing%20Policy%202024.pdf"
+   ],
+   "keywords": [
+    "Jharkhand",
+    "state policy"
+   ],
+   "jurisdiction": "Jharkhand",
+   "verify_content": true,
+   "check_title": "Food Feed Processing Policy 2024"
   }
  ]
 }

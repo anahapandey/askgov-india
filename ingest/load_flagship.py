@@ -34,6 +34,8 @@ def check(url, sites, entry=None):
     try:
         _, ctype, head = site.fetch(url, want_bytes=8, timeout=60)
         ok = head[:5] == b"%PDF-" or head[:4] == b"PK\x03\x04" or head[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+        if not ok and not head:   # "200 OK" with nothing in it: the site withholds the file from our servers
+            return False, "empty response"
         return ok, ("confirmed" if ok else f"not a document (got {ctype or 'unknown type'})")
     except urllib.error.HTTPError as e:
         return (e.code == 416), f"HTTP {e.code}"
@@ -42,7 +44,7 @@ def check(url, sites, entry=None):
 
 
 DNS_FAIL = ("Name or service not known", "No address associated", "getaddrinfo")
-BLOCKED = ("HTTP 403", "HTTP 401", "HTTP 429", "HTTP 5", "timed out", "CERTIFICATE_VERIFY_FAILED", "reset by peer", "refused", "unreachable")
+BLOCKED = ("HTTP 403", "HTTP 401", "HTTP 429", "HTTP 5", "timed out", "CERTIFICATE_VERIFY_FAILED", "reset by peer", "refused", "unreachable", "empty response")
 
 
 def archive_check(url):
@@ -152,9 +154,9 @@ def archived_content_matches(snap, d):
 
 
 METHOD_TEXT = {
-    "direct": "Hand-picked national document. We opened the official link and confirmed it is the file.",
-    "alt": "Hand-picked national document. Confirmed on an official government website that publishes the same document.",
-    "archive": ("Hand-picked national document. The ministry's website blocks automated checks, so we confirmed this exact "
+    "direct": "Hand-picked document. We opened the official link and confirmed it is the file.",
+    "alt": "Hand-picked document. Confirmed on an official government website that publishes the same document.",
+    "archive": ("Hand-picked document. The issuing department's website blocks automated checks, so we confirmed this exact "
                 "official address through the Internet Archive's saved copy. The link opens normally in a web browser."),
 }
 
@@ -180,7 +182,7 @@ def main():
                          "instrument_type": d["type"], "sector_ids": d["sectors"], "ministry": d["ministry"], "issuing_body": d["ministry"],
                          "year": d.get("year"), "status": "Unknown", "keywords": d.get("keywords", []), "official_url": d["url"],
                          "trust_level": "hidden", "verification": {"hidden_reason": "official link could not be confirmed this week", "last_result": why[:300]},
-                         "source_system": "flagship", "source_record_id": d["url"], "jurisdiction": "Central"})
+                         "source_system": "flagship", "source_record_id": d["url"], "jurisdiction": d.get("jurisdiction", "Central")})
         if ok:
             host = urllib.parse.urlparse(url).hostname
             ver = {"source": f"{d['ministry']} ({host})", "listed_on": url, "content_checked": True,
@@ -193,7 +195,7 @@ def main():
                 "ministry": d["ministry"], "issuing_body": d["ministry"], "gazette_ref": None,
                 "year": d.get("year"), "date_issued": d.get("date"), "status": "Unknown", "summary": None,
                 "keywords": d.get("keywords", []), "official_url": url, "trust_level": "official_listing",
-                "verification": ver, "source_system": "flagship", "source_record_id": d["url"], "jurisdiction": "Central",
+                "verification": ver, "source_system": "flagship", "source_record_id": d["url"], "jurisdiction": d.get("jurisdiction", "Central"),
             })
     for s in sites.values():
         s.close()
