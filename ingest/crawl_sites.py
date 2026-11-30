@@ -248,7 +248,7 @@ def links_in(page_html, page_url):
         lt = text_of(m.group(2)) or ta
         head = ""
         for hs, ht in heads:
-            if hs < m.start() and m.start() - hs < 20000 and 4 <= len(ht) <= 160 and not LABEL.match(ht):
+            if hs < m.start() and m.start() - hs < 20000 and 4 <= len(ht) <= 160 and not LABEL.match(ht) and not TOOLBAR.search(ht):
                 head = ht
         yield url, lt, ctx, head
 
@@ -259,6 +259,7 @@ def mostly_hindi(t):
     return dev > lat
 
 
+TOOLBAR = re.compile(r"screen reader|skip to (main )?content|\[at\]|\[dot\]|@\w+\.(com|in|org)|\+A\b|\s-A\s|\blog ?in\b|sign ?in\b|toll free|helpline", re.I)  # site header, not a section heading
 LABEL = re.compile(r"^\s*(uploaded|upload date|date|dated|size|file size|download|s\.?\s*no|sr\.?\s*no|sl\.?\s*no|title|subject|description|language|type|year|action|view|details?|archive|new)\b.{0,25}$|:\s*$", re.I)
 NOISE_TITLE = re.compile(r"opens? in (a )?new (window|tab)|external (web)?site|file that opens|help section|will open|file size", re.I)
 FRAGMENT = re.compile(r"^\s*(\(|first|second|third|fourth|fifth|sixth|\d+(st|nd|rd|th)|amendment|corrigendum|addendum|notification|order|circular|rules?|annexure|part|vol)", re.I)
@@ -487,7 +488,8 @@ def _crawl(site, src, dry):
                     dl_by_row[ctx].append(link)
             if DOC_EXT.search(link):
                 title = best_title(lt, ctx, head)
-                if not title or GENERIC_HEAD.match(title) or title.strip().lower() == (page_title or "").strip().lower():
+                if (not title or GENERIC_HEAD.match(title) or title.strip().lower() == (page_title or "").strip().lower()
+                        or (head and title == head and GENERIC_LINK.match(re.sub(r"^click here to ", "", lt or "", flags=re.I)))):
                     # an eye icon under a "Policy Name" column, or the page's own heading reused for every file
                     title = title_from_filename(link) or title
                 if not title or SKIP_WORDS.search(title) or mostly_hindi(title):
