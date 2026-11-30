@@ -467,7 +467,8 @@
    "verify_content": true,
    "alt_urls": [
     "https://yas.gov.in/sites/default/files/National%20Youth%20Policy%202014%28hindi%29_2.pdf"
-   ]
+   ],
+   "check_title": "National Youth Policy"
   },
   {
    "title": "National Tourism Policy 2002",
@@ -822,8 +823,10 @@
     "drone rules"
    ],
    "alt_urls": [
-    "https://www.thc.nic.in/Central%20Governmental%20Rules/Drone%20Rules,%202021.pdf"
-   ]
+    "https://www.thc.nic.in/Central%20Governmental%20Rules/Drone%20Rules,%202021.pdf",
+    "https://ffo.gov.in/sites/default/files/2024-04/drone_rules_2021_with_2023_amendment_1.pdf"
+   ],
+   "check_title": "Drone Rules 2021"
   },
   {
    "title": "Drone (Amendment) Rules, 2022",
@@ -908,7 +911,8 @@
    ],
    "alt_urls": [
     "https://rarediseases.mohfw.gov.in/uploads/Documents/Approved-Rare-Diseases-Policy.pdf"
-   ]
+   ],
+   "check_title": "National Policy for Rare Diseases"
   },
   {
    "title": "India's Long-Term Low-Carbon Development Strategy (2022)",
@@ -959,7 +963,12 @@
     "nutrition",
     "ICDS",
     "anganwadi workers"
-   ]
+   ],
+   "alt_urls": [
+    "https://wcd.gov.in/sites/default/files/Final%20Saksham%20Guidelines%20with%20covering%20letter%20%281%29.pdf",
+    "https://cdnbbsr.s3waas.gov.in/s34c144c47ecba6f8318128703ca9e2601/uploads/2024/12/202412111663461918.pdf"
+   ],
+   "check_title": "Saksham Anganwadi Poshan 2.0"
   },
   {
    "title": "Mission Shakti Guidelines (2021-22 to 2025-26)",
@@ -1043,7 +1052,11 @@
    "keywords": [
     "agroforestry",
     "trees outside forests"
-   ]
+   ],
+   "alt_urls": [
+    "https://agriwelfare.gov.in/sites/default/files/National_agroforestry_policy_2014.pdf"
+   ],
+   "check_title": "Agroforestry Policy"
   },
   {
    "title": "National Mineral Policy 2019",

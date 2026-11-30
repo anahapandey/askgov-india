@@ -95,14 +95,15 @@ def confirm(d, sites):
         if ok:
             return url, ("direct" if url == d["url"] and not d.get("verify_content") else "alt"), why, None
         dns = any(x in why for x in DNS_FAIL)
-        if not d.get("page") and (any(b in why for b in BLOCKED) or dns):
+        soft = "got text/html" in why        # a web page instead of the file: a bot check, or the file may be gone
+        if not d.get("page") and (any(b in why for b in BLOCKED) or dns or soft):
             ok, why2, snap = archive_check(url)
-            if ok and dns:   # address does not resolve from our servers: only trust a recent saved copy (proof it is still live)
+            if ok and (dns or soft):   # address does not resolve, or answers with a page: only trust a recent saved copy (proof it is still live)
                 import datetime
                 ts = re.search(r"/web/(\d{8})", snap).group(1)
                 age = (datetime.date.today() - datetime.date(int(ts[:4]), int(ts[4:6]), int(ts[6:8]))).days
                 if age > 365:
-                    ok, why2 = False, f"address not found and newest archived copy is {age} days old"
+                    ok, why2 = False, f"{'address not found' if dns else 'site returned a web page'} and newest archived copy is {age} days old"
             if ok and (url != d["url"] or d.get("verify_content")):   # not the issuer's own site: prove it is this document
                 ok, why2 = archived_content_matches(snap, d)
             tried.append(f"archive: {why2}")
