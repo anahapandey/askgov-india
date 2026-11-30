@@ -450,6 +450,7 @@ def crawl(src, dry=False):
 def _crawl(site, src, dry):
     seeds = [site.base] + src.get("start", [])
     queue, seen_pages, docs = [(u, 0, True) for u in seeds], set(), {}
+    dl_by_row = {}   # table row text -> its "download" links that carry no file extension (e.g. Download?id=15)
     max_pages = int(src.get("max_pages", MAX_PAGES))
     while queue and len(seen_pages) < max_pages and len(docs) < MAX_DOCS:
         url, depth, relevant = queue.pop(0)
@@ -479,6 +480,11 @@ def _crawl(site, src, dry):
         for link, lt, ctx, head in links_in(page, final):
             if not (site.same_site(link) or (DOC_EXT.search(link) and FILE_HOST.search(urllib.parse.urlparse(link).hostname or ""))):
                 continue
+            if (not DOC_EXT.search(link) and site.same_site(link) and "?" in link and re.search(r"download", link, re.I)
+                    and len(ctx) >= 10 and re.match(r"^\s*(download|click here.*|view|)\s*$", lt or "", re.I)):
+                dl_by_row.setdefault(ctx, [])
+                if link not in dl_by_row[ctx]:
+                    dl_by_row[ctx].append(link)
             if DOC_EXT.search(link):
                 title = best_title(lt, ctx, head)
                 if not title or GENERIC_HEAD.match(title) or title.strip().lower() == (page_title or "").strip().lower():
@@ -490,7 +496,7 @@ def _crawl(site, src, dry):
                     continue
                 key = link.split("#")[0]
                 if key not in docs:
-                    docs[key] = {"title": title, "url": key, "page": final, "context": ctx[:1200], "page_title": page_title}
+                    docs[key] = {"title": title, "url": key, "page": final, "context": ctx[:1200], "page_title": page_title, "row": ctx}
             elif depth < 2 and link not in seen_pages:
                 label = lt or ""
                 rel = bool(SECTION_WORDS.search(label)) or bool(SECTION_WORDS.search(urllib.parse.urlparse(link).path.replace("-", " ").replace("_", " ")))
@@ -517,17 +523,22 @@ def _crawl(site, src, dry):
     # verify files (first bytes) — official domain only
     verified = []
     for d in list(docs.values())[:MAX_DOCS]:
-        if not site.allowed(d["url"]):
-            continue
-        try:
-            final, ctype, head = site.fetch(d["url"], want_bytes=8, timeout=45)
-            ok = head[:5] == b"%PDF-" or head[:4] == b"PK\x03\x04" or head[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
-        except urllib.error.HTTPError as e:
-            ok = e.code == 416  # range not satisfiable still means the file exists
-        except Exception:
-            ok = False
-        if ok:
-            verified.append(d)
+        # the link itself first; then, if it opens a viewer page instead of the file,
+        # the same table row's own "download" link
+        for cand in [d["url"]] + dl_by_row.get(d.pop("row", ""), [])[:2]:
+            if not site.allowed(cand):
+                continue
+            try:
+                final, ctype, head = site.fetch(cand, want_bytes=8, timeout=45)
+                ok = head[:5] == b"%PDF-" or head[:4] == b"PK\x03\x04" or head[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+            except urllib.error.HTTPError as e:
+                ok = e.code == 416  # range not satisfiable still means the file exists
+            except Exception:
+                ok = False
+            if ok:
+                d["url"] = cand
+                verified.append(d)
+                break
         if dry and len(verified) >= 15:
             break
     return site, seen_pages, docs, verified
