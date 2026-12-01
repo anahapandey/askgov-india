@@ -1067,7 +1067,8 @@
     "governance-law"
    ],
    "jurisdiction": "Andaman and Nicobar Islands",
-   "max_pages": 30
+   "max_pages": 30,
+   "skip_titles": "^\\s*circular|registration form|helicopter|security audit certificate"
   },
   {
    "id": "mn-portal",

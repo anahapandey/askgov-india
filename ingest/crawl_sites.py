@@ -44,7 +44,7 @@ SKIP_WORDS = re.compile(
     r"empanelment|pay bill|cash book|dak|condolence|obituary|office order|allocation of work|work allocation|"
     r"charge of the post|relieving|joining report|gigw|stqc|compliance statement|website policy|hyperlink|"
     r"copyright policy|privacy policy|accessibility|cyber security policy|sitemap|feedback|filling up|"
-    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|magazine|coffee table book|summit|district industries cent(re|er)|meeting notice|type approval certificate|economic survey|budget (in brief|speech)|statistical? (hand ?book|report)|annual statistic|census (of|report)|[a-z]+ census report|annual administration report|economy in figures|price trends|input survey|minutes of (the )?meeting|annual progress report|revision petition|zoom meeting|rank ?list|request for proposals?|notice inviting tenders?|e-?tendering|press releases?|presentation by|presentation on|\bppt\b|workshop held|conference held|selected candidates|shortlisted)\b|^\s*mom of |^\s*(engagement of (retired|consultants?|young professionals?|legal|accountant)|hiring of) |^\s*(release order|annual accounts?|gia released|approval of resolution plan|annexures?\s*:|status of (implementation|approved)|state-wise numbers|do letter to|monthly summary)\b|prime minister.s speech|^\s*(apply online|no fees required|enclosures|fees required)\s*:|^\s*in the matter of |^\s*(construction|renovation|repair(ing)?) of |^\s*(\d+\.)?\s*(petition|application) (no\.|under|for)|^\s*approval under section \d|^\s*vc no\.? ?\d|^\s*download (shri|smt|ms|mr|dr|appointment order)\b|extension of (the )?term of (office of )?(shri|smt|ms|dr)|gramoday sankalp|^\s*review petition |^\s*petition seeking |^\s*nomination of (shri|smt|ms|mr|dr)\b|^\s*filling up ?the post|^\s*poster\b|hack[a-z]*thon winners|minister announces|^\s*update on indian port sector|^\s*citizen charter\b|citizen.?s? charter|^\s*appointment of (shri|smt|sh\.?|dr\.?)\s|vehicle allowance|^\s*notice\s*:-(?!.*(draft|comment|suggestion|objection))|document verification|waitlisted|medical advance|salary bills|monthly visit of|performance appraisal reports?|program schedule|duty in disaster control room|compulsory retirement|revision of fixed pay|ad-hoc bonus|productivity linked bonus|^\s*form [a-z0-9]{1,3}\s*$|_gp_\S*report|^\s*union minister|^\s*statistics of |(^|\s)m/s\b|^\s*(sch|ord)\(\d{4}\)|कार्यालय आदेश|स्थानांतरण", re.I)
+    r"advertisement|annual reports?|cpio|press releases? archived|faculty declaration|blacklist|magazine|coffee table book|summit|district industries cent(re|er)|meeting notice|type approval certificate|economic survey|budget (in brief|speech)|statistical? (hand ?book|report)|annual statistic|census (of|report)|[a-z]+ census report|annual administration report|economy in figures|price trends|input survey|minutes of (the )?meeting|annual progress report|revision petition|zoom meeting|rank ?list|request for proposals?|notice inviting tenders?|e-?tendering|press releases?|presentation by|presentation on|\bppt\b|workshop held|conference held|selected candidates|shortlisted)\b|^\s*mom of |^\s*(engagement of (retired|consultants?|young professionals?|legal|accountant)|hiring of) |^\s*(release order|annual accounts?|gia released|approval of resolution plan|annexures?\s*:|status of (implementation|approved)|state-wise numbers|do letter to|monthly summary)\b|prime minister.s speech|^\s*(apply online|no fees required|enclosures|fees required)\s*:|^\s*in the matter of |^\s*(construction|renovation|repair(ing)?) of |^\s*(\d+\.)?\s*(petition|application) (no\.|under|for)|^\s*approval under section \d|^\s*vc no\.? ?\d|^\s*download (shri|smt|ms|mr|dr|appointment order)\b|extension of (the )?term of (office of )?(shri|smt|ms|dr)|gramoday sankalp|^\s*review petition |^\s*petition seeking |^\s*nomination of (shri|smt|ms|mr|dr)\b|^\s*filling up ?the post|^\s*poster\b|hack[a-z]*thon winners|minister announces|^\s*update on indian port sector|^\s*citizen charter\b|^\W*([\w-]+\s+)?order(\s*no\.?)?\s*[\w/-]*,?\s+order(\s*no\.?)?\s*[\w/-]*\s*(secretariat\s*)?[(,]|citizen.?s? charter|^\s*appointment of (shri|smt|sh\.?|dr\.?)\s|vehicle allowance|^\s*notice\s*:-(?!.*(draft|comment|suggestion|objection))|document verification|waitlisted|medical advance|salary bills|monthly visit of|performance appraisal reports?|program schedule|duty in disaster control room|compulsory retirement|revision of fixed pay|ad-hoc bonus|productivity linked bonus|^\s*form [a-z0-9]{1,3}\s*$|_gp_\S*report|^\s*union minister|^\s*statistics of |(^|\s)m/s\b|^\s*(sch|ord)\(\d{4}\)|कार्यालय आदेश|स्थानांतरण", re.I)
 GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|more|details|open|link|\(?\d+(\.\d+)?\s*(kb|mb)\)?|english|hindi|file)\s*$", re.I)
 FILE_HOST = re.compile(r"(^|\.)s3waas\.gov\.in$", re.I)   # NIC's shared file servers for ministry websites
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
@@ -308,7 +308,8 @@ def scrub(t):
     t = re.sub(r"\bvisibility\b|\b(view|download)\s*$", " ", t, flags=re.I)
     t = re.sub(r"\(\s*(pdf|doc|docx)?\s*,?\s*[\d.]*\s*(kb|mb)\s*\)", " ", t, flags=re.I)
     t = re.sub(r"साईज\s*:.*$|आकार\s*:.*$", " ", t)
-    t = re.sub(r"\s*:\s*-+\s*", ": ", t)          # "Notification:-S.O:257:-Levy" -> "Notification: S.O:257: Levy"
+    t = re.sub(r"\s*:\s*-+\s*", ": ", t)
+    t = re.sub(r"^\s*acts?\s*&\s*rules?\s*:\s*", "", t, flags=re.I)      # section label stuck to the title          # "Notification:-S.O:257:-Levy" -> "Notification: S.O:257: Levy"
     t = re.sub(r"\(?\s*[\d.]+\s*(किलोबाइट|मेगा\s*बाइट|kb|mb|bytes)\s*\)?", " ", t, flags=re.I)
     t = re.sub(r"\b(accessible version|view details|download)\s*$", " ", t, flags=re.I)
     t = re.sub(r"^\s*(post(ed)? date|publish(ed)?( date| on)?|date of (issue|upload)|uploaded on)\s*:?\s*", "", t, flags=re.I)
@@ -476,6 +477,7 @@ def _crawl(site, src, dry):
     dl_by_row = {}   # table row text -> its "download" links that carry no file extension (e.g. Download?id=15)
     max_pages = int(src.get("max_pages", MAX_PAGES))
     skip_pages = re.compile(src["skip_pages"], re.I) if src.get("skip_pages") else None
+    skip_titles = re.compile(src["skip_titles"], re.I) if src.get("skip_titles") else None
     while queue and len(seen_pages) < max_pages and len(docs) < MAX_DOCS:
         url, depth, relevant = queue.pop(0)
         if url in seen_pages or not site.same_site(url) or not site.allowed(url):
@@ -518,6 +520,8 @@ def _crawl(site, src, dry):
                     # an eye icon under a "Policy Name" column, or the page's own heading reused for every file
                     title = title_from_filename(link) or title
                 if not title or SKIP_WORDS.search(title) or mostly_hindi(title):
+                    continue
+                if skip_titles and skip_titles.search(title):     # this site's own routine items (e.g. office circulars)
                     continue
                 if not (DOC_WORDS.search(title) or (page_is_docs and depth > 0)):
                     continue
