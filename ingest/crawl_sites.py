@@ -308,6 +308,7 @@ def scrub(t):
     t = re.sub(r"\bvisibility\b|\b(view|download)\s*$", " ", t, flags=re.I)
     t = re.sub(r"\(\s*(pdf|doc|docx)?\s*,?\s*[\d.]*\s*(kb|mb)\s*\)", " ", t, flags=re.I)
     t = re.sub(r"साईज\s*:.*$|आकार\s*:.*$", " ", t)
+    t = re.sub(r"\s*:\s*-+\s*", ": ", t)          # "Notification:-S.O:257:-Levy" -> "Notification: S.O:257: Levy"
     t = re.sub(r"\(?\s*[\d.]+\s*(किलोबाइट|मेगा\s*बाइट|kb|mb|bytes)\s*\)?", " ", t, flags=re.I)
     t = re.sub(r"\b(accessible version|view details|download)\s*$", " ", t, flags=re.I)
     t = re.sub(r"^\s*(post(ed)? date|publish(ed)?( date| on)?|date of (issue|upload)|uploaded on)\s*:?\s*", "", t, flags=re.I)
