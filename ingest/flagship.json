@@ -1923,6 +1923,47 @@
    ],
    "verify_content": true,
    "check_title": "Offshore Wind Energy Policy"
+  },
+  {
+   "title": "National Cooperation Policy 2025",
+   "type": "Policy",
+   "ministry": "Ministry of Cooperation",
+   "year": 2025,
+   "sectors": [
+    "agriculture",
+    "rural",
+    "finance-banking"
+   ],
+   "url": "https://www.cooperation.gov.in/sites/default/files/2025-07/NCP%28Eng%29_24Jul2025_Final.pdf",
+   "alt_urls": [
+    "https://www.cooperation.gov.in/sites/default/files/2025-07/NCP%28Eng%29_23Jul2025_v5_Final.pdf"
+   ],
+   "keywords": [
+    "cooperatives",
+    "cooperative societies",
+    "Sahakar se Samriddhi",
+    "NCP 2025"
+   ],
+   "verify_content": true,
+   "check_title": "National Cooperation Policy"
+  },
+  {
+   "title": "National Quantum Mission: Guidelines for Supporting Start-ups",
+   "type": "Guidelines",
+   "ministry": "Department of Science and Technology",
+   "year": 2024,
+   "sectors": [
+    "science-tech"
+   ],
+   "url": "https://dst.gov.in/sites/default/files/Guidelines%20to%20support%20start-ups.pdf",
+   "keywords": [
+    "quantum",
+    "NQM",
+    "startups",
+    "quantum computing"
+   ],
+   "verify_content": true,
+   "check_title": "Quantum Mission start-ups"
   }
  ]
 }
