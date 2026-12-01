@@ -1058,6 +1058,41 @@
    ],
    "jurisdiction": "West Bengal",
    "max_pages": 30
+  },
+  {
+   "id": "an-portal",
+   "name": "Andaman and Nicobar Administration (legislative documents, circulars and orders)",
+   "url": "https://andamannicobar.gov.in/latestupdate_all.php",
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Andaman and Nicobar Islands",
+   "max_pages": 30
+  },
+  {
+   "id": "mn-portal",
+   "name": "Government of Manipur portal (Acts and Rules)",
+   "url": "https://manipur.gov.in/?cat=832",
+   "start": [
+    "https://manipur.gov.in/?cat=831",
+    "https://manipur.gov.in/?cat=91",
+    "https://manipur.gov.in/?cat=89"
+   ],
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Manipur",
+   "max_pages": 40
+  },
+  {
+   "id": "ch-egazette",
+   "name": "Chandigarh Administration e-Gazette",
+   "url": "https://egazette.chd.gov.in/",
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Chandigarh",
+   "max_pages": 30
   }
  ]
 }
