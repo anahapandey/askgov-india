@@ -1094,6 +1094,56 @@
    ],
    "jurisdiction": "Chandigarh",
    "max_pages": 30
+  },
+  {
+   "id": "tn-tnpcb",
+   "name": "Tamil Nadu Pollution Control Board (public government orders)",
+   "url": "https://tnpcb.gov.in/publicGOs.php",
+   "sectors": [
+    "environment"
+   ],
+   "jurisdiction": "Tamil Nadu",
+   "max_pages": 20
+  },
+  {
+   "id": "tn-rd",
+   "name": "Rural Development and Panchayat Raj Department, Government of Tamil Nadu",
+   "url": "https://tnrd.tn.gov.in/latest_gos.php",
+   "sectors": [
+    "rural"
+   ],
+   "jurisdiction": "Tamil Nadu",
+   "max_pages": 20
+  },
+  {
+   "id": "tn-msme",
+   "name": "MSME Department, Government of Tamil Nadu",
+   "url": "https://www.msmetamilnadu.tn.gov.in/govt-orders.php",
+   "sectors": [
+    "industry-msme"
+   ],
+   "jurisdiction": "Tamil Nadu",
+   "max_pages": 20
+  },
+  {
+   "id": "tn-dte",
+   "name": "Directorate of Technical Education, Government of Tamil Nadu",
+   "url": "https://dte.tn.gov.in/Govt_orders",
+   "sectors": [
+    "education"
+   ],
+   "jurisdiction": "Tamil Nadu",
+   "max_pages": 20
+  },
+  {
+   "id": "br-biada",
+   "name": "Bihar Industrial Area Development Authority",
+   "url": "https://biada1.bihar.gov.in/ActRule.aspx",
+   "sectors": [
+    "industry-msme"
+   ],
+   "jurisdiction": "Bihar",
+   "max_pages": 15
   }
  ]
 }
