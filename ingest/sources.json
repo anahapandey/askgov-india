@@ -940,6 +940,70 @@
    "jurisdiction": "Uttarakhand",
    "max_pages": 40,
    "skip_pages": "/document-category/(establishment|acr|job-charts|court-cases|compliances-road-safety|state-sector-ar-ar-roads-bridges|spa-central-scheme|external-added-scheme-adb-allotments|other-schemes|pension|driver|amin|acp-rules|ae-service-rule|promotion-rules)(/|$)"
+  },
+  {
+   "id": "la-portal",
+   "name": "Union Territory of Ladakh administration",
+   "url": "https://ladakh.gov.in/document-category/notification/",
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Ladakh",
+   "max_pages": 80
+  },
+  {
+   "id": "ld-portal",
+   "name": "Union Territory of Lakshadweep administration",
+   "url": "https://lakshadweep.gov.in/document-category/gazatte-notifications/",
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Lakshadweep",
+   "max_pages": 30
+  },
+  {
+   "id": "tr-portal",
+   "name": "Government of Tripura portal (State Policies)",
+   "url": "https://tripura.gov.in/archive-policies",
+   "start": [
+    "https://tripura.gov.in/policies"
+   ],
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Tripura",
+   "max_pages": 30
+  },
+  {
+   "id": "as-it",
+   "name": "Information Technology Department, Government of Assam",
+   "url": "https://it.assam.gov.in/document-details/state-policies",
+   "sectors": [
+    "digital-telecom"
+   ],
+   "jurisdiction": "Assam",
+   "max_pages": 30
+  },
+  {
+   "id": "hp-pwd",
+   "name": "Public Works Department, Government of Himachal Pradesh",
+   "url": "https://hppwd.hp.gov.in/node/5586",
+   "sectors": [
+    "transport",
+    "urban"
+   ],
+   "jurisdiction": "Himachal Pradesh",
+   "max_pages": 30
+  },
+  {
+   "id": "br-repo",
+   "name": "Government of Bihar digital document repository",
+   "url": "https://digi-repo.bihar.gov.in/action/show-document",
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Bihar",
+   "max_pages": 40
   }
  ]
 }
