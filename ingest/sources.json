@@ -926,7 +926,8 @@
     "urban"
    ],
    "jurisdiction": "Uttarakhand",
-   "max_pages": 40
+   "max_pages": 40,
+   "skip_pages": "/document-category/(news|board-meeting|office-orders)(/|$)"
   },
   {
    "id": "uk-pwd",
@@ -937,7 +938,8 @@
     "urban"
    ],
    "jurisdiction": "Uttarakhand",
-   "max_pages": 40
+   "max_pages": 40,
+   "skip_pages": "/document-category/(establishment|acr|job-charts|court-cases|compliances-road-safety|state-sector-ar-ar-roads-bridges|spa-central-scheme|external-added-scheme-adb-allotments|other-schemes|pension|driver|amin|acp-rules|ae-service-rule|promotion-rules)(/|$)"
   }
  ]
 }
