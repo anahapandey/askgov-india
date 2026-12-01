@@ -1,0 +1,56 @@
+name: Make document text searchable
+
+on:
+  schedule:
+    - cron: "41 3 * * 0"   # Sundays, 09:11 IST (after Saturday's crawl)
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "flagship (hand-picked national documents) or crawler"
+        required: false
+        default: "flagship"
+      types:
+        description: "Document types for crawler, comma-separated (blank = all)"
+        required: false
+        default: "Policy,Act,Rules,Regulations,Guidelines"
+      limit:
+        description: "Most documents to process this run"
+        required: false
+        default: "150"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF reader
+        run: pip install --quiet pypdf cryptography
+      - name: Check database secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/check_secrets.py
+      - name: Extract text (hand-picked national documents)
+        if: github.event_name == 'schedule' || github.event.inputs.source == 'flagship'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/extract_text.py --source flagship --limit 200 --minutes 20
+      - name: Extract text (crawled policies, Acts and rules)
+        if: github.event_name == 'schedule' || github.event.inputs.source == 'crawler'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          TYPES: ${{ github.event.inputs.types || 'Policy,Act,Rules,Regulations,Guidelines' }}
+          LIMIT: ${{ github.event.inputs.limit || '150' }}
+        run: python3 -I ingest/extract_text.py --source crawler --types "$TYPES" --limit "$LIMIT" --max-pages 25 --minutes 30

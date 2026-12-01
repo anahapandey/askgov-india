@@ -97,7 +97,7 @@
       ${p.parent_act_name && p.parent_act_name !== p.title ? `<p class="under">Under ${esc(p.parent_act_name)}</p>` : ""}
       <div class="meta">${p.ministry ? `<span>${esc(p.ministry)}</span>` : ""}${date ? `<span>${esc(String(date))}</span>` : ""}${p.gazette_ref && p.gazette_ref !== p.title ? `<span>${esc(clip(p.gazette_ref, 70))}</span>` : ""}</div>
       ${p.status === "Repealed" && p.repealed_by ? `<p class="under">Repealed by ${esc(p.repealed_by)}</p>` : ""}
-      ${secs.length ? `<ul class="hits">${secs.map((x) => `<li><strong>Section ${esc(x.no || "")}${x.heading ? ": " + esc(clip(x.heading, 80)) : ""}</strong>${x.snippet ? `<span class="snip">…${hl(x.snippet)}…</span>` : ""}</li>`).join("")}${p.section_hits > secs.length ? `<li class="muted">+ ${fmtNum(p.section_hits - secs.length)} more matching sections</li>` : ""}</ul>` : ""}
+      ${secs.length ? `<ul class="hits">${secs.map((x) => `<li><strong>${/^pp?\. /.test(x.no || "") ? esc(x.no) : "Section " + esc(x.no || "")}${x.heading ? ": " + esc(clip(x.heading, 80)) : ""}</strong>${x.snippet ? `<span class="snip">…${hl(x.snippet)}…</span>` : ""}</li>`).join("")}${p.section_hits > secs.length ? `<li class="muted">+ ${fmtNum(p.section_hits - secs.length)} more matching sections</li>` : ""}</ul>` : ""}
     </a>`;
   }
   function topicBox(t) {
