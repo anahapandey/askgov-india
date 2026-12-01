@@ -1004,6 +1004,60 @@
    ],
    "jurisdiction": "Bihar",
    "max_pages": 40
+  },
+  {
+   "id": "py-portal",
+   "name": "Government of Puducherry portal (Acts and Rules)",
+   "url": "https://www.py.gov.in/acts-rule",
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Puducherry",
+   "max_pages": 40
+  },
+  {
+   "id": "pb-portal",
+   "name": "Government of Punjab portal (Important Notifications)",
+   "url": "https://punjab.gov.in/impnotifications/",
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Punjab",
+   "max_pages": 60
+  },
+  {
+   "id": "pb-water",
+   "name": "Department of Water Resources, Government of Punjab",
+   "url": "https://irrigation.punjab.gov.in/en/actrules",
+   "start": [
+    "https://pwrmdc.punjab.gov.in/acts"
+   ],
+   "sectors": [
+    "water-sanitation",
+    "agriculture"
+   ],
+   "jurisdiction": "Punjab",
+   "max_pages": 20
+  },
+  {
+   "id": "pb-gmada",
+   "name": "Greater Mohali Area Development Authority, Government of Punjab",
+   "url": "https://gmada.gov.in/en/policies",
+   "sectors": [
+    "urban"
+   ],
+   "jurisdiction": "Punjab",
+   "max_pages": 20
+  },
+  {
+   "id": "wb-silpasathi",
+   "name": "Silpasathi single window, Government of West Bengal (document repository)",
+   "url": "https://silpasathi.wb.gov.in/document-repo",
+   "sectors": [
+    "industry-msme"
+   ],
+   "jurisdiction": "West Bengal",
+   "max_pages": 30
   }
  ]
 }
