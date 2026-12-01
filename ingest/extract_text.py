@@ -71,6 +71,8 @@ def page_texts(data, max_pages):
             t = pg.extract_text() or ""
         except Exception:
             t = ""
+        t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f￾￿]", " ", t)   # control characters the database rejects
+        t = re.sub(r"[\ud800-\udfff]", "", t)                                   # broken surrogate pairs
         t = re.sub(r"[ \t ]+", " ", t)
         t = re.sub(r"\s*\n\s*", "\n", t).strip()
         pages.append(t)
@@ -148,8 +150,13 @@ def main():
                     "source_record_id": p["official_url"],
                 })
             if not dry:
-                for i in range(0, len(rows), 40):
-                    L.rpc("ingest_sections", {"token": L.env("INGEST_TOKEN"), "rows": rows[i:i + 40]})
+                try:
+                    for i in range(0, len(rows), 40):
+                        L.rpc("ingest_sections", {"token": L.env("INGEST_TOKEN"), "rows": rows[i:i + 40]})
+                except SystemExit as e:      # the database refused this document's text: skip it, keep going
+                    if "unauthorized" in str(e) or "INGEST_TOKEN" in str(e):
+                        raise
+                    raise RuntimeError("database refused the text: " + str(e)[-160:])
             stats["indexed"] += 1
             stats["sections"] += len(rows)
             print(f"OK {len(pages):>3} pages {len(rows):>3} sections  {p['title'][:70]}", flush=True)
