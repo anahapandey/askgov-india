@@ -417,7 +417,9 @@ REFERS_TO_ACT = re.compile(r"\b(under|of|u/s|section|notification|order|appointm
 
 
 def doc_type(title):
-    t = title.lower()
+    t = re.sub(r"^\s*\d{1,2}\.\s+|[\s(]+$", "", title.lower())     # "3. Himachal ... Act 1968 (" -> list number and stray bracket
+    if re.match(r"^\s*(\d+[/(][\w()./-]*/\d{4}|no\.?\s*f\.|f\.\s*no)", t) or re.search(r"\b(d\.?\s?o\.?\s+letter|do letter)\b", t):
+        return "Order"                                          # an office file number or a D.O. letter
     if ACT_NAME.match(t) and not REFERS_TO_ACT.search(t.split(" act")[0] + " act"):
         return "Act"
     for pat, typ in [(r"master direction", "Guidelines"), (r"master circular|circular", "Circular"), (r"\bsop\b|standard operating", "SOP"),
@@ -427,6 +429,19 @@ def doc_type(title):
                      (r"scheme|yojana|mission|abhiyan", "Scheme"), (r"manual|handbook", "Manual"), (r"framework", "Framework"), (r"faq", "FAQ"),
                      (r"draft", "Draft")]:
         if re.search(pat, t):
+            return typ
+    return "Other"
+
+
+def type_with_page_hint(title, page_url):
+    """The title's own words first; if they say nothing, the website section it was listed in."""
+    t = doc_type(title)
+    if t != "Other":
+        return t
+    p = (page_url or "").lower()
+    for pat, typ in [(r"government-orders?|/g\.?o\.?s?[/-]|office-orders?|/orders?([/?#-]|$)", "Order"), (r"circular", "Circular"),
+                     (r"notification|gazet", "Notification"), (r"guideline", "Guidelines"), (r"/polic(y|ies)", "Policy")]:
+        if re.search(pat, p):
             return typ
     return "Other"
 
@@ -566,7 +581,7 @@ def to_rows(src, verified):
         rows.append({
             "policy_id": "cr-" + hashlib.sha1(d["url"].encode()).hexdigest()[:20],
             "title": title,
-            "instrument_type": doc_type(title),
+            "instrument_type": type_with_page_hint(title, d["page"]),
             "sector_ids": sectors,
             "ministry": src["name"],
             "issuing_body": src["name"],
