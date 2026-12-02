@@ -24,7 +24,7 @@ permissions:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -53,4 +53,4 @@ jobs:
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
           TYPES: ${{ github.event.inputs.types || 'Policy,Guidelines' }}
           LIMIT: ${{ github.event.inputs.limit || '100' }}
-        run: python3 -I ingest/extract_text.py --source crawler --types "$TYPES" --limit "$LIMIT" --max-pages 10 --minutes 30
+        run: python3 -I ingest/extract_text.py --source crawler --types "$TYPES" --limit "$LIMIT" --max-pages 10 --minutes 50
