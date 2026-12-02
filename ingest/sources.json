@@ -1213,7 +1213,10 @@
    "sectors": [
     "energy"
    ],
-   "max_pages": 40
+   "max_pages": 40,
+   "title_from": "path",
+   "title_prefix": "PNGRB ",
+   "skip_pages": "e-publication"
   },
   {
    "id": "indiapost",

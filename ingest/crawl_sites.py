@@ -400,21 +400,21 @@ def find_date(*texts):
         m = re.search(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b", t)
         if m:
             d, mo, y = map(int, m.groups())
-            if 1 <= mo <= 12 and 1 <= d <= 31 and 1950 <= y <= 2100:
+            if 1 <= mo <= 12 and 1 <= d <= 31 and 1950 <= y <= time.gmtime().tm_year + 1:
                 return f"{y:04d}-{mo:02d}-{d:02d}"
         m = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[,.]?\s+(\d{4})\b", t, re.I)
         if m:
             d, mo, y = int(m.group(1)), MONTHS[m.group(2).lower()[:3]], int(m.group(3))
-            if 1 <= d <= 31 and 1950 <= y <= 2100:
+            if 1 <= d <= 31 and 1950 <= y <= time.gmtime().tm_year + 1:
                 return f"{y:04d}-{mo:02d}-{d:02d}"
     return None
 
 
 def find_year(*texts):
     for t in texts:
-        m = re.search(r"(?<!\d)(19[5-9]\d|20[0-4]\d)(?!\d)", t or "")
-        if m:
-            return int(m.group(1))
+        for m in re.finditer(r"(?<!\d)(19[5-9]\d|20[0-4]\d)(?!\d)", t or ""):
+            if int(m.group(1)) <= time.gmtime().tm_year + 1:     # a future year is a typo, not a date
+                return int(m.group(1))
     return None
 
 
@@ -584,6 +584,12 @@ def to_rows(src, verified):
     rows = []
     for d in verified:
         title = re.sub(r"\s+", " ", d["title"]).strip()[:500]
+        if src.get("title_from") == "path":       # sites whose link text is only "Amendment of <date>"; folder names the regulation
+            parts = [urllib.parse.unquote(x) for x in urllib.parse.urlparse(d["url"]).path.split("/") if x]
+            if len(parts) >= 2:
+                folder = re.sub(r"^[A-Z]\.?\d+[._]\s*", "", parts[-2]).replace("_", " ")
+                stem = re.sub(r"\.\w+$", "", parts[-1]).replace("_", " ")
+                title = f"{src.get('title_prefix', '')}{folder} – {stem}".strip()[:500]
         if type_with_page_hint(title, d["page"]) == "Draft":     # drafts for comment are not policies in force
             continue
         date = find_date(title, d["context"], d["url"])
