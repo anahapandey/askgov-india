@@ -7,15 +7,24 @@ Figures were measured on 27 Nov 2026; check each dashboard for current numbers.
 
 | Service | What it does | Free limit | Where we are | Main risk |
 |---|---|---|---|---|
-| **Supabase** (database + search) | Stores all documents and answers every search | 500 MB database; 5 GB/month data out; pauses after 7 days with no activity | **360 MB** (policies 197 MB, law sections 145 MB) | Database size |
+| **Supabase** (database + search) | Stores all documents and answers every search | 500 MB database; 5 GB/month data out; pauses after 7 days with no activity | **289 MB** (policies 118 MB, law sections and document text 154 MB) | Database size |
 | **Netlify** (website) | Serves the website files | Monthly credit allowance; each deploy uses credits; billing month runs 6th to 5th | One deploy per batch of website changes | Too many deploys |
 | **GitHub Actions** (automation) | Weekly India Code update, weekly crawl, daily report sync, daily keep-alive | 2,000 minutes/month on a private repo; **unlimited on a public repo** | Weekly crawl and checks take several hours | Minutes, while the repo is private |
 
 ## Supabase: watch the database size
 
-* About **140 MB is left**. India Code grows slowly (a few MB a month), so this is fine for now.
-* What would use the space fast: storing the full text of PDFs. Before adding "search inside PDFs",
-  we must decide to store only excerpts, or keep that index somewhere else that is also free.
+* About **210 MB is left** (December 2026). India Code grows slowly (a few MB a month).
+* **Search inside documents** stores PDF text page by page in `policy_sections` (section ids start
+  with `pt-`). Hand-picked national documents keep up to 60 pages; crawled documents only their
+  first 10 pages (about 50 KB each in the database). All crawled policies, Acts and rules at 10 pages
+  is roughly 80 MB more. Full texts of everything would not fit: if that is wanted, build a static
+  search index (Pagefind) during the weekly GitHub run and publish it with the site, or use a second
+  free database (Turso or Cloudflare D1, 5 GB each).
+* **December 2026 clean-up (freed 86 MB):** removed the unused `policies.search` column and its index
+  (the live search uses `search_w` and section text; the index had never been used), then compacted
+  both tables with `VACUUM FULL`. The migration `remove_unused_policies_search_column` contains the
+  exact statements to restore the column if it is ever needed. Run `VACUUM FULL` again after very
+  large re-imports; it takes seconds and briefly locks the table.
 * **Traffic:** a search sends back about **3 KB** (compressed). A typical visit (home page plus a few
   searches and a document page) is roughly **30–60 KB** of database traffic. The 5 GB monthly
   allowance therefore covers very roughly **80,000–150,000 visits a month**.
@@ -54,7 +63,7 @@ removes the limit.** The history has been checked and contains no secrets. The o
 
 1. Watch Supabase → Reports → *Egress* and Netlify → *Usage* weekly after a big share.
 2. If Supabase egress nears 5 GB: cache popular searches, or lower the page size from 25 to 20.
-3. If the database nears 500 MB: drop very old copies and unused pilot tables, or move law-section
-   text to a separate free project.
+3. If the database nears 500 MB: compact with `VACUUM FULL`, lower the page cap for crawled
+   documents in `extract-text.yml`, or move document text to a static Pagefind index or a separate free database.
 4. If someone offers support, the first paid step that helps most is Supabase Pro (more memory
    means faster searches, 8 GB storage, no pausing).
