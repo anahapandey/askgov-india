@@ -30,6 +30,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore list of scanned and failed documents
+        uses: actions/cache/restore@v4
+        with:
+          path: extract-skip.json
+          key: extract-skip-${{ github.run_id }}
+          restore-keys: extract-skip-
       - name: Install PDF reader
         run: pip install --quiet pypdf cryptography
       - name: Check database secrets
@@ -44,6 +50,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          EXTRACT_SKIP_FILE: extract-skip.json
         run: python3 -I ingest/extract_text.py --source flagship --limit 200 --minutes 20
       - name: Extract text (crawled policies, Acts and rules)
         if: github.event_name == 'schedule' || github.event.inputs.source == 'crawler'
@@ -53,4 +60,11 @@ jobs:
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
           TYPES: ${{ github.event.inputs.types || 'Policy,Guidelines' }}
           LIMIT: ${{ github.event.inputs.limit || '100' }}
+          EXTRACT_SKIP_FILE: extract-skip.json
         run: python3 -I ingest/extract_text.py --source crawler --types "$TYPES" --limit "$LIMIT" --max-pages 10 --minutes 50
+      - name: Save list of scanned and failed documents
+        if: always() && hashFiles('extract-skip.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: extract-skip.json
+          key: extract-skip-${{ github.run_id }}

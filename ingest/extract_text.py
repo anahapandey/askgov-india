@@ -21,6 +21,24 @@ import load_indiacode as L       # env(), rpc()
 CHUNK_CHARS = 2500        # about two pages of a typical policy
 BODY_CAP = 8000           # longest stored chunk
 MIN_TEXT = 300            # less than this in the pages read: a scanned PDF without a text layer
+SKIP_FILE = os.environ.get("EXTRACT_SKIP_FILE", "")   # remembered between runs (GitHub Actions cache)
+RETRY_FAILED_DAYS = 14    # failed downloads are tried again after this; scanned PDFs wait for OCR
+
+
+def load_skip():
+    try:
+        with open(SKIP_FILE) as f:
+            skip = json.load(f)
+    except Exception:
+        return {}
+    cutoff = time.time() - RETRY_FAILED_DAYS * 86400
+    return {k: v for k, v in skip.items() if v.get("why") == "scanned" or v.get("at", 0) > cutoff}
+
+
+def save_skip(skip):
+    if SKIP_FILE:
+        with open(SKIP_FILE, "w") as f:
+            json.dump(skip, f)
 
 
 def arg(name, default=None):
@@ -123,8 +141,10 @@ def main():
     dry = "--dry-run" in sys.argv
 
     done = already_done()
-    todo = targets(source, types, limit, done)
-    print(f"{len(done)} documents already searchable; {len(todo)} to do from {source} {types or ''}", flush=True)
+    skip = load_skip()
+    todo = targets(source, types, limit, done | set(skip))
+    print(f"{len(done)} documents already searchable; {len(skip)} skipped (scanned or recently failed); "
+          f"{len(todo)} to do from {source} {types or ''}", flush=True)
     sites, stats = {}, {"indexed": 0, "scanned": 0, "failed": 0, "sections": 0}
     for p in todo:
         if time.time() > deadline:
@@ -134,6 +154,7 @@ def main():
             pages = page_texts(fetch(sites, p), max_pages)
             if sum(len(t) for t in pages) < MIN_TEXT:
                 stats["scanned"] += 1
+                skip[p["policy_id"]] = {"why": "scanned", "at": time.time()}
                 print(f"   scanned (no text layer): {p['title'][:70]}", flush=True)
                 continue
             rows = []
@@ -162,9 +183,13 @@ def main():
             print(f"OK {len(pages):>3} pages {len(rows):>3} sections  {p['title'][:70]}", flush=True)
         except Exception as e:
             stats["failed"] += 1
+            if "unauthorized" not in str(e):
+                skip[p["policy_id"]] = {"why": "failed", "at": time.time()}
             print(f"-- {p['title'][:70]}: {str(e)[:120]}", flush=True)
     for s in sites.values():
         s.close()
+    if not dry:
+        save_skip(skip)
     print("TOTAL " + " ".join(f"{k}={v}" for k, v in stats.items()), flush=True)
 
 
