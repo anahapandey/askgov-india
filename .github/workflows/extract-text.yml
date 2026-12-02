@@ -12,11 +12,11 @@ on:
       types:
         description: "Document types for crawler, comma-separated (blank = all)"
         required: false
-        default: "Policy,Act,Rules,Regulations,Guidelines"
+        default: "Policy,Guidelines"
       limit:
         description: "Most documents to process this run"
         required: false
-        default: "150"
+        default: "100"
 
 permissions:
   contents: read
@@ -51,6 +51,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
-          TYPES: ${{ github.event.inputs.types || 'Policy,Act,Rules,Regulations,Guidelines' }}
-          LIMIT: ${{ github.event.inputs.limit || '150' }}
-        run: python3 -I ingest/extract_text.py --source crawler --types "$TYPES" --limit "$LIMIT" --max-pages 25 --minutes 30
+          TYPES: ${{ github.event.inputs.types || 'Policy,Guidelines' }}
+          LIMIT: ${{ github.event.inputs.limit || '100' }}
+        run: python3 -I ingest/extract_text.py --source crawler --types "$TYPES" --limit "$LIMIT" --max-pages 10 --minutes 30
