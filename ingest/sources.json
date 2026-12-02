@@ -239,7 +239,13 @@
    "url": "https://dor.gov.in/",
    "sectors": [
     "taxation"
-   ]
+   ],
+   "start": [
+    "https://dor.gov.in/revenue-hqr-acts",
+    "https://dor.gov.in/revenue-hqr-rules",
+    "https://dor.gov.in/notifications"
+   ],
+   "skip_pages": "/(recruitment-rules|appointments|establishment-order|vigilance-orders|tenders?)(/|$)"
   },
   {
    "id": "doe",
@@ -1144,6 +1150,85 @@
    ],
    "jurisdiction": "Bihar",
    "max_pages": 15
+  },
+  {
+   "id": "dae",
+   "name": "Department of Atomic Energy",
+   "url": "https://dae.gov.in/",
+   "start": [
+    "https://dae.gov.in/acts-rules/",
+    "https://dae.gov.in/documents/"
+   ],
+   "sectors": [
+    "energy",
+    "science-tech"
+   ],
+   "skip_pages": "/(recruitment-rules|office-orders|tenders?|careers?)(/|$)"
+  },
+  {
+   "id": "isro",
+   "name": "Department of Space (ISRO)",
+   "url": "https://www.isro.gov.in/",
+   "start": [
+    "https://www.isro.gov.in/IndiaSpacePolicy.html"
+   ],
+   "sectors": [
+    "science-tech"
+   ],
+   "max_pages": 20
+  },
+  {
+   "id": "dipam",
+   "name": "Department of Investment and Public Asset Management",
+   "url": "https://dipam.gov.in/",
+   "start": [
+    "https://dipam.gov.in/circular",
+    "https://dipam.gov.in/capital-market-regulations"
+   ],
+   "sectors": [
+    "finance-banking",
+    "corporate"
+   ],
+   "max_pages": 30,
+   "skip_pages": "/(tender|rti|contact|parliament|guideline-procedure)"
+  },
+  {
+   "id": "nhrc",
+   "name": "National Human Rights Commission",
+   "url": "https://nhrc.nic.in/",
+   "start": [
+    "https://nhrc.nic.in/acts-and-rules/guidelines"
+   ],
+   "sectors": [
+    "social-welfare",
+    "governance-law"
+   ],
+   "max_pages": 30,
+   "skip_pages": "/(complaints|media|training-programmes|publications)/"
+  },
+  {
+   "id": "pngrb",
+   "name": "Petroleum and Natural Gas Regulatory Board",
+   "url": "https://www.pngrb.gov.in/eng-web/",
+   "sectors": [
+    "energy"
+   ],
+   "max_pages": 40
+  },
+  {
+   "id": "indiapost",
+   "name": "Department of Posts",
+   "url": "https://www.indiapost.gov.in/",
+   "start": [
+    "https://www.indiapost.gov.in/documents/actsandpolicies",
+    "https://www.indiapost.gov.in/documents/guidelines",
+    "https://www.indiapost.gov.in/documents/gazzettenotifications"
+   ],
+   "sectors": [
+    "digital-telecom"
+   ],
+   "max_pages": 20,
+   "skip_pages": "/(recruitmentrules|reports/forms|grievance)"
   }
  ]
 }
