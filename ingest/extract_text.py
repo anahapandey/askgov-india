@@ -132,6 +132,10 @@ def fetch(sites, p):
     return data
 
 
+class DatabaseFull(Exception):
+    pass
+
+
 def main():
     source = arg("--source", "flagship")
     types = [t for t in (arg("--types", "") or "").split(",") if t]
@@ -173,7 +177,9 @@ def main():
             if not dry:
                 try:
                     for i in range(0, len(rows), 40):
-                        L.rpc("ingest_sections", {"token": L.env("INGEST_TOKEN"), "rows": rows[i:i + 40]})
+                        res = L.rpc("ingest_sections", {"token": L.env("INGEST_TOKEN"), "rows": rows[i:i + 40]}) or {}
+                        if res.get("refused_db_full"):
+                            raise DatabaseFull()
                 except SystemExit as e:      # the database refused this document's text: skip it, keep going
                     if "unauthorized" in str(e) or "INGEST_TOKEN" in str(e):
                         raise
@@ -181,6 +187,9 @@ def main():
             stats["indexed"] += 1
             stats["sections"] += len(rows)
             print(f"OK {len(pages):>3} pages {len(rows):>3} sections  {p['title'][:70]}", flush=True)
+        except DatabaseFull:
+            print("database is near the free 500 MB limit; stopping (nothing more will be added until space is freed)", flush=True)
+            break
         except Exception as e:
             stats["failed"] += 1
             if "unauthorized" not in str(e):
