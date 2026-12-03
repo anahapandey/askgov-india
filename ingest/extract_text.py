@@ -58,7 +58,7 @@ def rest(path):
 def already_done():
     done, offset = set(), 0
     while True:
-        rows = rest(f"policy_sections?section_id=like.pt-*&sort_order=eq.0&select=policy_id&limit=1000&offset={offset}")
+        rows = rest(f"policy_sections?section_id=like.pt-*&sort_order=eq.0&select=policy_id&order=section_id&limit=1000&offset={offset}")
         done.update(r["policy_id"] for r in rows)
         if len(rows) < 1000:
             return done
