@@ -1964,6 +1964,228 @@
    ],
    "verify_content": true,
    "check_title": "Quantum Mission start-ups"
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 1: Legal Framework and Trade Facilitation",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_1_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 1 Legal Framework and Trade Facilitation",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 2: General Provisions Regarding Imports and Exports",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_2_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 2 General Provisions Regarding Imports and Exports",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 3: Developing Districts as Export Hubs",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_3_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 3 Developing Districts as Export Hubs",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 4: Duty Exemption / Remission Schemes",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_4_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 4 Duty Exemption / Remission Schemes",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 5: Export Promotion Capital Goods (EPCG) Scheme",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_5_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 5 Export Promotion Capital Goods ",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports",
+    "EPCG"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 6: Export Oriented Units (EOUs), Electronics Hardware Technology Parks (EHTPs), Software Technology Parks (STPs) and Bio-Technology Parks (BTPs)",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_6_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 6 Export Oriented Units ",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 7: Deemed Exports",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_7_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 7 Deemed Exports",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 8: Quality Complaints and Trade Disputes",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_8_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 8 Quality Complaints and Trade Disputes",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 9: Promoting Cross Border Trade in Digital Economy",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_9_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 9 Promoting Cross Border Trade in Digital Economy",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 10: SCOMET: Special Chemicals, Organisms, Materials, Equipment and Technologies",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_10_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 10 SCOMET",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports",
+    "SCOMET"
+   ]
+  },
+  {
+   "title": "Foreign Trade Policy 2023 – Chapter 11: Definitions",
+   "type": "Policy",
+   "ministry": "Ministry of Commerce and Industry (DGFT)",
+   "year": 2023,
+   "date": "2023-03-31",
+   "sectors": [
+    "commerce-trade"
+   ],
+   "url": "https://content.dgft.gov.in/Website/Chapter_11_Revised_FTP_v1.2.2.pdf",
+   "verify_content": true,
+   "check_title": "Chapter 11 Definitions",
+   "keywords": [
+    "Foreign Trade Policy",
+    "FTP 2023",
+    "DGFT",
+    "exports",
+    "imports"
+   ]
   }
  ]
 }
