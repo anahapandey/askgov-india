@@ -387,6 +387,7 @@ def scrub(t):
     t = re.sub(r"\(\s*link is external\s*\)|\(\s*[,/]?\s*[,/]\s*\)|\[\s*pdf\s*\]|\(\s*(docx?|pdf)\s*,?\s*\)|\(\s*english\s*/\s*hindi\s*\)", " ", t, flags=re.I)
     t = re.sub(r"(\s/)+\s*$|\(\s*(format|pdf\s*[–-])?\s*$|\s+\d{2}-\d{2}-\d{2}\s*$", "", t.strip(), flags=re.I)
     t = re.sub(r"\(\s*\)", " ", t)
+    t = re.sub(r"\s*(\b[A-Z][a-z]{2,4}\.? \d{1,2}, \d{4}\s*)?(general\s+)?open document\s*$", "", t, flags=re.I)   # ICMR listing date + button
     return tidy(t)
 
 
