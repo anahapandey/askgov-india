@@ -30,6 +30,46 @@ SECTION_WORDS = re.compile(
     r"gazette|office memorand|memoranda|legislation|laws?|statutes?|codes?|directions?|documents?|"
     r"publications?|resources?|downloads?|whats? new|what's new|latest|updates?|press releases?|"
     r"amendments?|ordinances?|bye-?laws?|standards?|compendium|instructions?|faqs?)\b", re.I)
+# Routine items that are not policies (found on regulator sites): forms, minutes, newsletters, price notices,
+# data releases, profiles, audit lists, RTI disclosures, event news, court case papers.
+NOT_POLICY = re.compile(
+    r"vacancy circular|notice of vacanc|\bminutes\b|\bagm\b|\bnews ?letter|^\s*(nl|ns\d)\b|^\s*issue\s*\d+\b|annual (performance |progress )?report|^\s*impact assessment|"
+    r"^\s*form name\s*:|application form|^\s*(schedule \d+\s*[-–]\s*)?form [a-c]\b\s*[-–]|reporting format|^\s*format (of|for)\b|format of intimation|"
+    r"quarterly certificate|half yearly reporting|replies to questions|\bparliament (question|q)|cag ?& ?pag|organi[sz]ational structure|"
+    r"^\s*powers and duties of officers|^\s*particulars of|^\s*the particulars of|(?<=.)right to information|^\s*chapter \d{2}\s|internship|"
+    r"\bconsultants?\b|live streaming|pariksha parv|hackathon|\blaunch(es|ed)?\b|\bannounces\b|outreach programme|campaign report|"
+    r"\(profile\)|profile report|\bmou signed|monitoring stations|river rafting|expedition|invitees|wetland birds|crude basket|"
+    r"natural gas production|natural gas price for the period|gas price ceiling for the period|original estimates|revised estimates|"
+    r"consumption patterns|scen[ae]rio report|lessons learnt|^\s*pathways for|^\s*elements of|list of (companies|audit firms|dcs|invitees|energy efficient)|"
+    r"audit quality review|\binspection report\b|^\s*updated till|^\s*(bee )?letter (from|dt)\b|annual accounts|research study|balance sheet|"
+    r"bachat ke sitare|dictionary|assumes charge|disciplinary action|emoluments|foreign (&|and) domestic tours|details of contracts|"
+    r"^\s*a statement of the|board of trustees|disclaimer|flash report|ready reckoner|snapshot of|consumption report|glaciers of|"
+    r"ground water status|over exploited blocks|completed projects|^\s*about \w+ \d|rescued from|general procur|procure?ment plan|procurment manual|"
+    r"changes in business allocation|compendium of prices|\bdigest\b|judge?ment\b|supreme court (of india )?(record|order)|"
+    r"high court .{0,40}\border\b|order dated .{0,30} passed by|comprehensive report|review meetings?|^\s*year \d{4}|visitor no|trust deed|"
+    r"project status|projects sanctioned|work distribution|^\s*the genesis|language in which|norms set for discharge|"
+    r"organi[sz]ation.?functions|procedure followed in decision|manuals and records held|manner of executing of subsidy|budget allocated|"
+    r"names, designations|information on points|third party audit|administrative terminology|rajbasha|speech delivered|special report|"
+    r"energy efficiency index|ev digest|origin of rivers|river geography|trade data|\brsp of petrol|samadhan samaroh|invitation for|"
+    r"market consultation|scope of work|^\s*(tweet|email) faq|\bwebinar|\bseminar\b|\bworkshop\b|\bconference\b|\breports?\b(?! format)|"
+    r"\bsurvey\b|\bbrochure|booklet|leaflets?|^\s*[\d/ :.-]+\s*(am|pm)?\s*$", re.I)
+
+
+LEGAL_TEXT = re.compile(r"\b(guidelines?|policy|regulations|rules|act|code|circular|sop)\b|^\s*notification\b|\((the )?(form|manner)\b|\b(rules|regulations|act|order),? \d{4}\b|\bg\.?s\.?r\.?\s*\d|\bs\.?o\.?\s*\d", re.I)
+
+
+# never policies, whatever words they contain: vacancy notices, RTI disclosure pages, requests for comments on drafts
+NOT_POLICY_HARD = re.compile(
+    r"vacancy circular|notice of vacanc|release of stipend|^\W*(the )?particulars of|manuals and records held|information on points|"
+    r"review meeting|seeking comments|comments/views/suggestions|comments solicited|inviting comments|public comments on draft", re.I)
+
+
+def not_policy(t):
+    if SKIP_WORDS.search(t) or NOT_POLICY_HARD.search(t):
+        return True
+    return bool(NOT_POLICY.search(t)) and not LEGAL_TEXT.search(t)   # "Energy Conservation (Form and manner of report) Rules" stays
+
+
 DOC_WORDS = re.compile(
     r"\b(act|rules?|regulations?|notification|circular|order|guideline|policy|scheme|sop|standard operating|"
     r"manual|framework|master direction|master circular|advisory|gazette|office memorandum|o\.?m\.?|"
@@ -338,6 +378,15 @@ def scrub(t):
         t = ""
     # "... 2026-10-23 signed-notification-xyz." trailing date + URL-ish filename
     t = re.sub(r"(\b\d{4}-\d{2}-\d{2})\s+\S*(%20|[-_])\S*\.?\s*$", r"\1", t)
+    # listing leftovers seen on regulator sites
+    t = re.sub(r"^\s*\d{9,}\s*", "", t)                                       # upload timestamp glued to the file name
+    t = re.sub(r"^\s*((\d{2} [A-Za-z]{3} \d{4})\s+(notification\s+)?)+-->\s*\d{2} [A-Za-z]{3} \d{4}\s+(notification\s+)?", "", t, flags=re.I)
+    t = re.sub(r"^\s*\d{1,2}/\d{1,2}/\d{4}\s+(?=[A-Za-z])", "", t)          # leading listing date
+    t = re.sub(r"^\s*(notification\s*/\s*circular number|resources)\s*:\s*", "", t, flags=re.I)
+    t = re.sub(r"\(\s*to\s*\)\s*\d{1,2}/\d{1,2}/\d{4}\s+[\d:]+\s*(am|pm)?", " ", t, flags=re.I)
+    t = re.sub(r"\(\s*link is external\s*\)|\(\s*[,/]?\s*[,/]\s*\)|\[\s*pdf\s*\]|\(\s*(docx?|pdf)\s*,?\s*\)|\(\s*english\s*/\s*hindi\s*\)", " ", t, flags=re.I)
+    t = re.sub(r"(\s/)+\s*$|\(\s*(format|pdf\s*[–-])?\s*$|\s+\d{2}-\d{2}-\d{2}\s*$", "", t.strip(), flags=re.I)
+    t = re.sub(r"\(\s*\)", " ", t)
     return tidy(t)
 
 
@@ -524,7 +573,7 @@ def _crawl(site, src, dry):
                         or (head and title == head and GENERIC_LINK.match(re.sub(r"^click here to ", "", lt or "", flags=re.I)))):
                     # an eye icon under a "Policy Name" column, or the page's own heading reused for every file
                     title = title_from_filename(link) or title
-                if not title or SKIP_WORDS.search(title) or mostly_hindi(title):
+                if not title or not_policy(title) or mostly_hindi(title):
                     continue
                 if skip_titles and skip_titles.search(title):     # this site's own routine items (e.g. office circulars)
                     continue
@@ -552,7 +601,7 @@ def _crawl(site, src, dry):
     for k, d in list(docs.items()):
         if counts[d["title"].lower()] >= 3:
             row = scrub(clean_row(d["context"]))
-            if len(row) >= 15 and row.lower() != d["title"].lower() and not JUNK_TITLE.match(row) and not mostly_hindi(row) and not SKIP_WORDS.search(row):
+            if len(row) >= 15 and row.lower() != d["title"].lower() and not JUNK_TITLE.match(row) and not mostly_hindi(row) and not not_policy(row):
                 d["title"] = row[:300]
             else:
                 del docs[k]
