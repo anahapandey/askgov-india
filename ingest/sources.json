@@ -1232,6 +1232,212 @@
    ],
    "max_pages": 20,
    "skip_pages": "/(recruitmentrules|reports/forms|grievance)"
+  },
+  {
+   "id": "bee",
+   "name": "Bureau of Energy Efficiency",
+   "url": "https://beeindia.gov.in/",
+   "start": [
+    "https://beeindia.gov.in/show_content.php?lang=1&level=1&ls_id=164&lid=39",
+    "https://beeindia.gov.in/show_content.php?lang=1&level=3&ls_id=680&lid=600",
+    "https://beeindia.gov.in/show_content.php?lang=1&level=2&ls_id=605&lid=540",
+    "https://beeindia.gov.in/show_content.php?lang=1&level=2&ls_id=461&lid=495"
+   ],
+   "sectors": [
+    "energy"
+   ],
+   "max_pages": 40,
+   "skip_pages": "ls_id=(238|603|463|462)\\b|contact"
+  },
+  {
+   "id": "ifsca",
+   "name": "International Financial Services Centres Authority",
+   "url": "https://www.ifsca.gov.in/",
+   "start": [
+    "https://ifsca.gov.in/Legal/Index/ogGPf3wx5GE=",
+    "https://ifsca.gov.in/Legal/Index/sKCVtbX6J9o=",
+    "https://ifsca.gov.in/Legal/Index/E4H-JzPpHlE=",
+    "https://ifsca.gov.in/Legal/Index/zcGvy-Iqfcg=",
+    "https://ifsca.gov.in/Legal/Index/wF6kttc1JR8=",
+    "https://ifsca.gov.in/Legal/Index/mizvnmwVAgs="
+   ],
+   "sectors": [
+    "finance-banking"
+   ],
+   "max_pages": 40,
+   "skip_pages": "UNSC|WMD-Act|Unserved|Contact"
+  },
+  {
+   "id": "nfra",
+   "name": "National Financial Reporting Authority",
+   "url": "https://nfra.gov.in/",
+   "start": [
+    "https://nfra.gov.in/document-category/acts-rules/",
+    "https://nfra.gov.in/document-category/rules-en/",
+    "https://nfra.gov.in/document-category/circulars/",
+    "https://nfra.gov.in/document-category/inspection-guidelines/"
+   ],
+   "sectors": [
+    "finance-banking"
+   ],
+   "max_pages": 30,
+   "skip_pages": "/(orders|administrative)/|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "uidai",
+   "name": "Unique Identification Authority of India (Aadhaar)",
+   "url": "https://uidai.gov.in/en/",
+   "start": [
+    "https://uidai.gov.in/en/legal-framework.html",
+    "https://uidai.gov.in/en/circulars",
+    "https://uidai.gov.in/en/policies",
+    "https://uidai.gov.in/en/documents"
+   ],
+   "sectors": [
+    "digital-telecom",
+    "governance-law"
+   ],
+   "max_pages": 30,
+   "skip_pages": "/hi/|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "nmcg",
+   "name": "National Mission for Clean Ganga",
+   "url": "https://nmcg.nic.in/",
+   "start": [
+    "https://nmcg.nic.in/gazette_notification.aspx",
+    "https://nmcg.nic.in/major_policy.aspx",
+    "https://nmcg.nic.in/download_forms.aspx"
+   ],
+   "sectors": [
+    "water-sanitation",
+    "environment"
+   ],
+   "max_pages": 25,
+   "skip_pages": "login|agencycondetails|contact|tender"
+  },
+  {
+   "id": "nppa",
+   "name": "National Pharmaceutical Pricing Authority",
+   "url": "https://nppa.gov.in/en",
+   "start": [
+    "https://nppa.gov.in/en/actsandrules",
+    "https://nppa.gov.in/en/acts",
+    "https://nppa.gov.in/en/pharmaceuticalpolicy2002",
+    "https://nppa.gov.in/en/nationalpharmaceuticalpolicy2012",
+    "https://nppa.gov.in/en/drugspricescontrolorder2013",
+    "https://nppa.gov.in/en/internalguidelines",
+    "https://nppa.gov.in/en/cappmsguidelines"
+   ],
+   "sectors": [
+    "health"
+   ],
+   "max_pages": 30,
+   "skip_pages": "price-notification|ceiling|/hi/|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "icmr",
+   "name": "Indian Council of Medical Research",
+   "url": "https://www.icmr.gov.in/",
+   "start": [
+    "https://www.icmr.gov.in/guidelines",
+    "https://www.icmr.gov.in/policy-briefs"
+   ],
+   "sectors": [
+    "health",
+    "science-tech"
+   ],
+   "max_pages": 25,
+   "skip_pages": "priced-publications|patrika|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "ncpcr",
+   "name": "National Commission for Protection of Child Rights",
+   "url": "https://www.ncpcr.gov.in/public/",
+   "start": [
+    "https://www.ncpcr.gov.in/public/acts-rules",
+    "https://www.ncpcr.gov.in/public/guidelines"
+   ],
+   "sectors": [
+    "social-welfare"
+   ],
+   "max_pages": 25,
+   "skip_pages": "publications|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "nalsa",
+   "name": "National Legal Services Authority",
+   "url": "https://nalsa.gov.in/",
+   "start": [
+    "https://nalsa.gov.in/rules/",
+    "https://nalsa.gov.in/regulations/",
+    "https://nalsa.gov.in/guidelines/",
+    "https://nalsa.gov.in/the-legal-services-authorities-act-1987/"
+   ],
+   "sectors": [
+    "governance-law",
+    "social-welfare"
+   ],
+   "max_pages": 25,
+   "skip_pages": "important-bare-acts|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "gstcouncil",
+   "name": "GST Council",
+   "url": "https://gstcouncil.gov.in/",
+   "start": [
+    "https://gstcouncil.gov.in/en/circularsadvisory"
+   ],
+   "sectors": [
+    "finance-banking"
+   ],
+   "max_pages": 30,
+   "skip_pages": "recruitment|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "ppac",
+   "name": "Petroleum Planning and Analysis Cell",
+   "url": "https://ppac.gov.in/",
+   "start": [
+    "https://ppac.gov.in/all-govt-not-laws",
+    "https://ppac.gov.in/all-govt-acts"
+   ],
+   "sectors": [
+    "energy"
+   ],
+   "max_pages": 25,
+   "skip_pages": "all-circular-notices|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "ncsc",
+   "name": "National Commission for Scheduled Castes",
+   "url": "https://ncsc.nic.in/",
+   "start": [
+    "https://ncsc.nic.in/importantAct/",
+    "https://ncsc.nic.in/guidline"
+   ],
+   "sectors": [
+    "social-welfare"
+   ],
+   "max_pages": 20,
+   "skip_pages": "recruitmentrules|rti2005|oms_order_reports|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "awbi",
+   "name": "Animal Welfare Board of India",
+   "url": "https://awbi.gov.in/",
+   "start": [
+    "https://awbi.gov.in/Document/acts",
+    "https://awbi.gov.in/Document/rules",
+    "https://awbi.gov.in/Document/general%20guidelines",
+    "https://awbi.gov.in/circulars"
+   ],
+   "sectors": [
+    "agriculture",
+    "environment"
+   ],
+   "max_pages": 25,
+   "skip_pages": "Scheme|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
   }
  ]
 }
