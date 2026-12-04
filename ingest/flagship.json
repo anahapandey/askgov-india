@@ -209,8 +209,11 @@
     "broadband"
    ],
    "alt_urls": [
-    "https://dot.gov.in/sites/default/files/Final%20NDCP-2018.pdf"
-   ]
+    "https://dot.gov.in/sites/default/files/Final%20NDCP-2018.pdf",
+    "https://dot.gov.in/sites/default/files/EnglishPolicy-NDCP_0.pdf",
+    "https://dot.gov.in/sites/default/files/EnglishPolicy-NDCP.pdf"
+   ],
+   "check_title": "National Digital Communications Policy"
   },
   {
    "title": "National Telecom Policy 2012",
@@ -481,7 +484,11 @@
    "url": "https://tourism.gov.in/sites/default/files/2019-04/National%20Tourism%20Policy%202002.pdf",
    "keywords": [
     "tourism"
-   ]
+   ],
+   "alt_urls": [
+    "https://tourism.gov.in/sites/default/files/2019-11/National_tourism_Policy_2002.pdf"
+   ],
+   "check_title": "National Tourism Policy"
   },
   {
    "title": "National Urban Transport Policy 2006",
@@ -564,7 +571,12 @@
     "electric vehicles",
     "EV",
     "e-mobility"
-   ]
+   ],
+   "alt_urls": [
+    "https://heavyindustries.gov.in/sites/default/files/2023-07/NEMMP-2020.pdf",
+    "https://dhi.nic.in/sites/default/files/2023-07/NEMMP-2020.pdf"
+   ],
+   "check_title": "National Electric Mobility Mission Plan"
   },
   {
    "title": "National Green Hydrogen Mission",
@@ -684,8 +696,11 @@
     "farmers policy"
    ],
    "alt_urls": [
-    "https://agricoop.nic.in/NPF/npff2007.pdf"
-   ]
+    "https://agricoop.nic.in/NPF/npff2007.pdf",
+    "https://agriwelfare.gov.in/Documents/npff2007%20(1).pdf",
+    "https://agricoop.gov.in/Documents/npff2007%20(1).pdf"
+   ],
+   "check_title": "National Policy for Farmers"
   },
   {
    "title": "National Policy for Persons with Disabilities 2006",
@@ -1183,7 +1198,11 @@
     "NSFI",
     "financial inclusion",
     "financial literacy"
-   ]
+   ],
+   "alt_urls": [
+    "https://website.rbi.org.in/documents/87730/41435166/NSFI+2019-2024.pdf/1600d150-7466-0626-4253-4b3e54eeca27"
+   ],
+   "check_title": "National Strategy for Financial Inclusion"
   },
   {
    "title": "National Strategy for Financial Inclusion 2025-30",
@@ -1433,6 +1452,10 @@
     "NDSAP",
     "data.gov.in",
     "government data"
+   ],
+   "alt_urls": [
+    "https://www.data.gov.in/sites/default/files/NDSAP.pdf",
+    "https://dst.gov.in/sites/default/files/gazetteNotificationNDSAP.pdf"
    ]
   },
   {
@@ -1551,7 +1574,8 @@
    ],
    "url": "https://mines.nic.in/writereaddata/Content/NMEP.pdf",
    "alt_urls": [
-    "https://mines.gov.in/writereaddata/Content/NMEP.pdf"
+    "https://mines.gov.in/writereaddata/Content/NMEP.pdf",
+    "https://www.mines.gov.in/writereaddata/UploadFile/NMEP.pdf"
    ],
    "check_title": "National Mineral Exploration Policy",
    "keywords": [
