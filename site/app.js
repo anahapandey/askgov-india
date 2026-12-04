@@ -526,6 +526,16 @@
       <h1 class="page-title">Coverage: what's in AskGov, and what isn't yet</h1>
       <p class="muted" style="max-width:760px">We want you to know how far you can rely on a search here. This page lists every official source we collect from, how many documents each one gives, and, where a source can't be read, the reason. It is updated automatically after every weekly check.</p>
       <div class="stats cov3" id="cov-stats"><p class="muted">Loading…</p></div>
+      <div class="panel" style="margin-top:20px;max-width:860px">
+        <h2 class="section" style="margin-top:0">Known gaps, in short</h2>
+        <ul>
+          <li><b>Some government websites refuse visits from outside India.</b> Our checks run on servers abroad, so about a dozen central ministry websites and about 11 state and UT government websites can't be read yet. Their <b>Acts and Rules are still here</b> (from India Code); what may be missing are their policies, guidelines and circulars. They are listed below as blocked.</li>
+          <li><b>A few major national policies are waiting for confirmation.</b> We publish a hand-picked national policy only after confirming that its official link opens the right document. Where the ministry's website blocks our check, the policy stays unpublished until we can confirm it from another official copy or a saved copy in the Internet Archive.</li>
+          <li><b>The Gazette of India is not searched directly.</b> Statutory notifications reach AskGov through India Code and through ministry and regulator websites.</li>
+          <li><b>Scanned documents</b> (photocopies with no text layer) are listed and linked, but you can't yet search the words inside them.</li>
+        </ul>
+        <p><b>Left out on purpose:</b> drafts and documents released for public comment, discussion and consultation papers, court and tribunal orders about individual cases (we keep orders that set general rules), lists of names and results, and government schemes (planned for later).</p>
+      </div>
       <div id="cov-body"></div>`;
     let sum, rows, statesCov = [];
     try {
