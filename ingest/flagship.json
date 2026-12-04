@@ -1492,8 +1492,7 @@
    "url": "https://pharma-dept.gov.in/important-document/gazette-notification-regarding-national-policy-research-development-and",
    "page": true,
    "must": [
-    "research",
-    "innovation"
+    "Gazette Notification Regarding National Policy Research Development"
    ],
    "keywords": [
     "pharmaceuticals",
@@ -1530,17 +1529,15 @@
     "energy",
     "mining"
    ],
-   "url": "https://mopng.gov.in/exp-and-prod/help",
-   "page": true,
-   "must": [
-    "hydrocarbon exploration and licensing policy"
-   ],
+   "url": "https://mopng.gov.in/files/TableManagements/EP_Inv_HELP.pdf",
    "keywords": [
     "oil and gas",
     "exploration",
     "OALP",
     "revenue sharing contract"
-   ]
+   ],
+   "verify_content": true,
+   "check_title": "Hydrocarbon Exploration Licensing Policy"
   },
   {
    "title": "National Strategy for Financial Education 2020-2025",
