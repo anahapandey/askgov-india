@@ -742,7 +742,12 @@
    "sectors": [
     "industry-msme"
    ],
-   "jurisdiction": "Kerala"
+   "jurisdiction": "Kerala",
+   "start": [
+    "https://industry.kerala.gov.in/index.php/acts-rules-g-os",
+    "https://industry.kerala.gov.in/index.php/industrial-policy"
+   ],
+   "skip_pages": "contact|latest-news|privacy|copyright|hyperlink"
   },
   {
    "id": "up-invest",
@@ -808,7 +813,11 @@
     "industry-msme",
     "commerce-trade"
    ],
-   "jurisdiction": "Telangana"
+   "jurisdiction": "Telangana",
+   "start": [
+    "https://invest.telangana.gov.in/policies/"
+   ],
+   "skip_pages": "contact|privacy"
   },
   {
    "id": "cg-invest",
