@@ -526,7 +526,12 @@
     "AMRUT",
     "urban water supply",
     "sewerage"
-   ]
+   ],
+   "alt_urls": [
+    "https://mohua.gov.in/upload/uploadfiles/files/AMRUT-Operational-Guidelines.pdf",
+    "https://mohua.gov.in/upload/whatsnew/61792765b5387AMRUT-Operational-Guidelines.pdf"
+   ],
+   "check_title": "AMRUT Mission Statement Guidelines"
   },
   {
    "title": "National Strategy for Artificial Intelligence (#AIforAll)",
@@ -872,7 +877,10 @@
     "UDAN",
     "regional connectivity"
    ],
-   "check_title": "National Civil Aviation Policy 2016"
+   "check_title": "National Civil Aviation Policy 2016",
+   "alt_urls": [
+    "https://www.civilaviation.gov.in/sites/default/files/2026-10/national-civil-aviation-policy-2016_1-1-compressed.pdf"
+   ]
   },
   {
    "title": "Consolidated FDI Policy Circular 2020",
@@ -1918,7 +1926,9 @@
    ],
    "url": "https://www.cooperation.gov.in/sites/default/files/2025-07/NCP%28Eng%29_24Jul2025_Final.pdf",
    "alt_urls": [
-    "https://www.cooperation.gov.in/sites/default/files/2025-07/NCP%28Eng%29_23Jul2025_v5_Final.pdf"
+    "https://www.cooperation.gov.in/sites/default/files/2025-07/NCP%28Eng%29_23Jul2025_v5_Final.pdf",
+    "https://www.cooperation.gov.in/sites/default/files/2025-09/NCP%28Eng%29_23Jul2025_v6_Final.pdf",
+    "https://www.cooperation.gov.in/sites/default/files/2025-07/NCP%28Eng%29_23Jul2025_v6_Final.pdf"
    ],
    "keywords": [
     "cooperatives",

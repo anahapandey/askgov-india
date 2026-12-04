@@ -65,12 +65,24 @@ def _archive_check(url):
     official address; the archived copy is only evidence."""
     import urllib.request
     try:
-        api = "https://archive.org/wayback/available?url=" + urllib.parse.quote(url, safe="")
-        with urllib.request.urlopen(urllib.request.Request(api, headers={"User-Agent": C.UA}), timeout=60, context=C.CTX) as r:
-            snap = (json.load(r).get("archived_snapshots") or {}).get("closest") or {}
-        if not snap.get("available") or str(snap.get("status")) != "200":
-            return False, "no archived copy", None
-        ts = snap["timestamp"]
+        # Newest saved copy that is a document (the "closest" copy is sometimes a web page, e.g. a download screen)
+        cdx = ("https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode(
+            [("url", url), ("output", "json"), ("fl", "timestamp,mimetype"), ("filter", "statuscode:200"), ("limit", "-25")]))
+        ts = None
+        try:
+            with urllib.request.urlopen(urllib.request.Request(cdx, headers={"User-Agent": C.UA}), timeout=60, context=C.CTX) as r:
+                caps = [row for row in json.load(r)[1:] if "pdf" in row[1] or "octet" in row[1] or "msword" in row[1]]
+            if caps:
+                ts = max(row[0] for row in caps)
+        except Exception:
+            pass
+        if not ts:
+            api = "https://archive.org/wayback/available?url=" + urllib.parse.quote(url, safe="")
+            with urllib.request.urlopen(urllib.request.Request(api, headers={"User-Agent": C.UA}), timeout=60, context=C.CTX) as r:
+                snap = (json.load(r).get("archived_snapshots") or {}).get("closest") or {}
+            if not snap.get("available") or str(snap.get("status")) != "200":
+                return False, "no archived copy", None
+            ts = snap["timestamp"]
         raw = f"https://web.archive.org/web/{ts}id_/{url}"
         with urllib.request.urlopen(urllib.request.Request(raw, headers={"User-Agent": C.UA}), timeout=90, context=C.CTX) as r:
             head = r.read(8)
