@@ -1447,6 +1447,54 @@
    ],
    "max_pages": 25,
    "skip_pages": "Scheme|recruitment|contact|tenders?|careers?|vacanc|website-polic|privacy|copyright|hyperlink"
+  },
+  {
+   "id": "hr-finance",
+   "name": "Finance Department, Government of Haryana",
+   "url": "https://finhry.gov.in/",
+   "start": [
+    "https://finhry.gov.in/rules/",
+    "https://finhry.gov.in/acts/",
+    "https://finhry.gov.in/department-rules-and-regulations/",
+    "https://finhry.gov.in/haryana-civil-services-rules-2016/",
+    "https://finhry.gov.in/haryana-pay-and-pension-rules/"
+   ],
+   "sectors": [
+    "finance-banking",
+    "governance-law"
+   ],
+   "jurisdiction": "Haryana",
+   "max_pages": 30,
+   "skip_pages": "/order-to-|branchwise-orders|finance-accounts-branch-orders|contact|recruit"
+  },
+  {
+   "id": "br-bspcb",
+   "name": "Bihar State Pollution Control Board",
+   "url": "https://bspcb.bihar.gov.in/",
+   "start": [
+    "http://bspcb.bih.nic.in/boards_notifications.html"
+   ],
+   "sectors": [
+    "environment"
+   ],
+   "jurisdiction": "Bihar",
+   "max_pages": 20,
+   "skip_pages": "[Rr]ecruitment|contact|tender"
+  },
+  {
+   "id": "ddd-portal",
+   "name": "Administration of Dadra and Nagar Haveli and Daman and Diu",
+   "url": "https://ddd.gov.in/",
+   "start": [
+    "https://ddd.gov.in/document-category/policies-guidelines/",
+    "https://ddd.gov.in/document-category/acts-rules/"
+   ],
+   "sectors": [
+    "governance-law"
+   ],
+   "jurisdiction": "Dadra and Nagar Haveli and Daman and Diu",
+   "max_pages": 30,
+   "skip_pages": "cpios|/police/|contact|tender|recruit"
   }
  ]
 }
