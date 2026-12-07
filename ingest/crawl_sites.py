@@ -21,6 +21,7 @@ from classify import sectors_for
 UA = "Mozilla/5.0 (compatible; AskGovIndiaBot/1.0; public-interest policy index)"
 CTX = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "80"))      # pages fetched per site
+SITE_BUDGET = int(os.environ.get("SITE_BUDGET", "1500"))  # seconds per site for page crawling; file checks get 60% more
 MAX_DOCS = int(os.environ.get("MAX_DOCS", "1500"))      # documents kept per site
 DEFAULT_DELAY = float(os.environ.get("DELAY", "1.0"))   # seconds between requests to one site
 
@@ -533,7 +534,11 @@ def _crawl(site, src, dry):
     max_pages = int(src.get("max_pages", MAX_PAGES))
     skip_pages = re.compile(src["skip_pages"], re.I) if src.get("skip_pages") else None
     skip_titles = re.compile(src["skip_titles"], re.I) if src.get("skip_titles") else None
+    t_start = time.time()
     while queue and len(seen_pages) < max_pages and len(docs) < MAX_DOCS:
+        if time.time() - t_start > SITE_BUDGET:   # slow sites must not hold up the whole weekly run
+            site.log.append(f"stopped page crawl after {SITE_BUDGET}s time budget")
+            break
         url, depth, relevant = queue.pop(0)
         if url in seen_pages or not site.same_site(url) or not site.allowed(url):
             continue
@@ -608,7 +613,12 @@ def _crawl(site, src, dry):
                 del docs[k]
     # verify files (first bytes) — official domain only
     verified = []
-    for d in list(docs.values())[:MAX_DOCS]:
+    todo = list(docs.values())[:MAX_DOCS]
+    k = (time.gmtime().tm_yday // 7) * max(len(todo) // 4, 1) % max(len(todo), 1)   # start at a different point each week, so a time-limited site still gets every file checked over a few weeks
+    for d in todo[k:] + todo[:k]:
+        if time.time() - t_start > SITE_BUDGET * 1.6:
+            site.log.append("stopped file checks at time budget; the rest wait for next week")
+            break
         # the link itself first; then, if it opens a viewer page instead of the file,
         # the same table row's own "download" link
         for cand in [d["url"]] + dl_by_row.get(d.pop("row", ""), [])[:2]:

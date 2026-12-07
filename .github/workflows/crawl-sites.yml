@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: crawl-sites   # never two crawls at once (a late scheduled run and a manual run overlapped on 5 Dec)
+  cancel-in-progress: false
+
 jobs:
   crawl:
     runs-on: ubuntu-latest
@@ -39,19 +43,13 @@ jobs:
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
           MAX_PAGES: "120"
           SITE_WORKERS: "8"
+          SITE_BUDGET: "1500"
         run: |
           if [ -n "${{ github.event.inputs.only }}" ]; then
             python3 -I ingest/crawl_sites.py --report crawl-report.json --only "${{ github.event.inputs.only }}"
           else
             python3 -I ingest/crawl_sites.py --report crawl-report.json
           fi
-      - name: Check and publish hand-picked national policies
-        if: always()
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
-        run: python3 -I ingest/load_flagship.py
       - name: Save per-site report
         if: always()
         uses: actions/upload-artifact@v4
@@ -59,3 +57,22 @@ jobs:
           name: crawl-report
           path: crawl-report.json
           if-no-files-found: ignore
+
+  flagship:
+    # separate job with its own time limit, so a long crawl can't cut it off
+    needs: crawl
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pypdf cryptography
+      - name: Check and publish hand-picked national policies
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/load_flagship.py
