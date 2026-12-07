@@ -174,19 +174,31 @@ METHOD_TEXT = {
 }
 
 
+def safe_confirm(d, sites):
+    try:
+        return confirm(d, sites)
+    except Exception as e:   # one bad page must not stop the other checks
+        return None, None, f"check failed: {e}"[:300], None
+
+
 def main():
     dry = "--dry-run" in sys.argv
     docs = json.load(open(os.path.join(HERE, "flagship.json")))["docs"]
     sites, rows, report = {}, [], []
     allowed = {"Act", "Rules", "Amendment", "Regulations", "Notification", "Order", "Circular", "Guidelines", "SOP",
                "Scheme", "Policy", "Ordinance", "Bill", "Draft", "FAQ", "Manual", "Framework", "Other"}
+    # check several documents at once (each site still gets polite, one-at-a-time requests); one by one took over 90 minutes
+    from concurrent.futures import ThreadPoolExecutor
+    todo = [d for d in docs if is_official(urllib.parse.urlparse(d["url"]).hostname)]
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("FLAGSHIP_WORKERS", "8"))) as ex:
+        results = dict(zip([id(d) for d in todo], ex.map(lambda d: safe_confirm(d, sites), todo)))
     for d in docs:
         if d["type"] not in allowed:   # the database rejects other types, which would block the whole save
             d["type"] = "Other"
         if not is_official(urllib.parse.urlparse(d["url"]).hostname):
             report.append((d["title"], False, "not an official government domain"))
             continue
-        url, method, why, snap = confirm(d, sites)
+        url, method, why, snap = results[id(d)]
         ok = url is not None
         report.append((d["title"], ok, why))
         print(f"{'OK ' if ok else '-- '} {d['title'][:70]:<70} {method or ''} {why}", flush=True)
