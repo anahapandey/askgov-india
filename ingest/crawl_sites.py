@@ -33,6 +33,7 @@ SECTION_WORDS = re.compile(
     r"amendments?|ordinances?|bye-?laws?|standards?|compendium|instructions?|faqs?)\b", re.I)
 # Routine items that are not policies (found on regulator sites): forms, minutes, newsletters, price notices,
 # data releases, profiles, audit lists, RTI disclosures, event news, court case papers.
+QOS_FILE = re.compile(r"\b(audit|sur|q[1-4]|qe|c\d)\b.*\b(19|20)\d\d\b|\b(jan|feb|apr|may|jul|aug|oct|sep)\w* (mar|jun|sep|dec|nov|aug|may|feb)\w*[- ]?(19|20)?\d\d\b", re.I)   # quarterly service-quality audit files named by region and quarter
 NOT_POLICY = re.compile(
     r"vacancy circular|notice of vacanc|\bminutes\b|\bagm\b|\bnews ?letter|^\s*(nl|ns\d)\b|^\s*issue\s*\d+\b|annual (performance |progress )?report|^\s*impact assessment|"
     r"^\s*form name\s*:|application form|^\s*(schedule \d+\s*[-–]\s*)?form [a-c]\b\s*[-–]|reporting format|^\s*format (of|for)\b|format of intimation|"
@@ -61,14 +62,18 @@ LEGAL_TEXT = re.compile(r"\b(guidelines?|policy|regulations|rules|act|code|circu
 
 # never policies, whatever words they contain: vacancy notices, RTI disclosure pages, requests for comments on drafts
 NOT_POLICY_HARD = re.compile(
-    r"vacancy circular|notice of vacanc|release of stipend|^\W*(the )?particulars of|manuals and records held|information on points|"
+    r"assign(ment|ing)( of)? (the )?(duties|charge)|allocation of departments|distribution of works|transfers? and postings|placement of ias|suspension order|retirement|superannuation|no demand certificate|study visit|visit of the (department|parliamentary)|tour programme|tables? of benefits|release order|re-?allocation order|nomination of officers|selection for the post|record note|sanction for purchase|\bretender|rsp of (diesel|petrol)|trai[- ]audit|\baudit (broadband|bihar|west|north|kolkata)|engagement of standing counsel|designation of nodal|deployment of (pg|venue|teachers)|plantation of|celebrations?-?\s*\d{4}|grant of accreditation to|withdrawa?l of cases|preparatory meeting|seeking of vigilance|notice inviting application|pib (note|release)|press ?rel[ea]+se|dearness allowance|^\W*(order:?\s*)?(re-?)?constitution of (the )?.{0,80}(committee|board|panel|task force|unit|communities|authority)\b|vacancy circular|notice of vacanc|release of stipend|^\W*(the )?particulars of|manuals and records held|information on points|"
     r"review meeting|seeking comments|comments/views/suggestions|comments solicited|inviting comments|public comments on draft", re.I)
 
 
 def not_policy(t):
     if SKIP_WORDS.search(t) or NOT_POLICY_HARD.search(t):
         return True
-    return bool(NOT_POLICY.search(t)) and not LEGAL_TEXT.search(t)   # "Energy Conservation (Form and manner of report) Rules" stays
+    if t.isupper() and len(t.split()) >= 3 and not DOC_WORDS.search(t):   # capitalised address lists ("GEETA BAL BHARTI SR SEC SCHOOL ...")
+        return True
+    if (len(re.findall(r"[A-Za-z]{3,}", t)) < 2 and not DOC_WORDS.search(t) and not re.fullmatch(r"\s*[A-Z]{2,8}\s*", t)) or re.match(r"^\s*(act under rules\s*\d*|image \d+|of officials)\s*$", t, re.I):   # no real title ("2B", "vopr")
+        return True
+    return bool(NOT_POLICY.search(t) or QOS_FILE.search(t)) and not LEGAL_TEXT.search(t)   # "Energy Conservation (Form and manner of report) Rules" stays
 
 
 DOC_WORDS = re.compile(
@@ -389,6 +394,10 @@ def scrub(t):
     t = re.sub(r"(\s/)+\s*$|\(\s*(format|pdf\s*[–-])?\s*$|\s+\d{2}-\d{2}-\d{2}\s*$", "", t.strip(), flags=re.I)
     t = re.sub(r"\(\s*\)", " ", t)
     t = re.sub(r"\s*(\b[A-Z][a-z]{2,4}\.? \d{1,2}, \d{4}\s*)?(general\s+)?open document\s*$", "", t, flags=re.I)   # ICMR listing date + button
+    t = re.sub(r"^\s*(([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+)+((hindi\s+)?1 \d{1,4} 1\s+)?", "", t, flags=re.I)   # file-store ids (dfpd)
+    t = re.sub(r"^\s*\d{4} \d{2} \d{2}\s+|^\s*\d{2}-\d{2}-\d{4}\s+|^\s*\d{2}/[A-Za-z]{3}/\d{4}\s+", "", t)   # leading listing dates
+    t = re.sub(r"^\s*(gas projects|exploration and production|other notifications|announcements)\s*:?\s+(?=[A-Z])", "", t, flags=re.I)   # MoPNG section labels
+    t = re.sub(r"\s+[—–-]\s*document\s*$|\s*accessible version\s*:.*$|(\s+0)+(\s+1)?\s*$|\s*\(1\)\s*$|\s*\(\s*1,\s*\)", "", t, flags=re.I)
     return tidy(t)
 
 
