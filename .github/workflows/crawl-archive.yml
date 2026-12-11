@@ -62,7 +62,7 @@ jobs:
           MAX_PAGES: "120"
           SITE_WORKERS: "2"
           SITE_BUDGET: "4500"
-          ARCHIVE_GAP: "1.5"
+          ARCHIVE_GAP: "4.5"
         run: |
           DRY=""
           [ "${{ github.event.inputs.dry }}" = "yes" ] && DRY="--dry-run"

@@ -23,7 +23,7 @@ CTX = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "80"))      # pages fetched per site
 SITE_BUDGET = int(os.environ.get("SITE_BUDGET", "1500"))
 ARCHIVE_MAX_AGE = int(os.environ.get("ARCHIVE_MAX_AGE_DAYS", "400"))   # older saved copies are not trusted to show the current page
-ARCHIVE_GAP = float(os.environ.get("ARCHIVE_GAP", "1.5"))              # seconds between requests to the Internet Archive (shared by all sites)
+ARCHIVE_GAP = float(os.environ.get("ARCHIVE_GAP", "4.5"))              # seconds between requests to the Internet Archive (shared by all sites)
 _archive_lock = threading.Lock()
 _archive_last = [0.0]  # seconds per site for page crawling; file checks get 60% more
 MAX_DOCS = int(os.environ.get("MAX_DOCS", "1500"))      # documents kept per site
@@ -233,25 +233,55 @@ class Site:
             pass
         return self.page.url, "text/html", self.page.content().encode("utf-8")
 
-    def fetch_archived(self, url, want_bytes=None, timeout=90):
-        """Read the newest saved copy of an official page or file from the Internet Archive (original bytes, id_ mode).
-        Returns the official URL, so links and the site check work as if read directly; refuses copies older than ARCHIVE_MAX_AGE."""
-        with _archive_lock:
-            wait = _archive_last[0] + ARCHIVE_GAP - time.time()
-            if wait > 0:
-                time.sleep(wait)
-            _archive_last[0] = time.time()
-        stamp = time.strftime("%Y%m%d%H%M%S", time.gmtime())
-        req = urllib.request.Request(f"https://web.archive.org/web/{stamp}id_/{url}", headers={"User-Agent": UA, "Accept-Language": "en"})
-        for attempt in range(3):
+    def _archive_get(self, path, timeout):
+        """One polite request to the Internet Archive (shared pace across all sites in this job)."""
+        for attempt in range(4):
+            with _archive_lock:
+                wait = _archive_last[0] + ARCHIVE_GAP - time.time()
+                if wait > 0:
+                    time.sleep(wait)
+                _archive_last[0] = time.time()
             try:
-                r = urllib.request.urlopen(req, timeout=timeout, context=CTX)
-                break
+                return urllib.request.urlopen(urllib.request.Request("https://web.archive.org" + path,
+                                              headers={"User-Agent": UA, "Accept-Language": "en"}), timeout=timeout, context=CTX)
             except urllib.error.HTTPError as e:
-                if e.code in (429, 503) and attempt < 2:      # the Archive asks us to slow down
-                    time.sleep(30 * (attempt + 1))
+                if e.code in (429, 503) and attempt < 3:      # the Archive asks us to slow down
+                    with _archive_lock:
+                        time.sleep(int(e.headers.get("Retry-After") or 0) or 60 * (attempt + 1))
                     continue
                 raise
+            except urllib.error.URLError as e:
+                if "refused" in str(e).lower() and attempt < 3:   # the Archive pauses clients that ask too often: wait, all sites together
+                    self.log.append("Internet Archive paused us; waiting before continuing")
+                    with _archive_lock:
+                        time.sleep(180 * (attempt + 1))
+                        _archive_last[0] = time.time()
+                    continue
+                raise
+
+    def _newest_good_capture(self, url):
+        """Timestamp of the newest saved copy of this exact address that loaded normally (status 200), within ARCHIVE_MAX_AGE."""
+        since = time.strftime("%Y%m%d", time.gmtime(time.time() - ARCHIVE_MAX_AGE * 86400))
+        q = "/cdx/search/cdx?" + urllib.parse.urlencode({"url": url, "filter": "statuscode:200", "from": since,
+                                                         "fl": "timestamp", "limit": "-1", "output": "json"})
+        with self._archive_get(q, 90) as r:
+            rows = json.loads(r.read() or b"[]")[1:]
+        return rows[-1][0] if rows else None
+
+    def fetch_archived(self, url, want_bytes=None, timeout=90, _hops=0):
+        """Read the newest saved copy of an official page or file from the Internet Archive (original bytes, id_ mode).
+        Returns the official URL, so links and the site check work as if read directly; refuses copies older than ARCHIVE_MAX_AGE.
+        If the newest copy is an error page (the site refused the Archive that day), the newest copy that loaded is used instead."""
+        stamp = time.strftime("%Y%m%d%H%M%S", time.gmtime())
+        try:
+            r = self._archive_get(f"/web/{stamp}id_/{url}", timeout)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503):
+                raise
+            ts = self._newest_good_capture(url)
+            if not ts:
+                raise urllib.error.HTTPError(url, 404, f"no recent saved copy that loaded (newest was {e.code})", None, None)
+            r = self._archive_get(f"/web/{ts}id_/{url}", timeout)
         with r:
             final = r.geturl()
             m = re.match(r"https?://web\.archive\.org/web/(\d{14})id_/(.*)$", final)
@@ -261,9 +291,19 @@ class Site:
             age = (time.time() - time.mktime(time.strptime(ts[:8], "%Y%m%d"))) / 86400
             if age > ARCHIVE_MAX_AGE:
                 raise urllib.error.HTTPError(url, 404, f"newest saved copy is {int(age)} days old", None, None)
-            self.snaps[orig] = ts
-            self.snaps[url] = ts
-            return orig, r.headers.get("Content-Type", ""), r.read(want_bytes or 3_000_000)
+            ctype = r.headers.get("Content-Type", "")
+            data = r.read(want_bytes or 3_000_000)
+        # a tiny page that only forwards the visitor elsewhere on the site (meta refresh or script): follow it once or twice
+        if not want_bytes and len(data) < 3000 and _hops < 2 and "html" in ctype:
+            m2 = re.search(rb"http-equiv=[\"']?refresh[^>]*url=['\"]?([^'\">\s]+)|(?:window\.|document\.)?location(?:\.href)?\s*=\s*['\"]([^'\"]+)", data, re.I)
+            if m2:
+                nxt = urllib.parse.urljoin(orig, (m2.group(1) or m2.group(2)).decode("latin-1"))
+                if self.same_site(nxt) and nxt != orig:
+                    self.log.append(f"saved home page forwards to {nxt}")
+                    return self.fetch_archived(safe_url(nxt), want_bytes, timeout, _hops + 1)
+        self.snaps[orig] = ts
+        self.snaps[url] = ts
+        return orig, ctype, data
 
     def archived_files(self):
         """All document files on this site with a recent, successful saved copy: {normalised url: (timestamp, url)}."""
@@ -271,15 +311,12 @@ class Site:
             return self.cdx
         self.cdx = {}
         since = time.strftime("%Y%m%d", time.gmtime(time.time() - ARCHIVE_MAX_AGE * 86400))
-        q = "https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode({
+        q = "/cdx/search/cdx?" + urllib.parse.urlencode({
             "url": self.root, "matchType": "domain", "filter": ["statuscode:200", "mimetype:application/(pdf|msword|vnd.openxmlformats.*)"],
             "from": since, "collapse": "urlkey", "fl": "timestamp,original", "output": "json", "limit": "50000"}, doseq=True)
         for attempt in range(3):
             try:
-                with _archive_lock:
-                    time.sleep(max(0, _archive_last[0] + ARCHIVE_GAP - time.time()))
-                    _archive_last[0] = time.time()
-                with urllib.request.urlopen(urllib.request.Request(q, headers={"User-Agent": UA}), timeout=180, context=CTX) as r:
+                with self._archive_get(q, 180) as r:
                     rows = json.loads(r.read() or b"[]")[1:]
                 for ts, orig in rows:
                     k = norm_url(orig)
