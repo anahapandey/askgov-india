@@ -7,7 +7,8 @@
    "url": "https://agriwelfare.gov.in/",
    "sectors": [
     "agriculture"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dahd",
@@ -15,7 +16,8 @@
    "url": "https://dahd.gov.in/",
    "sectors": [
     "animal-fisheries"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "fisheries",
@@ -23,7 +25,8 @@
    "url": "https://dof.gov.in/",
    "sectors": [
     "animal-fisheries"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mofpi",
@@ -41,7 +44,8 @@
    "sectors": [
     "rural",
     "agriculture"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "moef",
@@ -57,7 +61,8 @@
    "url": "https://cpcb.nic.in/",
    "sectors": [
     "environment"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "ddws",
@@ -65,7 +70,8 @@
    "url": "https://ddws.gov.in/",
    "sectors": [
     "water-sanitation"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dowr",
@@ -73,7 +79,8 @@
    "url": "https://jalshakti-dowr.gov.in/",
    "sectors": [
     "water-sanitation"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "powermin",
@@ -81,7 +88,8 @@
    "url": "https://powermin.gov.in/",
    "sectors": [
     "energy"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mnre",
@@ -131,7 +139,8 @@
    "url": "https://dpiit.gov.in/",
    "sectors": [
     "industry-msme"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "commerce",
@@ -139,7 +148,8 @@
    "url": "https://commerce.gov.in/",
    "sectors": [
     "commerce-trade"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dgft",
@@ -147,7 +157,8 @@
    "url": "https://www.dgft.gov.in/",
    "sectors": [
     "commerce-trade"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "msme",
@@ -155,7 +166,8 @@
    "url": "https://msme.gov.in/",
    "sectors": [
     "industry-msme"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "texmin",
@@ -166,7 +178,8 @@
    ],
    "alt": [
     "https://texmin.gov.in/"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "heavyind",
@@ -207,7 +220,8 @@
    ],
    "alt": [
     "https://fert.gov.in/"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mca",
@@ -215,7 +229,8 @@
    "url": "https://www.mca.gov.in/",
    "sectors": [
     "corporate"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dea",
@@ -262,7 +277,8 @@
    "url": "https://www.cbic.gov.in/",
    "sectors": [
     "taxation"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "labour",
@@ -270,7 +286,8 @@
    "url": "https://labour.gov.in/",
    "sectors": [
     "labour"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "epfo",
@@ -279,7 +296,8 @@
    "sectors": [
     "labour",
     "finance-banking"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "esic",
@@ -288,7 +306,8 @@
    "sectors": [
     "labour",
     "health"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "msde",
@@ -297,7 +316,8 @@
    "sectors": [
     "labour",
     "education"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mohfw",
@@ -305,7 +325,8 @@
    "url": "https://mohfw.gov.in/",
    "sectors": [
     "health"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "nhm",
@@ -329,7 +350,8 @@
    "url": "https://cdsco.gov.in/",
    "sectors": [
     "health"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "fssai",
@@ -355,7 +377,8 @@
    "url": "https://www.education.gov.in/",
    "sectors": [
     "education"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "ugc",
@@ -371,7 +394,8 @@
    "url": "https://www.aicte.gov.in/",
    "sectors": [
     "education"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "wcd",
@@ -387,7 +411,8 @@
    "url": "https://socialjustice.gov.in/",
    "sectors": [
     "social-welfare"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "depwd",
@@ -403,7 +428,8 @@
    "url": "https://tribal.nic.in/",
    "sectors": [
     "social-welfare"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "minority",
@@ -411,7 +437,8 @@
    "url": "https://www.minorityaffairs.gov.in/",
    "sectors": [
     "social-welfare"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "rural",
@@ -419,7 +446,8 @@
    "url": "https://rural.gov.in/",
    "sectors": [
     "rural"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "panchayat",
@@ -435,7 +463,8 @@
    "url": "https://mohua.gov.in/",
    "sectors": [
     "urban"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "morth",
@@ -443,7 +472,8 @@
    "url": "https://morth.nic.in/",
    "sectors": [
     "transport"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "civilaviation",
@@ -451,7 +481,8 @@
    "url": "https://www.civilaviation.gov.in/",
    "sectors": [
     "transport"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dgca",
@@ -459,7 +490,8 @@
    "url": "https://www.dgca.gov.in/",
    "sectors": [
     "transport"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "shipping",
@@ -475,7 +507,8 @@
    "url": "https://www.meity.gov.in/",
    "sectors": [
     "digital-telecom"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dot",
@@ -483,7 +516,8 @@
    "url": "https://dot.gov.in/",
    "sectors": [
     "digital-telecom"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mib",
@@ -510,7 +544,8 @@
    ],
    "alt": [
     "https://www.dbtindia.gov.in/"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "legislative",
@@ -518,7 +553,8 @@
    "url": "https://legislative.gov.in/",
    "sectors": [
     "governance-law"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "legalaffairs",
@@ -526,7 +562,8 @@
    "url": "https://legalaffairs.gov.in/",
    "sectors": [
     "governance-law"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dopt",
@@ -534,7 +571,8 @@
    "url": "https://dopt.gov.in/",
    "sectors": [
     "governance-law"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mha",
@@ -542,7 +580,8 @@
    "url": "https://www.mha.gov.in/",
    "sectors": [
     "home-security"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "ndma",
@@ -550,7 +589,8 @@
    "url": "https://ndma.gov.in/",
    "sectors": [
     "home-security"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mea",
@@ -558,7 +598,8 @@
    "url": "https://www.mea.gov.in/",
    "sectors": [
     "defence-external"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "culture",
@@ -566,7 +607,8 @@
    "url": "https://www.indiaculture.gov.in/",
    "sectors": [
     "culture-tourism"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "tourism",
@@ -574,7 +616,8 @@
    "url": "https://tourism.gov.in/",
    "sectors": [
     "culture-tourism"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "yas",
@@ -582,7 +625,8 @@
    "url": "https://yas.gov.in/",
    "sectors": [
     "culture-tourism"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "consumeraffairs",
@@ -590,7 +634,8 @@
    "url": "https://consumeraffairs.nic.in/",
    "sectors": [
     "food-consumer"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "dfpd",
@@ -636,7 +681,8 @@
    "url": "https://irdai.gov.in/",
    "sectors": [
     "finance-banking"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "pfrda",
@@ -644,7 +690,8 @@
    "url": "https://www.pfrda.org.in/",
    "sectors": [
     "finance-banking"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "ibbi",
@@ -697,7 +744,8 @@
    "sectors": [
     "industry-msme",
     "home-security"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "aerb",
@@ -706,7 +754,8 @@
    "sectors": [
     "energy",
     "science-tech"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "nhai",
@@ -724,7 +773,8 @@
     "agriculture",
     "finance-banking",
     "rural"
-   ]
+   ],
+   "via": "archive"
   },
   {
    "id": "mh-industry",

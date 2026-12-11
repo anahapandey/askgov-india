@@ -21,7 +21,11 @@ from classify import sectors_for
 UA = "Mozilla/5.0 (compatible; AskGovIndiaBot/1.0; public-interest policy index)"
 CTX = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "80"))      # pages fetched per site
-SITE_BUDGET = int(os.environ.get("SITE_BUDGET", "1500"))  # seconds per site for page crawling; file checks get 60% more
+SITE_BUDGET = int(os.environ.get("SITE_BUDGET", "1500"))
+ARCHIVE_MAX_AGE = int(os.environ.get("ARCHIVE_MAX_AGE_DAYS", "400"))   # older saved copies are not trusted to show the current page
+ARCHIVE_GAP = float(os.environ.get("ARCHIVE_GAP", "1.5"))              # seconds between requests to the Internet Archive (shared by all sites)
+_archive_lock = threading.Lock()
+_archive_last = [0.0]  # seconds per site for page crawling; file checks get 60% more
 MAX_DOCS = int(os.environ.get("MAX_DOCS", "1500"))      # documents kept per site
 DEFAULT_DELAY = float(os.environ.get("DELAY", "1.0"))   # seconds between requests to one site
 
@@ -101,6 +105,14 @@ DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
 
+def norm_url(u):
+    """Compare file addresses loosely: scheme, www., case of host and %-encoding do not matter."""
+    p = urllib.parse.urlparse(u.strip())
+    host = (p.hostname or "").lower()
+    host = host[4:] if host.startswith("www.") else host
+    return host + urllib.parse.unquote(p.path).replace(" ", "%20").rstrip("/") + ("?" + p.query if p.query else "")
+
+
 class Site:
     def __init__(self, src):
         self.src = src
@@ -115,6 +127,9 @@ class Site:
         self.ctx = CTX
         self.chain_fixed = False
         self.render = bool(src.get("render"))
+        self.archive = src.get("via") == "archive"   # site refuses servers outside India: read the Internet Archive's saved copies
+        self.snaps = {}                                # official URL -> timestamp of the saved copy that was read
+        self.cdx = None                                # official file URLs with a recent saved copy (one lookup per site)
         self.page = None
 
     def same_site(self, url):
@@ -129,6 +144,8 @@ class Site:
 
     def fetch(self, url, want_bytes=None, timeout=60):
         url = safe_url(url)
+        if self.archive:
+            return self.fetch_archived(url, want_bytes, timeout)
         if self.render and not want_bytes and not DOC_EXT.search(url):
             return self.fetch_rendered(url)
         try:
@@ -215,6 +232,65 @@ class Site:
         except Exception:
             pass
         return self.page.url, "text/html", self.page.content().encode("utf-8")
+
+    def fetch_archived(self, url, want_bytes=None, timeout=90):
+        """Read the newest saved copy of an official page or file from the Internet Archive (original bytes, id_ mode).
+        Returns the official URL, so links and the site check work as if read directly; refuses copies older than ARCHIVE_MAX_AGE."""
+        with _archive_lock:
+            wait = _archive_last[0] + ARCHIVE_GAP - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            _archive_last[0] = time.time()
+        stamp = time.strftime("%Y%m%d%H%M%S", time.gmtime())
+        req = urllib.request.Request(f"https://web.archive.org/web/{stamp}id_/{url}", headers={"User-Agent": UA, "Accept-Language": "en"})
+        for attempt in range(3):
+            try:
+                r = urllib.request.urlopen(req, timeout=timeout, context=CTX)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 503) and attempt < 2:      # the Archive asks us to slow down
+                    time.sleep(30 * (attempt + 1))
+                    continue
+                raise
+        with r:
+            final = r.geturl()
+            m = re.match(r"https?://web\.archive\.org/web/(\d{14})id_/(.*)$", final)
+            if not m:
+                raise urllib.error.URLError(f"unexpected archive address {final[:120]}")
+            ts, orig = m.group(1), m.group(2)
+            age = (time.time() - time.mktime(time.strptime(ts[:8], "%Y%m%d"))) / 86400
+            if age > ARCHIVE_MAX_AGE:
+                raise urllib.error.HTTPError(url, 404, f"newest saved copy is {int(age)} days old", None, None)
+            self.snaps[orig] = ts
+            self.snaps[url] = ts
+            return orig, r.headers.get("Content-Type", ""), r.read(want_bytes or 3_000_000)
+
+    def archived_files(self):
+        """All document files on this site with a recent, successful saved copy: {normalised url: (timestamp, url)}."""
+        if self.cdx is not None:
+            return self.cdx
+        self.cdx = {}
+        since = time.strftime("%Y%m%d", time.gmtime(time.time() - ARCHIVE_MAX_AGE * 86400))
+        q = "https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode({
+            "url": self.root, "matchType": "domain", "filter": ["statuscode:200", "mimetype:application/(pdf|msword|vnd.openxmlformats.*)"],
+            "from": since, "collapse": "urlkey", "fl": "timestamp,original", "output": "json", "limit": "50000"}, doseq=True)
+        for attempt in range(3):
+            try:
+                with _archive_lock:
+                    time.sleep(max(0, _archive_last[0] + ARCHIVE_GAP - time.time()))
+                    _archive_last[0] = time.time()
+                with urllib.request.urlopen(urllib.request.Request(q, headers={"User-Agent": UA}), timeout=180, context=CTX) as r:
+                    rows = json.loads(r.read() or b"[]")[1:]
+                for ts, orig in rows:
+                    k = norm_url(orig)
+                    if k not in self.cdx or ts > self.cdx[k][0]:
+                        self.cdx[k] = (ts, orig)
+                self.log.append(f"Internet Archive has {len(self.cdx)} recent saved document files for {self.root}")
+                break
+            except Exception as e:
+                self.log.append(f"archive file list attempt {attempt + 1} failed: {e}")
+                time.sleep(20)
+        return self.cdx
 
     def close(self):
         if self.page is not None:
@@ -633,6 +709,12 @@ def _crawl(site, src, dry):
         for cand in [d["url"]] + dl_by_row.get(d.pop("row", ""), [])[:2]:
             if not site.allowed(cand):
                 continue
+            if site.archive:
+                hit = site.archived_files().get(norm_url(cand))
+                if hit:
+                    d["url"], d["snap"] = cand, hit[0]
+                    verified.append(d)
+                    break
             try:
                 final, ctype, head = site.fetch(cand, want_bytes=8, timeout=45)
                 ok = head[:5] == b"%PDF-" or head[:4] == b"PK\x03\x04" or head[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
@@ -642,6 +724,8 @@ def _crawl(site, src, dry):
                 ok = False
             if ok:
                 d["url"] = cand
+                if site.archive:
+                    d["snap"] = site.snaps.get(cand) or site.snaps.get(final)
                 verified.append(d)
                 break
         if dry and len(verified) >= 15:
@@ -679,9 +763,17 @@ def to_rows(src, verified):
             "keywords": [src["name"]],
             "official_url": d["url"],
             "trust_level": "official_listing",
-            "verification": {"source": f"{src['name']} ({urllib.parse.urlparse(src['url']).hostname})",
+            "verification": ({"source": f"{src['name']} ({urllib.parse.urlparse(src['url']).hostname})",
                              "listed_on": d["page"], "listed_on_title": d["page_title"][:200],
-                             "content_checked": True, "check_method": "Listed on the official website under this title; file confirmed to be a document"},
+                             "content_checked": True, "check_method": "Listed on the official website under this title; file confirmed to be a document"}
+                             if not d.get("snap") else
+                             {"source": f"{src['name']} ({urllib.parse.urlparse(src['url']).hostname})",
+                              "listed_on": d["page"], "listed_on_title": d["page_title"][:200], "content_checked": True,
+                              "confirmed_by": "archive", "archive_date": f"{d['snap'][:4]}-{d['snap'][4:6]}-{d['snap'][6:8]}",
+                              "archive_copy": f"https://web.archive.org/web/{d['snap']}/{d['url']}",
+                              "check_method": ("This ministry's website does not answer servers outside India. The listing and the file were read "
+                                               "from the Internet Archive's saved copy of the official site, dated "
+                                               f"{d['snap'][6:8]}-{d['snap'][4:6]}-{d['snap'][:4]}; the link opens the official website.")}),
             "source_system": "crawler",
             "source_record_id": d["url"],
             "jurisdiction": src.get("jurisdiction", "Central"),
@@ -700,7 +792,12 @@ def site_status(src, rep):
     row = {"source_id": src["id"], "name": src["name"], "url": src["url"], "sectors": src.get("sectors", []),
            "pages": rep.get("pages"), "candidates": rep.get("candidates"), "uploaded": up, "detail": errs.strip()[:500] or None,
            "alternative": None}
-    if up >= 20:
+    if up and rep.get("via_archive"):
+        row.update(status="covered" if up >= 20 else "partial",
+                   reason="This website does not answer servers outside India, so every week we read the Internet Archive's recent saved "
+                          "copies of it (never older than about a year). Each document links to the official website; the date of the "
+                          "saved copy we checked is shown with it.")
+    elif up >= 20:
         row.update(status="covered", reason="Documents are collected from this site automatically every week.")
     elif up > 0:
         row.update(status="partial", reason="Only a few documents could be collected; most of this site's lists are in a format our crawler can't read yet.")
@@ -724,6 +821,11 @@ def main():
     report_path = args[args.index("--report") + 1] if "--report" in args else None
     cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.json")))
     sources = [s for s in cfg["sources"] if not only or s["id"] in only]
+    if "--archive-part" in args:       # "i/n": the i-th of n parallel jobs that read blocked sites from saved copies
+        i, n = map(int, args[args.index("--archive-part") + 1].split("/"))
+        sources = [s for s in sources if s.get("via") == "archive"][i::n]
+    elif not only:
+        sources = [s for s in sources if s.get("via") != "archive"]   # those run in their own job
     if not dry:
         import load_indiacode as L
     report = {}
@@ -742,7 +844,7 @@ def main():
             for i in range(0, len(rows), 50):
                 L.rpc("ingest_policies", {"token": L.env("INGEST_TOKEN"), "rows": rows[i:i + 50], "source": "crawler"})
             uploaded = len(rows)
-        report[src["id"]] = {"pages": len(pages), "candidates": len(docs), "verified": len(verified), "uploaded": uploaded,
+        report[src["id"]] = {"via_archive": site.archive, "pages": len(pages), "candidates": len(docs), "verified": len(verified), "uploaded": uploaded,
                              "seconds": round(time.time() - t0), "errors": site.log[:5],
                              "sample": [r["title"] for r in rows[:5]]}
         if not uploaded:

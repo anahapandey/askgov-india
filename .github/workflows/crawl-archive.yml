@@ -1,0 +1,76 @@
+name: Read blocked ministry websites from Internet Archive saved copies
+
+# These official websites do not answer servers outside India. Every week we read the Internet Archive's
+# recent saved copies of them instead (never older than about a year) and list the documents with
+# links to the official website. Ten parallel parts, so each part reads politely and still finishes in time.
+on:
+  schedule:
+    - cron: "37 23 * * 6"   # Sundays, 05:07 IST
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Dry run (no upload): yes or no"
+        required: false
+        default: "no"
+      parts:
+        description: "Which parts to run, e.g. 0 or 0,1,2 (blank = all 10)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawl-archive
+  cancel-in-progress: false
+
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - name: Skip parts not asked for
+        id: want
+        run: |
+          P="${{ github.event.inputs.parts }}"
+          if [ -z "$P" ] || [[ ",$P," == *",${{ matrix.part }},"* ]]; then echo "run=yes" >> "$GITHUB_OUTPUT"; else echo "run=no" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.want.outputs.run == 'yes'
+      - uses: actions/setup-python@v5
+        if: steps.want.outputs.run == 'yes'
+        with:
+          python-version: "3.12"
+      - if: steps.want.outputs.run == 'yes'
+        run: pip install --quiet cryptography pypdf
+      - name: Check database secrets
+        if: steps.want.outputs.run == 'yes'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/check_secrets.py
+      - name: Read saved copies and upload documents
+        if: steps.want.outputs.run == 'yes'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          MAX_PAGES: "120"
+          SITE_WORKERS: "2"
+          SITE_BUDGET: "4500"
+          ARCHIVE_GAP: "1.5"
+        run: |
+          DRY=""
+          [ "${{ github.event.inputs.dry }}" = "yes" ] && DRY="--dry-run"
+          python3 -I ingest/crawl_sites.py --archive-part "${{ matrix.part }}/10" --report archive-report-${{ matrix.part }}.json $DRY
+      - name: Save per-site report
+        if: always() && steps.want.outputs.run == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-report-${{ matrix.part }}
+          path: archive-report-${{ matrix.part }}.json
+          if-no-files-found: ignore
