@@ -12,7 +12,7 @@ For each site in sources.json:
 Usage:
   SUPABASE_URL=... SUPABASE_ANON_KEY=... INGEST_TOKEN=... python3 crawl_sites.py [--only id1,id2] [--dry-run] [--report report.json]
 """
-import hashlib, html, json, os, re, ssl, sys, threading, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import gzip, hashlib, html, json, os, re, ssl, sys, threading, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -301,6 +301,11 @@ class Site:
                 raise urllib.error.HTTPError(url, 404, f"newest saved copy is {int(age)} days old", None, None)
             ctype = r.headers.get("Content-Type", "")
             data = r.read(want_bytes or 3_000_000)
+        if data[:2] == b"\x1f\x8b" and not want_bytes:     # saved exactly as the site sent it: compressed
+            try:
+                data = gzip.decompress(data)
+            except Exception:
+                pass
         # a tiny page that only forwards the visitor elsewhere on the site (meta refresh or script): follow it once or twice
         if not want_bytes and len(data) < 3000 and _hops < 2 and "html" in ctype:
             m2 = re.search(rb"http-equiv=[\"']?refresh[^>]*url=['\"]?([^'\">\s]+)|(?:window\.|document\.)?location(?:\.href)?\s*=\s*['\"]([^'\"]+)", data, re.I)
