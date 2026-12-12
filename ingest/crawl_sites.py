@@ -122,7 +122,7 @@ def heading_like(t):
     """True when a line reads like a document's title, not a sentence or fragment from its body."""
     t = t.strip()
     words = re.findall(r"[A-Za-z][\w'’&/-]*", t)
-    if not (3 <= len(words) <= 22) or NOT_A_HEADING.search(t):
+    if not (3 <= len(words) <= 22) or NOT_A_HEADING.search(t) or "__" in t or re.match(r"^(chapter|annex|appendix|table|part|schedule|no\b|\d+\s*[.)])", t, re.I):
         return False
     if not re.match(r"^[A-Z0-9\"“]", t) or re.search(r"[,;:(\-–]$", t) or words[-1].lower() in SMALL_WORDS:
         return False
@@ -374,12 +374,19 @@ class Site:
             return self.cdx
         self.cdx = {}
         since = time.strftime("%Y%m%d", time.gmtime(time.time() - ARCHIVE_MAX_AGE * 86400))
-        q = "/cdx/search/cdx?" + urllib.parse.urlencode({
-            "url": self.root, "matchType": "domain", "filter": ["statuscode:200", "mimetype:application/(pdf|msword|vnd.openxmlformats.*)"],
-            "from": since, "collapse": "urlkey", "fl": "timestamp,original", "output": "json", "limit": "50000"}, doseq=True)
-        for attempt in range(3):
+        def query(url, match, mime, days):
+            frm = time.strftime("%Y%m%d", time.gmtime(time.time() - days * 86400))
+            return "/cdx/search/cdx?" + urllib.parse.urlencode({
+                "url": url, "matchType": match, "filter": ["statuscode:200", "mimetype:" + mime],
+                "from": frm, "collapse": "urlkey", "fl": "timestamp,original", "output": "json", "limit": "50000"}, doseq=True)
+        # Big sites time out on the widest question, so ask narrower ones in turn: whole domain, then this host's PDFs only,
+        # then this host's PDFs from the last 200 days.
+        tries = [query(self.root, "domain", "application/(pdf|msword|vnd.openxmlformats.*)", ARCHIVE_MAX_AGE),
+                 query(self.host, "host", "application/pdf", ARCHIVE_MAX_AGE),
+                 query(self.host, "host", "application/pdf", 200)]
+        for attempt, q in enumerate(tries):
             try:
-                with self._archive_get(q, 180) as r:
+                with self._archive_get(q, 240) as r:
                     rows = json.loads(r.read() or b"[]")[1:]
                 for ts, orig in rows:
                     k = norm_url(orig)
@@ -389,7 +396,7 @@ class Site:
                 break
             except Exception as e:
                 self.log.append(f"archive file list attempt {attempt + 1} failed: {e}")
-                time.sleep(20)
+                time.sleep(60)
         return self.cdx
 
     def close(self):
