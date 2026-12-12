@@ -244,6 +244,14 @@ class Site:
             try:
                 return urllib.request.urlopen(urllib.request.Request("https://web.archive.org" + path,
                                               headers={"User-Agent": UA, "Accept-Language": "en"}), timeout=timeout, context=CTX)
+            except (TimeoutError, ConnectionResetError) as e:
+                if attempt < 3:
+                    self.log.append("Internet Archive was slow to answer; waiting before trying again")
+                    with _archive_lock:
+                        time.sleep(120 * (attempt + 1))
+                        _archive_last[0] = time.time()
+                    continue
+                raise
             except urllib.error.HTTPError as e:
                 if e.code in (429, 503) and attempt < 3:      # the Archive asks us to slow down
                     with _archive_lock:
@@ -251,7 +259,7 @@ class Site:
                     continue
                 raise
             except urllib.error.URLError as e:
-                if "refused" in str(e).lower() and attempt < 3:   # the Archive pauses clients that ask too often: wait, all sites together
+                if re.search(r"refused|timed out|reset by peer", str(e), re.I) and attempt < 3:   # the Archive pauses or stalls clients that ask too often: wait, all sites together
                     self.log.append("Internet Archive paused us; waiting before continuing")
                     with _archive_lock:
                         time.sleep(180 * (attempt + 1))
