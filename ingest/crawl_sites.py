@@ -113,6 +113,25 @@ BAD_FILE_PATH = re.compile(r"tender|annual.?report|recruit|result|advt|advertis|
                            r"brochure|calendar|telephone|contact|whos.?who|organogram|rti|award|quiz|poster|invitation|merit|interview", re.I)
 
 
+SMALL_WORDS = {"of", "the", "and", "for", "in", "on", "to", "a", "an", "by", "with", "under", "or", "at", "from", "its", "as", "into"}
+NOT_A_HEADING = re.compile(r"keywords?\s*:|\bsee rule|inter-?alia|\bcall\b|call for|report\b|\bregister|@|https?:|www\.|\bsection\b|\bpers\.|"
+                           r"responsible for|has been|is hereby|shall\b|\bwhereas\b", re.I)
+
+
+def heading_like(t):
+    """True when a line reads like a document's title, not a sentence or fragment from its body."""
+    t = t.strip()
+    words = re.findall(r"[A-Za-z][\w'’&/-]*", t)
+    if not (3 <= len(words) <= 22) or NOT_A_HEADING.search(t):
+        return False
+    if not re.match(r"^[A-Z0-9\"“]", t) or re.search(r"[,;:(\-–]$", t) or words[-1].lower() in SMALL_WORDS:
+        return False
+    if t.count("(") != t.count(")"):
+        return False
+    big = [w for w in words if w.lower() not in SMALL_WORDS]
+    return bool(big) and sum(1 for w in big if w[0].isupper() or w[0].isdigit()) / len(big) >= 0.7
+
+
 def pdf_title(data):
     """A document's own title: its PDF metadata title, else a clear heading on its first page. None when neither reads like one."""
     try:
@@ -121,14 +140,14 @@ def pdf_title(data):
         rd = PdfReader(io.BytesIO(data))
         meta = ((rd.metadata or {}).get("/Title") or "").strip()
         meta = re.sub(r"^(microsoft (word|powerpoint) - |untitled)", "", meta, flags=re.I).strip()
-        if len(meta) >= 12 and len(meta.split()) >= 3 and re.search(r"[a-z]{3}", meta) and not looks_like_filename(meta) and not DOC_EXT.search(meta):
+        if len(meta) >= 12 and len(meta.split()) >= 3 and re.search(r"[a-z]{3}", meta) and not looks_like_filename(meta) and not DOC_EXT.search(meta) and heading_like(meta) and STRONG_TITLE.search(meta):
             return tidy(meta)[:300]
         text = (rd.pages[0].extract_text() or "")[:3000] if rd.pages else ""
     except Exception:
         return None
     lines = [re.sub(r"\s+", " ", x).strip() for x in text.splitlines()]
     for i, ln in enumerate(lines[:40]):
-        if 15 <= len(ln) <= 200 and STRONG_TITLE.search(ln) and re.search(r"[a-z]{3}", ln, re.I) and not re.match(r"^(no\.|f\.? ?no|dated|to|subject\s*:?\s*$)", ln, re.I):
+        if 15 <= len(ln) <= 200 and STRONG_TITLE.search(ln) and heading_like(ln) and re.search(r"[a-z]{3}", ln, re.I) and not re.match(r"^(no\.|f\.? ?no|dated|to|subject\s*:?\s*$)", ln, re.I):
             t = ln
             if i + 1 < len(lines) and 3 <= len(lines[i + 1]) <= 60 and re.match(r"^[\(\[]?(19|20)\d\d|^\d{4}$|^[\w ,&-]+(19|20)\d\d\)?$", lines[i + 1]):
                 t += " " + lines[i + 1]      # a heading broken over two lines ("National Policy on ..." / "2015")
@@ -831,6 +850,7 @@ def archived_file_docs(site, docs, t_start, dry):
     todo = (files[k:] + files[:k])[:limit]
     out, opened = [], 0
     site.log.append(f"{len(files)} saved files not reached by the page crawl; opening {len(todo)} this run")
+    seen_titles = {re.sub(r"[^a-z0-9]+", " ", d["title"].lower()).strip() for d in docs.values()}
     for ts, orig in todo:
         if time.time() - t_start > SITE_BUDGET * 2:
             site.log.append("stopped opening saved files at time budget; the rest wait for next week")
@@ -848,8 +868,10 @@ def archived_file_docs(site, docs, t_start, dry):
             if data[:5] != b"%PDF-":
                 continue
             title = pdf_title(data) or fname
-        if not title or not DOC_WORDS.search(title) or not_policy(title) or mostly_hindi(title) or JUNK_TITLE.match(title):
+        key = re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+        if not title or key in seen_titles or re.search(r"\bhindi\b", title, re.I) or not DOC_WORDS.search(title) or not_policy(title) or mostly_hindi(title) or JUNK_TITLE.match(title):
             continue
+        seen_titles.add(key)
         out.append({"title": title, "url": orig, "page": site.base, "context": "", "page_title": "", "snap": ts, "how": "file"})
     site.log.append(f"opened {opened} saved files; {len(out)} read as policies, Acts, rules or guidelines")
     return out
