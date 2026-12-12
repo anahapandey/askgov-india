@@ -23,7 +23,8 @@ CTX = ssl.create_default_context(cafile=os.environ.get("CA_BUNDLE") or None)
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "80"))      # pages fetched per site
 SITE_BUDGET = int(os.environ.get("SITE_BUDGET", "1500"))
 ARCHIVE_MAX_AGE = int(os.environ.get("ARCHIVE_MAX_AGE_DAYS", "400"))   # older saved copies are not trusted to show the current page
-ARCHIVE_GAP = float(os.environ.get("ARCHIVE_GAP", "4.5"))              # seconds between requests to the Internet Archive (shared by all sites)
+ARCHIVE_GAP = float(os.environ.get("ARCHIVE_GAP", "4.5"))
+ARCHIVE_FILES = int(os.environ.get("ARCHIVE_FILES", "400"))   # saved files opened per site per run (beyond those the page crawl found)              # seconds between requests to the Internet Archive (shared by all sites)
 _archive_lock = threading.Lock()
 _archive_last = [0.0]  # seconds per site for page crawling; file checks get 60% more
 MAX_DOCS = int(os.environ.get("MAX_DOCS", "1500"))      # documents kept per site
@@ -103,6 +104,36 @@ GENERIC_LINK = re.compile(r"^\s*(download|view|click here|here|pdf|read more|mor
 FILE_HOST = re.compile(r"(^|\.)s3waas\.gov\.in$", re.I)   # NIC's shared file servers for ministry websites
 DOC_EXT = re.compile(r"\.(pdf|docx?|odt)(\?|#|$)", re.I)
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+STRONG_TITLE = re.compile(r"\b(national|state)?\s*(policy|policies|act,? (19|20)\d\d|rules,? (19|20)\d\d|regulations,? (19|20)\d\d|code on|guidelines?|"
+                          r"framework|standard operating procedure|scheme guidelines|operational guidelines|master circular|notification|amendment)\b", re.I)
+GOOD_FILE_PATH = re.compile(r"act|rule|polic|notif|circular|guideline|gazette|regulat|code|order|sop|framework|amend|scheme", re.I)
+BAD_FILE_PATH = re.compile(r"tender|annual.?report|recruit|result|advt|advertis|vacanc|minutes|newsletter|budget|photo|gallery|press|speech|"
+                           r"brochure|calendar|telephone|contact|whos.?who|organogram|rti|award|quiz|poster|invitation|merit|interview", re.I)
+
+
+def pdf_title(data):
+    """A document's own title: its PDF metadata title, else a clear heading on its first page. None when neither reads like one."""
+    try:
+        import io
+        from pypdf import PdfReader
+        rd = PdfReader(io.BytesIO(data))
+        meta = ((rd.metadata or {}).get("/Title") or "").strip()
+        meta = re.sub(r"^(microsoft (word|powerpoint) - |untitled)", "", meta, flags=re.I).strip()
+        if len(meta) >= 12 and len(meta.split()) >= 3 and re.search(r"[a-z]{3}", meta) and not looks_like_filename(meta) and not DOC_EXT.search(meta):
+            return tidy(meta)[:300]
+        text = (rd.pages[0].extract_text() or "")[:3000] if rd.pages else ""
+    except Exception:
+        return None
+    lines = [re.sub(r"\s+", " ", x).strip() for x in text.splitlines()]
+    for i, ln in enumerate(lines[:40]):
+        if 15 <= len(ln) <= 200 and STRONG_TITLE.search(ln) and re.search(r"[a-z]{3}", ln, re.I) and not re.match(r"^(no\.|f\.? ?no|dated|to|subject\s*:?\s*$)", ln, re.I):
+            t = ln
+            if i + 1 < len(lines) and 3 <= len(lines[i + 1]) <= 60 and re.match(r"^[\(\[]?(19|20)\d\d|^\d{4}$|^[\w ,&-]+(19|20)\d\d\)?$", lines[i + 1]):
+                t += " " + lines[i + 1]      # a heading broken over two lines ("National Policy on ..." / "2015")
+            return tidy(re.sub(r"^\s*(subject|sub)\s*[:.-]\s*", "", t, flags=re.I))[:300]
+    return None
 
 
 def norm_url(u):
@@ -746,6 +777,9 @@ def _crawl(site, src, dry):
                 d["title"] = row[:300]
             else:
                 del docs[k]
+    files_listed = []
+    if site.archive:
+        files_listed = archived_file_docs(site, docs, t_start, dry)
     # verify files (first bytes) — official domain only
     verified = []
     todo = list(docs.values())[:MAX_DOCS]
@@ -780,7 +814,45 @@ def _crawl(site, src, dry):
                 break
         if dry and len(verified) >= 15:
             break
+    verified += files_listed
     return site, seen_pages, docs, verified
+
+
+def archived_file_docs(site, docs, t_start, dry):
+    """Files the Internet Archive saved from this site recently that the page crawl did not reach (most of these sites are
+    JavaScript apps whose saved pages are empty shells). Each file is opened and kept only if its own title reads like a
+    policy, Act, rule or guideline."""
+    have = {norm_url(d["url"]) for d in docs.values()}
+    files = [(ts, orig) for k, (ts, orig) in site.archived_files().items()
+             if k not in have and site.same_site(orig) and site.allowed(orig) and not BAD_FILE_PATH.search(urllib.parse.unquote(orig))]
+    files.sort(key=lambda f: (not GOOD_FILE_PATH.search(urllib.parse.unquote(f[1])), f[1]))
+    limit = 25 if dry else ARCHIVE_FILES
+    k = (time.gmtime().tm_yday // 7) * limit % max(len(files), 1)     # a different slice each week, so every file is reached over time
+    todo = (files[k:] + files[:k])[:limit]
+    out, opened = [], 0
+    site.log.append(f"{len(files)} saved files not reached by the page crawl; opening {len(todo)} this run")
+    for ts, orig in todo:
+        if time.time() - t_start > SITE_BUDGET * 2:
+            site.log.append("stopped opening saved files at time budget; the rest wait for next week")
+            break
+        fname = title_from_filename(orig)
+        title = fname if fname and STRONG_TITLE.search(fname) else None
+        if not title:
+            try:
+                with site._archive_get(f"/web/{ts}id_/{orig}", 120) as r:
+                    data = r.read(12_000_000)
+                opened += 1
+            except Exception as e:
+                site.log.append(f"saved file error {orig[:100]}: {str(e)[:80]}")
+                continue
+            if data[:5] != b"%PDF-":
+                continue
+            title = pdf_title(data) or fname
+        if not title or not DOC_WORDS.search(title) or not_policy(title) or mostly_hindi(title) or JUNK_TITLE.match(title):
+            continue
+        out.append({"title": title, "url": orig, "page": site.base, "context": "", "page_title": "", "snap": ts, "how": "file"})
+    site.log.append(f"opened {opened} saved files; {len(out)} read as policies, Acts, rules or guidelines")
+    return out
 
 
 def to_rows(src, verified):
@@ -823,7 +895,11 @@ def to_rows(src, verified):
                               "archive_copy": f"https://web.archive.org/web/{d['snap']}/{d['url']}",
                               "check_method": ("This ministry's website does not answer servers outside India. The listing and the file were read "
                                                "from the Internet Archive's saved copy of the official site, dated "
-                                               f"{d['snap'][6:8]}-{d['snap'][4:6]}-{d['snap'][:4]}; the link opens the official website.")}),
+                                               f"{d['snap'][6:8]}-{d['snap'][4:6]}-{d['snap'][:4]}; the link opens the official website.")
+                                              if d.get("how") != "file" else
+                                              ("This ministry's website does not answer servers outside India. The Internet Archive saved this file "
+                                               f"from the official website on {d['snap'][6:8]}-{d['snap'][4:6]}-{d['snap'][:4]}; the title was read from "
+                                               "the document itself. The link opens the official website.")}),
             "source_system": "crawler",
             "source_record_id": d["url"],
             "jurisdiction": src.get("jurisdiction", "Central"),
