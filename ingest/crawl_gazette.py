@@ -41,6 +41,12 @@ ROUTINE = re.compile(
     r"seeks to (further )?amend notification|^\s*notif(ication)? \d+ of \d+|amending list|"
     r"\bgroup [abc]\b.{0,20}\bposts?\b|rule 10 ?\(4\)|official languages? \(use", re.I)
 CASED = re.compile(r"\bADD\b|\bCustoms ADD\b")       # "ADD" = anti-dumping duty, in capitals
+ROUTINE2 = re.compile(
+    r"^in pursuance of sub ?-?rule|bureau of indian standards hereby makes|^in partial modification"
+    r"|final finding|sunset review|\bssr\b|minimum import price|\bmip\b|anti.?subsid"
+    r"|cadre strength|\b(ias|ips|ifs)\b.*(pay|cadre|fixation)|officer.*(service|amendment) regulation|stenographer"
+    r"|library and information officer|standard input output norm|\bsions?\b|^amendment to public notice", re.I)
+RAIL_LAND = re.compile(r"level crossing|\blc no|\b(7a|20 ?e|20 ?f|20a)\b|land schedule|\brob\b|special railway project|railway land", re.I)
 COMMITTEE = re.compile(r"\bcommittee\b|\bcommission\b|\btask force\b|\bworking group\b|\bboard\b|\bcouncil\b", re.I)
 RULE_WORDS = re.compile(r"\b(rules?|regulations?|policy|code|act|scheme|guidelines)\b", re.I)
 
@@ -75,6 +81,8 @@ def keep(row):
     part, title = row["part"], row["title"]
     if not title or ROUTINE.search(title) or CASED.search(title) or (len(re.findall(r"[A-Za-z]{2,}", title)) < 3 and not RULE_WORDS.search(title)):
         return False                              # routine notice, or a subject too short to name the document ("COW")
+    if ROUTINE2.search(title) or ("ailway" in row.get("ministry", "") and RAIL_LAND.search(title)):
+        return False                              # standards lists, trade-remedy cases, staff pay/cadre, railway land
     if COMMITTEE.search(title) and not RULE_WORDS.search(title):
         return False                              # a committee or board being set up, not a rule or policy
     if KEEP_PARTS.search(part):
