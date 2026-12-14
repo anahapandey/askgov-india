@@ -68,7 +68,12 @@ LEGAL_TEXT = re.compile(r"\b(guidelines?|policy|regulations|rules|act|code|circu
 # never policies, whatever words they contain: vacancy notices, RTI disclosure pages, requests for comments on drafts
 NOT_POLICY_HARD = re.compile(
     r"assign(ment|ing)( of)? (the )?(duties|charge)|allocation of departments|distribution of works|transfers? and postings|placement of ias|suspension order|(issuance of |issue of )retirement|retirement notification|retirement on superannuation|no demand certificate|study visit|visit of the (department|parliamentary)|tour programme|tables? of benefits|release order|re-?allocation order|nomination of officers|selection for the post|record note|sanction for purchase|\bretender|rsp of (diesel|petrol)|trai[- ]audit|\baudit (broadband|bihar|west|north|kolkata)|engagement of standing counsel|designation of nodal|deployment of (pg|venue|teachers)|plantation of|celebrations?-?\s*\d{4}|grant of accreditation to|withdrawa?l of cases|preparatory meeting|seeking of vigilance|notice inviting application|pib (note|release)|press ?rel[ea]+se|dearness allowance|^\W*(order:?\s*)?(re-?)?constitution of (the )?.{0,80}(committee|selection board|board of inspection|panel|task force|unit|communities)\b|vacancy circular|notice of vacanc|release of stipend|^\W*(the )?particulars of|manuals and records held|information on points|"
-    r"review meeting|seeking comments|comments/views/suggestions|comments solicited|inviting comments|public comments on draft", re.I)
+    r"review meeting|seeking comments|comments/views/suggestions|comments solicited|inviting comments|public comments on draft|"
+    # case orders, staff matters and news found among ministries' saved files
+    r"\bcgit\s*-?\d|\border\s+(dated|dt\.?)\b|\b(vrs|refusal|appointment|sanction|recognition|extension|extn|panel|allocation)\s+order\b|"
+    r"^\W*(order|om|o\.m\.?)\s+(dated|dt|\d)|\bshri\b|\bsmt\.?\b|list of holidays|\bspeech\b|media coverage|\bfaqs?\b|frequently asked questions|"
+    r"\b(wins|felicitates|medal table|named .* of the year|to host)\b|\bcontingent\b|\btrophy\b|kvi policy and establishment section|"
+    r"citizens.?.?charter|at a glance|travelling allowance|housing loan|syllabus|\bfor the year \d{4}\b|^\W*circular \d+ documents?\W*$", re.I)
 
 
 def not_policy(t):
