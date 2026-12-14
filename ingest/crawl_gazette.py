@@ -31,7 +31,12 @@ ROUTINE = re.compile(
     r"commemorative coin|\bcoin\b|transfer of|posting|retire|vacanc|recruitment rules for the post|tribunal|\bpresiding officer|"
     r"holiday|exemption to m/s|in respect of m/s|\bm/s\b|extension of (term|tenure)|constitution of (the )?.{0,60}(committee|board|council)|"
     r"rescind|supersession of notification|publication of (the )?notification|notification under section|"
-    r"election|bye-election|delimitation order|polling|nodal officer", re.I)
+    r"election|bye-election|delimitation order|polling|nodal officer|"
+    r"recruitment rules|\bposts?\b.*\brules\b|\bsamiti\b|hindi salahkar|"
+    r"(coverage|implementation) of (the )?esi scheme in|extension of (the )?esi|"
+    r"\bexempt|\bpus\b|declares? .{0,40}public utility", re.I)
+COMMITTEE = re.compile(r"\bcommittee\b|\bcommission\b|\btask force\b|\bworking group\b|\bboard\b|\bcouncil\b", re.I)
+RULE_WORDS = re.compile(r"\b(rules?|regulations?|policy|code|act|scheme|guidelines)\b", re.I)
 
 
 def clean(t):
@@ -62,8 +67,10 @@ def to_iso(d):
 
 def keep(row):
     part, title = row["part"], row["title"]
-    if not title or ROUTINE.search(title):
-        return False
+    if not title or ROUTINE.search(title) or (len(re.findall(r"[A-Za-z]{2,}", title)) < 3 and not RULE_WORDS.search(title)):
+        return False                              # routine notice, or a subject too short to name the document ("COW")
+    if COMMITTEE.search(title) and not RULE_WORDS.search(title):
+        return False                              # a committee or board being set up, not a rule or policy
     if KEEP_PARTS.search(part):
         return True
     return bool(ORDERS_PART.search(part) and POLICY_WORDS.search(title))
@@ -174,6 +181,8 @@ def to_rows(items):
         ministry = r["ministry"]
         body = r["department"] if r["department"] not in ("", "Not Applicable") else ministry
         title = r["title"]
+        if len(re.findall(r"[A-Za-z]{2,}", title)) < 4:      # a bare subject such as "Wage Rules": say whose and when
+            title = f"{title} ({ministry}, Gazette of India, {r['published']})"
         itype = C.type_with_page_hint(title, "")
         if r["part"] == "Part II-Section 1" and re.search(r"\bact\b", title, re.I):
             itype = "Amendment" if re.search(r"amendment", title, re.I) else "Act"
