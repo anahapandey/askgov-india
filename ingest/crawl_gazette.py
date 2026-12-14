@@ -31,7 +31,7 @@ ROUTINE = re.compile(
     r"commemorative coin|\bcoin\b|transfer of|posting|retire|vacanc|recruitment rules for the post|tribunal|\bpresiding officer|"
     r"holiday|exemption to m/s|in respect of m/s|\bm/s\b|extension of (term|tenure)|constitution of (the )?.{0,60}(committee|board|council)|"
     r"rescind|supersession of notification|publication of (the )?notification|notification under section|"
-    r"election|bye-election|delimitation order|polling", re.I)
+    r"election|bye-election|delimitation order|polling|nodal officer", re.I)
 
 
 def clean(t):
@@ -118,6 +118,24 @@ class Gazette:
                         "gid": gid, "category": "Extra Ordinary" if "-E-" in gid else "Weekly"})
         return out
 
+    def next_page(self, n, first_gid):
+        """Click the pager link for page n (or the '...' link that shows the next block of pages), then wait until
+        the table shows different gazettes. False when there is no such link or the table did not change."""
+        links = self.page.query_selector_all("#gvGazetteList a")
+        target = next((a for a in links if clean(a.inner_text()) == str(n)), None)
+        if target is None:
+            dots = [a for a in links if clean(a.inner_text()) == "..."]
+            target = dots[-1] if dots else None
+        if target is None:
+            return False
+        self.nav(lambda: target.click())
+        for _ in range(60):
+            rows = self.rows_on_page()
+            if rows and rows[0]["gid"] != first_gid:
+                return True
+            time.sleep(1)
+        return False
+
     def search_year(self, ministry, year, deadline):
         """All gazettes of one ministry in one year, every result page."""
         self.dialogs.clear()
@@ -141,9 +159,7 @@ class Gazette:
             if len(rows) >= total or not got or time.time() > deadline:
                 break
             page_no += 1
-            # the page links are postbacks: __doPostBack('gvGazetteList','Page$N')
-            self.nav(lambda: self.page.evaluate("n => __doPostBack('gvGazetteList', 'Page$' + n)", page_no))
-            if page_no > 400:
+            if page_no > 400 or not self.next_page(page_no, got[0]["gid"]):
                 break
         return total, rows
 
