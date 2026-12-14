@@ -34,7 +34,13 @@ ROUTINE = re.compile(
     r"election|bye-election|delimitation order|polling|nodal officer|"
     r"recruitment rules|\bposts?\b.*\brules\b|\bsamiti\b|hindi salahkar|"
     r"(coverage|implementation) of (the )?esi scheme in|extension of (the )?esi|"
-    r"\bexempt|\bpus\b|declares? .{0,40}public utility", re.I)
+    r"\bexempt|\bpus\b|declares? .{0,40}public utility|"
+    # Finance: notices that apply to one taxpayer, one fund or one imported product
+    r"in the case of|u/s 10\(23fe\)|u/s 80g|\b80g\b|\banti.?dumping\b|\badd on\b|\bmtr of\b|\bcvd\b|countervailing|safeguard duty|"
+    r"special court|\bitr\b|form no\.?\s*\d|^\s*in exercise of the powers conferred|notification of securities|"
+    r"seeks to (further )?amend notification|^\s*notif(ication)? \d+ of \d+|amending list|"
+    r"\bgroup [abc]\b.{0,20}\bposts?\b|rule 10 ?\(4\)|official languages? \(use", re.I)
+CASED = re.compile(r"\bADD\b|\bCustoms ADD\b")       # "ADD" = anti-dumping duty, in capitals
 COMMITTEE = re.compile(r"\bcommittee\b|\bcommission\b|\btask force\b|\bworking group\b|\bboard\b|\bcouncil\b", re.I)
 RULE_WORDS = re.compile(r"\b(rules?|regulations?|policy|code|act|scheme|guidelines)\b", re.I)
 
@@ -67,7 +73,7 @@ def to_iso(d):
 
 def keep(row):
     part, title = row["part"], row["title"]
-    if not title or ROUTINE.search(title) or (len(re.findall(r"[A-Za-z]{2,}", title)) < 3 and not RULE_WORDS.search(title)):
+    if not title or ROUTINE.search(title) or CASED.search(title) or (len(re.findall(r"[A-Za-z]{2,}", title)) < 3 and not RULE_WORDS.search(title)):
         return False                              # routine notice, or a subject too short to name the document ("COW")
     if COMMITTEE.search(title) and not RULE_WORDS.search(title):
         return False                              # a committee or board being set up, not a rule or policy
