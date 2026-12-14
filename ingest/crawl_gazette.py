@@ -126,6 +126,7 @@ class Gazette:
         time.sleep(PAUSE)
         self.page.check("#rdb_Option_1")
         time.sleep(PAUSE)
+        self.page.wait_for_selector("#txtDateFrom", state="attached", timeout=60000)
         self.page.evaluate("([a,b]) => {document.getElementById('txtDateFrom').value=a; document.getElementById('txtDateTo').value=b;}",
                            [f"01-Jan-{year}", f"31-Dec-{year}"])
         self.nav(lambda: self.page.click("#ImgSubmitDetails"))
@@ -209,7 +210,11 @@ def main(args):
                 print(f"time budget reached; {len(names) - k} ministries wait for the next run", flush=True)
                 break
             try:
-                total, items = g.search_year(name, year, deadline)
+                try:
+                    total, items = g.search_year(name, year, deadline)
+                except Exception:
+                    time.sleep(10)                       # one retry: the form sometimes redraws slowly
+                    total, items = g.search_year(name, year, deadline)
             except Exception as e:
                 print(f"[{name}] error: {str(e)[:150]}", flush=True)
                 report["ministries"][name] = {"error": str(e)[:200]}
@@ -223,6 +228,9 @@ def main(args):
             seen = set()
             kept = [r for r in kept if not (r["gid"] in seen or seen.add(r["gid"]))]
             rows = to_rows(kept)
+            if total and "--show-all" in args:
+                for r in items:
+                    print(f"   {'KEEP' if keep(r) else 'drop'} {r['part'][:36]:<36} {r['title'][:120]}", flush=True)
             if total:
                 print(f"[{name}] {year}: {total} gazettes, read {len(items)}, kept {len(rows)}", flush=True)
                 for r in rows[:4 if dry else 0]:

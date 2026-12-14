@@ -89,6 +89,7 @@ jobs:
           ARGS=(--year "${{ matrix.year }}" --part "${{ matrix.part }}/3" --report gazette-${{ matrix.year }}-${{ matrix.part }}.json)
           [ "${{ github.event.inputs.dry }}" = "yes" ] && ARGS+=(--dry-run)
           [ -n "$ONLY" ] && ARGS+=(--only "$ONLY")
+          [ "${{ github.event.inputs.dry }}" = "yes" ] && [ -n "$ONLY" ] && ARGS+=(--show-all)
           [[ "$MAXM" =~ ^[0-9]+$ ]] && ARGS+=(--max-ministries "$MAXM")
           python3 -I ingest/crawl_gazette.py "${ARGS[@]}"
       - name: Save report
