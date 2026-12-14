@@ -1,0 +1,100 @@
+name: Read the Gazette of India (Acts, rules, regulations, resolutions)
+
+# The Gazette of India is the official record of every central Act, rule and regulation. Each job reads one year
+# for a share of the ministries from the Gazette's own search, in a headless browser, and keeps Acts, rules,
+# regulations and government resolutions. At most three jobs run at once so the Gazette site is read gently.
+# Every week the current year is read again for new gazettes; past years are read once, by hand.
+on:
+  schedule:
+    - cron: "41 20 * * 3"   # Thursdays, 02:11 IST
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Years to read, e.g. 2025 or 2019,2020 or 2010-2018 (blank = this year)"
+        required: false
+        default: ""
+      dry:
+        description: "Dry run (no upload): yes or no"
+        required: false
+        default: "no"
+      only:
+        description: "Only ministries whose name contains this (blank = all)"
+        required: false
+        default: ""
+      max_ministries:
+        description: "Read at most this many ministries per job (blank = no limit; for tests)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawl-gazette
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          YEARS: ${{ github.event.inputs.years }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re, time
+          y = (os.environ.get("YEARS") or "").replace(" ", "")
+          this = int(time.strftime("%Y"))
+          years = []
+          for part in (y.split(",") if y else [str(this)]):
+              if not re.fullmatch(r"\d{4}(-\d{4})?", part):
+                  raise SystemExit(f"bad year: {part}")
+              a, b = (part.split("-") + [part])[:2]
+              years += list(range(int(a), int(b) + 1))
+          years = [x for x in dict.fromkeys(years) if 1950 <= x <= this]
+          jobs = [{"year": x, "part": p} for x in years for p in range(3)]
+          print("matrix=" + json.dumps({"include": jobs}))
+          PY
+
+  read:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cryptography pypdf playwright && python3 -m playwright install --with-deps chromium
+      - name: Check database secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 -I ingest/check_secrets.py
+      - name: Read the Gazette and upload
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          ONLY: ${{ github.event.inputs.only }}
+          MAXM: ${{ github.event.inputs.max_ministries }}
+        run: |
+          ARGS=(--year "${{ matrix.year }}" --part "${{ matrix.part }}/3" --report gazette-${{ matrix.year }}-${{ matrix.part }}.json)
+          [ "${{ github.event.inputs.dry }}" = "yes" ] && ARGS+=(--dry-run)
+          [ -n "$ONLY" ] && ARGS+=(--only "$ONLY")
+          [[ "$MAXM" =~ ^[0-9]+$ ]] && ARGS+=(--max-ministries "$MAXM")
+          python3 -I ingest/crawl_gazette.py "${ARGS[@]}"
+      - name: Save report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gazette-${{ matrix.year }}-${{ matrix.part }}
+          path: gazette-${{ matrix.year }}-${{ matrix.part }}.json
+          if-no-files-found: ignore

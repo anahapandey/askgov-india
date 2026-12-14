@@ -1,0 +1,251 @@
+"""Gazette of India (egazette.gov.in): every Act, rule, regulation and government resolution published by each
+ministry, read from the Gazette's own search, one ministry and one year at a time.
+
+The Gazette is the official record: a central Act, rule or regulation has legal force only once published in it.
+Its search pages are ASP.NET forms, so they are read in a headless browser, the same way a person uses them:
+home page -> Search -> Search by Ministry -> ministry, 'Date Wise', 1 Jan - 31 Dec -> Submit -> page through results.
+The crawler names itself (AskGovIndiaBot) and pauses between pages.
+
+Kept: Part I-Section 1 (resolutions: national policies are published here), Part II-Section 1 (Acts),
+Part II-Section 3(i) (rules, regulations and statutory notifications), Part II-Section 4 (defence rules),
+Part III-Section 4 (regulations of statutory bodies), and Part II-Section 3(ii) orders whose subject names rules,
+regulations, a policy, a scheme or a code. Not kept: land acquisition, appointments, delegations, exchange rates,
+tariff values, securities auctions, corrigenda, drafts and similar routine notices.
+
+Usage: crawl_gazette.py --year 2025 [--part 0/3] [--only "Labour"] [--max-ministries N] [--dry-run] [--report r.json]
+"""
+import hashlib, json, os, re, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import crawl_sites as C
+
+HOME = "https://egazette.gov.in/"
+PAUSE = float(os.environ.get("GAZETTE_PAUSE", "2.5"))
+BUDGET = float(os.environ.get("GAZETTE_BUDGET", str(5.5 * 3600)))
+
+KEEP_PARTS = re.compile(r"^Part I-Section 1$|^Part II-Section 1$|^Part II-Section 3-Sub-Section \(i\)$|^Part II-Section 4$|^Part III-Section 4$", re.I)
+ORDERS_PART = re.compile(r"^Part II-Section 3-Sub-Section \(ii\)$|^Part II-Section 3$", re.I)
+POLICY_WORDS = re.compile(r"\b(rules?|regulations?|policy|scheme|code|act,? (19|20)\d\d|amendment|order,? (19|20)\d\d|guidelines|standards?|bye-?laws?|framework|resolution)\b", re.I)
+ROUTINE = re.compile(
+    r"\bdraft\b|corrigend|errat|acquisition|acquire|\b3a\b|\b3d\b|\b3g\b|section 3\s?a|section 3\s?d|section 20\s?[ae]|\barul\b|right of user|"
+    r"land (for|in|to be)|appoint|nominat|delegat|authoris|authoriz|exchange rate|tariff value|auction|government stock|\bg-?secs?\b|"
+    r"commemorative coin|\bcoin\b|transfer of|posting|retire|vacanc|recruitment rules for the post|tribunal|\bpresiding officer|"
+    r"holiday|exemption to m/s|in respect of m/s|\bm/s\b|extension of (term|tenure)|constitution of (the )?.{0,60}(committee|board|council)|"
+    r"rescind|supersession of notification|publication of (the )?notification|notification under section|"
+    r"election|bye-election|delimitation order|polling", re.I)
+
+
+def clean(t):
+    return re.sub(r"\s+", " ", t or "").strip()
+
+
+def title_of(subject):
+    """'Wage Rules ( , , , ...)' or 'X (New Gazette, Impacted Rule : ...)' -> 'Wage Rules' / 'X'."""
+    t = re.split(r"\s*\((New Gazette|Change in Substance|Amendment Gazette|\s*,)", subject)[0]
+    return clean(t).rstrip(" .")[:400]
+
+
+def pdf_url(gid, published):
+    """CG-DL-E-31122025-268946 -> https://egazette.gov.in/WriteReadData/2025/268946.pdf (the address the Gazette serves)."""
+    m = re.search(r"-(\d{8})-(\d+)$", gid)
+    if not m:
+        return None
+    year = published[-4:] if re.search(r"\d{4}$", published or "") else m.group(1)[-4:]
+    return f"https://egazette.gov.in/WriteReadData/{year}/{m.group(2)}.pdf"
+
+
+def to_iso(d):
+    try:
+        return time.strftime("%Y-%m-%d", time.strptime(d, "%d-%b-%Y"))
+    except Exception:
+        return None
+
+
+def keep(row):
+    part, title = row["part"], row["title"]
+    if not title or ROUTINE.search(title):
+        return False
+    if KEEP_PARTS.search(part):
+        return True
+    return bool(ORDERS_PART.search(part) and POLICY_WORDS.search(title))
+
+
+class Gazette:
+    def __init__(self):
+        from playwright.sync_api import sync_playwright
+        self._pw = sync_playwright().start()
+        self.browser = self._pw.chromium.launch()
+        self.page = self.browser.new_page(user_agent=C.UA)
+        self.dialogs = []
+        self.page.on("dialog", lambda d: (self.dialogs.append(d.message), d.accept()))
+        self.page.set_default_timeout(120000)
+
+    def close(self):
+        self.browser.close()
+        self._pw.stop()
+
+    def nav(self, action):
+        try:
+            with self.page.expect_navigation(timeout=240000):
+                action()
+        except Exception:
+            pass                                 # a search with no result shows a dialog and stays on the page
+        time.sleep(PAUSE)
+
+    def open_ministry_search(self):
+        self.page.goto(HOME, timeout=180000)
+        time.sleep(PAUSE)
+        self.nav(lambda: self.page.click("#sgzt"))
+        self.nav(lambda: self.page.click("#btnMinistry"))
+
+    def ministries(self):
+        self.open_ministry_search()
+        return [clean(o.inner_text()) for o in self.page.query_selector_all("#ddlMinistry option")][1:]
+
+    def rows_on_page(self):
+        out = []
+        for tr in self.page.query_selector_all("#gvGazetteList tr"):
+            cells = [clean(td.inner_text()) for td in tr.query_selector_all("td")]
+            if len(cells) < 9 or not re.match(r"^\d+\.?$", cells[0]):
+                continue
+            gid = next((c for c in cells if re.search(r"^C[GS]-[A-Z]{2}-[EW]-\d{8}-\d+$", c)), None)
+            if not gid:
+                continue
+            i = cells.index(gid)
+            # columns: S.No, Ministry, Department, Office, Subject, [Category], Part & Section, Issue Date, Publish Date, Gazette ID, Download
+            part = next((c for c in cells[4:i] if re.match(r"^(Part|CSL|No Part)", c)), "")
+            out.append({"ministry": cells[1], "department": cells[2], "office": cells[3], "subject": cells[4],
+                        "title": title_of(cells[4]), "part": part, "issued": cells[i - 2], "published": cells[i - 1],
+                        "gid": gid, "category": "Extra Ordinary" if "-E-" in gid else "Weekly"})
+        return out
+
+    def search_year(self, ministry, year, deadline):
+        """All gazettes of one ministry in one year, every result page."""
+        self.dialogs.clear()
+        self.open_ministry_search()
+        self.page.select_option("#ddlMinistry", label=ministry)
+        time.sleep(PAUSE)
+        self.page.check("#rdb_Option_1")
+        time.sleep(PAUSE)
+        self.page.evaluate("([a,b]) => {document.getElementById('txtDateFrom').value=a; document.getElementById('txtDateTo').value=b;}",
+                           [f"01-Jan-{year}", f"31-Dec-{year}"])
+        self.nav(lambda: self.page.click("#ImgSubmitDetails"))
+        body = clean(self.page.inner_text("body"))
+        m = re.search(r"Total No\.? of Gazettes?\s*:?\s*(\d+)", body)
+        if not m:
+            return 0, []
+        total, rows, page_no = int(m.group(1)), [], 1
+        while True:
+            got = self.rows_on_page()
+            rows += got
+            if len(rows) >= total or not got or time.time() > deadline:
+                break
+            page_no += 1
+            # the page links are postbacks: __doPostBack('gvGazetteList','Page$N')
+            self.nav(lambda: self.page.evaluate("n => __doPostBack('gvGazetteList', 'Page$' + n)", page_no))
+            if page_no > 400:
+                break
+        return total, rows
+
+
+def to_rows(items):
+    rows = []
+    for r in items:
+        url = pdf_url(r["gid"], r["published"])
+        if not url:
+            continue
+        date = to_iso(r["issued"]) or to_iso(r["published"])
+        ministry = r["ministry"]
+        body = r["department"] if r["department"] not in ("", "Not Applicable") else ministry
+        title = r["title"]
+        itype = C.type_with_page_hint(title, "")
+        if r["part"] == "Part II-Section 1" and re.search(r"\bact\b", title, re.I):
+            itype = "Amendment" if re.search(r"amendment", title, re.I) else "Act"
+        elif r["part"] == "Part III-Section 4" and itype == "Other":
+            itype = "Regulations"
+        elif itype == "Other":
+            itype = "Notification"
+        sectors = [s for s in C.sectors_for(ministry, title)] or ["governance-law"]
+        rows.append({
+            "policy_id": "gz-" + hashlib.sha1(r["gid"].encode()).hexdigest()[:20],
+            "title": title, "instrument_type": itype, "sector_ids": sectors,
+            "ministry": ministry, "issuing_body": body, "gazette_ref": f"{r['gid']} ({r['part']})",
+            "year": int(date[:4]) if date else None, "date_issued": date, "status": "Unknown", "summary": None,
+            "keywords": [ministry, "Gazette of India"], "official_url": url, "trust_level": "official_listing",
+            "verification": {"source": "Gazette of India (egazette.gov.in)", "listed_on": "https://egazette.gov.in/SearchMenu.aspx",
+                             "gazette_id": r["gid"], "gazette_part": r["part"], "published": to_iso(r["published"]),
+                             "content_checked": False,
+                             "check_method": f"Listed in the Gazette of India search under {ministry}, {r['part']}, gazette {r['gid']}, "
+                                             f"published {r['published']}. The link opens the Gazette's own PDF."},
+            "source_system": "gazette", "source_record_id": r["gid"], "jurisdiction": "Central",
+        })
+    return rows
+
+
+def main(args):
+    year = int(args[args.index("--year") + 1])
+    dry = "--dry-run" in args
+    only = args[args.index("--only") + 1].lower() if "--only" in args else None
+    report_path = args[args.index("--report") + 1] if "--report" in args else None
+    max_m = int(args[args.index("--max-ministries") + 1]) if "--max-ministries" in args else None
+    t0 = time.time()
+    deadline = t0 + BUDGET
+    g = Gazette()
+    report = {"year": year, "ministries": {}, "kept": 0, "seen": 0, "uploaded": 0, "unfinished": []}
+    try:
+        names = g.ministries()
+        if only:
+            names = [n for n in names if only in n.lower()]
+        if "--part" in args:
+            i, n = map(int, args[args.index("--part") + 1].split("/"))
+            names = names[i::n]
+        if max_m:
+            names = names[:max_m]
+        print(f"{len(names)} ministries for {year}", flush=True)
+        if not dry:
+            import load_indiacode as L
+        for k, name in enumerate(names):
+            if time.time() > deadline:
+                report["unfinished"] = names[k:]
+                print(f"time budget reached; {len(names) - k} ministries wait for the next run", flush=True)
+                break
+            try:
+                total, items = g.search_year(name, year, deadline)
+            except Exception as e:
+                print(f"[{name}] error: {str(e)[:150]}", flush=True)
+                report["ministries"][name] = {"error": str(e)[:200]}
+                try:
+                    g.close()
+                except Exception:
+                    pass
+                g = Gazette()
+                continue
+            kept = [r for r in items if keep(r)]
+            seen = set()
+            kept = [r for r in kept if not (r["gid"] in seen or seen.add(r["gid"]))]
+            rows = to_rows(kept)
+            if total:
+                print(f"[{name}] {year}: {total} gazettes, read {len(items)}, kept {len(rows)}", flush=True)
+                for r in rows[:4 if dry else 0]:
+                    print(f"     {r['instrument_type']:<12} {r['gazette_ref'][:45]:<45} {r['title'][:110]}", flush=True)
+            if rows and not dry:
+                for j in range(0, len(rows), 50):
+                    L.rpc("ingest_policies", {"token": L.env("INGEST_TOKEN"), "rows": rows[j:j + 50], "source": "gazette"})
+                report["uploaded"] += len(rows)
+            report["seen"] += len(items)
+            report["kept"] += len(rows)
+            if total:
+                report["ministries"][name] = {"total": total, "read": len(items), "kept": len(rows),
+                                              "sample": [r["title"][:120] for r in rows[:5]]}
+    finally:
+        try:
+            g.close()
+        except Exception:
+            pass
+    report["seconds"] = round(time.time() - t0)
+    print(f"YEAR {year}: read {report['seen']} gazettes, kept {report['kept']}, uploaded {report['uploaded']} ({report['seconds']}s)", flush=True)
+    if report_path:
+        json.dump(report, open(report_path, "w"), indent=1, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
