@@ -6,17 +6,20 @@ import crawl_gazette as G
 import crawl_sites as C
 
 
+g = G.Gazette()
+
+
 def ok(url):
     try:
-        req = urllib.request.Request(url, method="GET", headers={"User-Agent": C.UA, "Range": "bytes=0-1023"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            head = r.read(8)
-            return f"{r.status} {r.headers.get('Content-Type')} {head[:5]!r}"
+        r = g.page.context.request.get(url, timeout=60000)
+        return f"{r.status} {r.headers.get('content-type')} {r.body()[:5]!r}"
     except Exception as e:
         return f"fail {e}"
 
 
-g = G.Gazette()
+urls = []
+g.page.context.on("request", lambda rq: urls.append(rq.url) if "WriteReadData" in rq.url or ".pdf" in rq.url.lower() else None)
+g.page.context.on("page", lambda pg: urls.append("POPUP " + pg.url))
 for ministry, year in [("Ministry of Labour and Employment", 2005), ("Ministry of Labour and Employment", 2012),
                        ("Ministry of Environment, Forest and Climate Change", 2016)]:
     g.search_year(ministry, year, time.time() + 60)
@@ -35,4 +38,16 @@ for ministry, year in [("Ministry of Labour and Employment", 2005), ("Ministry o
                 u = f"https://egazette.gov.in/WriteReadData/{y}/{n}.pdf"
                 print("  ", u, ok(u), flush=True)
                 time.sleep(2)
+# click the first Download button of the last search and see where it goes
+try:
+    urls.clear()
+    with g.page.context.expect_page(timeout=30000) as pop:
+        g.page.click("#gvGazetteList_imgbtndownload_0")
+    pg = pop.value
+    pg.wait_for_load_state(timeout=30000)
+    print("   CLICK popup", pg.url, flush=True)
+except Exception as e:
+    print("   CLICK no popup", e, flush=True)
+time.sleep(5)
+print("   CLICK urls", urls[:5], g.page.url, flush=True)
 g.close()
