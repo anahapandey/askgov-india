@@ -65,12 +65,13 @@ def title_of(subject):
     return clean(t).rstrip(" .")[:400]
 
 
-def pdf_url(gid, published):
-    """CG-DL-E-31122025-268946 -> https://egazette.gov.in/WriteReadData/2025/268946.pdf (the address the Gazette serves)."""
+def pdf_url(gid, issued):
+    """CG-DL-E-31122025-268946 issued 30-Dec-2025 -> https://egazette.gov.in/WriteReadData/2025/268946.pdf.
+    The folder is the year of the ISSUE date (checked by pressing the site's own Download button)."""
     m = re.search(r"-(\d{8})-(\d+)$", gid)
     if not m:
         return None
-    year = published[-4:] if re.search(r"\d{4}$", published or "") else m.group(1)[-4:]
+    year = issued[-4:] if re.search(r"\d{4}$", issued or "") else m.group(1)[-4:]
     return f"https://egazette.gov.in/WriteReadData/{year}/{m.group(2)}.pdf"
 
 
@@ -133,14 +134,18 @@ class Gazette:
             if len(cells) < 9 or not re.match(r"^\d+\.?$", cells[0]):
                 continue
             gid = next((c for c in cells if re.search(r"^C[GS]-[A-Z]{2}-[EW]-\d{8}-\d+$", c)), None)
-            if not gid:
+            old = next((c for c in cells if re.search(r"^NOT available \(\s*\d+\s*\)$", c)), None)
+            if not (gid or old):
                 continue
-            i = cells.index(gid)
+            i = cells.index(gid or old)
+            if old:                                # older gazettes have no gazette ID, only the site's own number
+                gid = "Gazette no. " + re.search(r"\d+", old).group(0)
             # columns: S.No, Ministry, Department, Office, Subject, [Category], Part & Section, Issue Date, Publish Date, Gazette ID, Download
             part = next((c for c in cells[4:i] if re.match(r"^(Part|CSL|No Part)", c)), "")
             out.append({"ministry": cells[1], "department": cells[2], "office": cells[3], "subject": cells[4],
                         "title": title_of(cells[4]), "part": part, "issued": cells[i - 2], "published": cells[i - 1],
-                        "gid": gid, "category": "Extra Ordinary" if "-E-" in gid else "Weekly"})
+                        "gid": gid, "category": cells[5] if cells[5] in ("Extra Ordinary", "Weekly") else "",
+                        "button": f"#gvGazetteList_imgbtndownload_{len(out)}", "url": None})
         return out
 
     def next_page(self, n, first_gid):
@@ -160,6 +165,27 @@ class Gazette:
                 return True
             time.sleep(1)
         return False
+
+    def download_url(self, button):
+        """Older gazettes: press the row's Download button, as a reader would, and note the PDF address it opens."""
+        seen = []
+        grab = lambda rq: seen.append(rq.url) if "/WriteReadData/" in rq.url else None
+        self.page.context.on("request", grab)
+        try:
+            with self.page.context.expect_page(timeout=45000) as pop:
+                self.page.click(button)
+            pg = pop.value
+            for _ in range(20):
+                if seen:
+                    break
+                time.sleep(0.5)
+            pg.close()
+        except Exception:
+            pass
+        finally:
+            self.page.context.remove_listener("request", grab)
+        time.sleep(PAUSE)
+        return seen[0] if seen else None
 
     def search_year(self, ministry, year, deadline):
         """All gazettes of one ministry in one year, every result page."""
@@ -182,6 +208,9 @@ class Gazette:
         total, rows, page_no = int(m.group(1)), [], 1
         while True:
             got = self.rows_on_page()
+            for r in got:
+                if r["gid"].startswith("Gazette no.") and keep(r):
+                    r["url"] = self.download_url(r["button"])
             rows += got
             if len(rows) >= total or not got or time.time() > deadline:
                 break
@@ -194,7 +223,7 @@ class Gazette:
 def to_rows(items):
     rows = []
     for r in items:
-        url = pdf_url(r["gid"], r["published"])
+        url = r.get("url") or pdf_url(r["gid"], r["issued"])
         if not url:
             continue
         date = to_iso(r["issued"]) or to_iso(r["published"])
@@ -220,7 +249,8 @@ def to_rows(items):
             "verification": {"source": "Gazette of India (egazette.gov.in)", "listed_on": "https://egazette.gov.in/SearchMenu.aspx",
                              "gazette_id": r["gid"], "gazette_part": r["part"], "published": to_iso(r["published"]),
                              "content_checked": False,
-                             "check_method": f"Listed in the Gazette of India search under {ministry}, {r['part']}, gazette {r['gid']}, "
+                             "check_method": f"Listed in the Gazette of India search under {ministry}, {r['part']}, "
+                                             f"{'gazette ' if r['gid'].startswith('C') else ''}{r['gid']}, "
                                              f"published {r['published']}. The link opens the Gazette's own PDF."},
             "source_system": "gazette", "source_record_id": r["gid"], "jurisdiction": "Central",
         })
