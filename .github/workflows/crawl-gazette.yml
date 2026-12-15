@@ -54,7 +54,7 @@ jobs:
               a, b = (part.split("-") + [part])[:2]
               years += list(range(int(a), int(b) + 1))
           years = [x for x in dict.fromkeys(years) if 1950 <= x <= this]
-          jobs = [{"year": x, "part": p} for x in years for p in range(3)]
+          jobs = [{"year": x, "part": p} for x in years for p in range(6)]
           print("matrix=" + json.dumps({"include": jobs}))
           PY
 
@@ -86,7 +86,7 @@ jobs:
           ONLY: ${{ github.event.inputs.only }}
           MAXM: ${{ github.event.inputs.max_ministries }}
         run: |
-          ARGS=(--year "${{ matrix.year }}" --part "${{ matrix.part }}/3" --report gazette-${{ matrix.year }}-${{ matrix.part }}.json)
+          ARGS=(--year "${{ matrix.year }}" --part "${{ matrix.part }}/6" --report gazette-${{ matrix.year }}-${{ matrix.part }}.json)
           [ "${{ github.event.inputs.dry }}" = "yes" ] && ARGS+=(--dry-run)
           [ -n "$ONLY" ] && ARGS+=(--only "$ONLY")
           [ "${{ github.event.inputs.dry }}" = "yes" ] && [ -n "$ONLY" ] && ARGS+=(--show-all)

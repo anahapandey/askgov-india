@@ -14,7 +14,7 @@ tariff values, securities auctions, corrigenda, drafts and similar routine notic
 
 Usage: crawl_gazette.py --year 2025 [--part 0/3] [--only "Labour"] [--max-ministries N] [--dry-run] [--report r.json]
 """
-import hashlib, json, os, re, sys, time
+import datetime, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crawl_sites as C
 
@@ -171,11 +171,13 @@ class Gazette:
         time.sleep(PAUSE)
         self.page.wait_for_selector("#txtDateFrom", state="attached", timeout=60000)
         self.page.evaluate("([a,b]) => {document.getElementById('txtDateFrom').value=a; document.getElementById('txtDateTo').value=b;}",
-                           [f"01-Jan-{year}", f"31-Dec-{year}"])
+                           [f"01-Jan-{year}", min(datetime.date(year, 12, 31), datetime.date.today()).strftime("%d-%b-%Y")])
         self.nav(lambda: self.page.click("#ImgSubmitDetails"))
         body = clean(self.page.inner_text("body"))
         m = re.search(r"Total No\.? of Gazettes?\s*:?\s*(\d+)", body)
         if not m:
+            if self.dialogs:
+                print(f"  [{ministry}] {year}: site said: {' | '.join(self.dialogs)[:200]}", flush=True)
             return 0, []
         total, rows, page_no = int(m.group(1)), [], 1
         while True:
