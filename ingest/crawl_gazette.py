@@ -45,7 +45,11 @@ ROUTINE2 = re.compile(
     r"^in pursuance of sub ?-?rule|bureau of indian standards hereby makes|^in partial modification"
     r"|final finding|sunset review|\bssr\b|minimum import price|\bmip\b|anti.?subsid"
     r"|cadre strength|\b(ias|ips|ifs)\b.*(pay|cadre|fixation)|officer.*(service|amendment) regulation|stenographer"
-    r"|library and information officer|standard input output norm|\bsions?\b|^amendment to public notice", re.I)
+    r"|library and information officer|standard input output norm|\bsions?\b|^amendment to public notice"
+    r"|^this gazette may contain|^(in pursuance of|in terms of|in exercise of the powers vested|whereas,|regulatory fssai in exercise)"
+    r"|^notification of o/o|^notifying offices|\bOL Act\b|^rrs? for|\bldce\b|balance sheets?|secretary to coal controller|unscr"
+    r"|^publication of extra ordinary notifi", re.I)
+NOT_GOVT = re.compile(r"university|institute of technology|\biit\b|\biim\b|\bnit\b", re.I)
 RAIL_LAND = re.compile(r"level crossing|\blc no|\b(7a|20 ?e|20 ?f|20a)\b|land schedule|\brob\b|special railway project|railway land", re.I)
 COMMITTEE = re.compile(r"\bcommittee\b|\bcommission\b|\btask force\b|\bworking group\b|\bboard\b|\bcouncil\b", re.I)
 RULE_WORDS = re.compile(r"\b(rules?|regulations?|policy|code|act|scheme|guidelines)\b", re.I)
@@ -81,7 +85,7 @@ def keep(row):
     part, title = row["part"], row["title"]
     if not title or ROUTINE.search(title) or CASED.search(title) or (len(re.findall(r"[A-Za-z]{2,}", title)) < 3 and not RULE_WORDS.search(title)):
         return False                              # routine notice, or a subject too short to name the document ("COW")
-    if ROUTINE2.search(title) or ("ailway" in row.get("ministry", "") and RAIL_LAND.search(title)):
+    if ROUTINE2.search(title) or NOT_GOVT.search(row.get("ministry", "")) or ("ailway" in row.get("ministry", "") and RAIL_LAND.search(title)):
         return False                              # standards lists, trade-remedy cases, staff pay/cadre, railway land
     if COMMITTEE.search(title) and not RULE_WORDS.search(title):
         return False                              # a committee or board being set up, not a rule or policy
