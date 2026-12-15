@@ -48,7 +48,10 @@ ROUTINE2 = re.compile(
     r"|library and information officer|standard input output norm|\bsions?\b|^amendment to public notice"
     r"|^this gazette may contain|^(in pursuance of|in terms of|in exercise of the powers vested|whereas,|regulatory fssai in exercise)"
     r"|^notification of o/o|^notifying offices|\bOL Act\b|^rrs? for|\bldce\b|balance sheets?|secretary to coal controller|unscr"
-    r"|^publication of extra ordinary notifi", re.I)
+    r"|^publication of extra ordinary notifi|list of officers|shall exercise the powers?|report of (the )?inquiry"
+    r"|constitutes? an? .{0,60}(committee|board|council)", re.I)
+BARE_ACT = re.compile(r"^the (?!.*\b(notification|under|commencement|regarding|modification|amendment in|extension|schedule|section|"
+                      r"notice|rules|order)\b)[\w'’ ,()&-]+ act,? \d{4}( \(\d+ of \d{4}\))?,?$", re.I)
 NOT_GOVT = re.compile(r"university|institute of technology|\biit\b|\biim\b|\bnit\b", re.I)
 RAIL_LAND = re.compile(r"level crossing|\blc no|\b(7a|20 ?e|20 ?f|20a)\b|land schedule|\brob\b|special railway project|railway land", re.I)
 COMMITTEE = re.compile(r"\bcommittee\b|\bcommission\b|\btask force\b|\bworking group\b|\bboard\b|\bcouncil\b", re.I)
@@ -230,9 +233,12 @@ def to_rows(items):
         ministry = r["ministry"]
         body = r["department"] if r["department"] not in ("", "Not Applicable") else ministry
         title = r["title"]
-        if len(re.findall(r"[A-Za-z]{2,}", title)) < 4:      # a bare subject such as "Wage Rules": say whose and when
+        if r["part"] != "Part II-Section 1" and BARE_ACT.match(title):
+            # a notification listed only by the Act it is made under: never let it look like the Act itself
+            title = f"Notification under {re.sub(r'^the ', 'the ', title.rstrip(' ,'), flags=re.I)} ({ministry}, Gazette of India, {r['published']})"
+        elif len(re.findall(r"[A-Za-z]{2,}", title)) < 4:      # a bare subject such as "Wage Rules": say whose and when
             title = f"{title} ({ministry}, Gazette of India, {r['published']})"
-        itype = C.type_with_page_hint(title, "")
+        itype = "Notification" if title.startswith("Notification under ") else C.type_with_page_hint(title, "")
         if r["part"] == "Part II-Section 1" and re.search(r"\bact\b", title, re.I):
             itype = "Amendment" if re.search(r"amendment", title, re.I) else "Act"
         elif r["part"] == "Part III-Section 4" and itype == "Other":
