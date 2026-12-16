@@ -56,7 +56,9 @@ ROUTINE2 = re.compile(
     r"|preliminary findings?|safeguard investigation"
     r"|passing away|obituary|correction is hereby made|^publication of extra ?ordinary notifi|initiation.{0,30}investigation"
     r"|examiner of electronic evidence|designating officers|permanent mission of india|competitive examination"
-    r"|^the .{0,80}, constituted under", re.I)
+    r"|^the .{0,80}, constituted under|^having regard to|hereinafter (also )?referred|^(the |whereas the )?designated authority \(?hereinafter|^m ?/? ?s\b|^ms\b"
+    r"|mid.?term review|^(and )?whereas|government securities|stock will be sold|notifies the (sale|issue)|\bmedals?\b"
+    r"|death of|profound sorrow|^an? application (was|has been)", re.I)
 BARE_ACT = re.compile(r"^the (?!.*\b(notification|under|commencement|regarding|modification|amendment in|extension|schedule|section|"
                       r"notice|rules|order)\b)[\w'’ ,()&-]+ act,? \d{4}( \(\d+ of \d{4}\))?,?$", re.I)
 NOT_GOVT = re.compile(r"university|institute of technology|\biit\b|\biim\b|\bnit\b", re.I)
