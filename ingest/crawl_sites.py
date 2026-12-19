@@ -76,15 +76,38 @@ NOT_POLICY_HARD = re.compile(
     r"citizens.?.?charter|at a glance|travelling allowance|housing loan|syllabus|\bfor the year \d{4}\b|^\W*circular \d+ documents?\W*$", re.I)
 
 
-# Notices about a named person (appointments, awards, obituaries) are never kept: the index holds no personal names.
-PERSON = re.compile(r"\b(?i:shri|sh|smt|sri|srimati|kumari|km|late|mr|mrs|ms|dr|prof|col|lt|gen|capt|justice)\.?\s*[A-Z][a-z]*\.?\s*[A-Z]"
+# Notices about a named person (appointments, awards, obituaries, orders against someone) are never kept:
+# the index holds no personal names. Laws and places named after a person (temple Acts, universities,
+# sanctuaries, commemorative-coin Rules) are kept.
+HON = r"shri|sh|smt|sri|srimati|kumari|km|mr|mrs|dr|prof|col|lt|gen|capt"
+PERSON = re.compile(r"\b(?i:" + HON + r")\.?\s*[A-Z][a-z]*\.?\s*[A-Z]"
+                    r"|\bMs\.?\s*(?!No\b)[A-Z][a-z]+"
+                    r"|\b(?i:late)\.?\s*(?i:shri|smt|sh)\b"
+                    r"|\b(?i:justice)\.?\s*[A-Z]\."
                     r"|(?i:\b(in r/o|death of|passed away|passing away|obituary|condolence|medals?|awardees?|conferred upon|appointed as|appointment of)\b)")
-PERSON_EVENT = re.compile(r"in r/o|death of|passed away|passing away|obituary|condolence|medals?|awardees?|conferred upon|appointed as|appointment of", re.I)
-NAMED_LAW = re.compile(r"\b(act|rules?|regulations?|scheme|policy|code|order|ordinance|foundation|university|trust|kshetra|yojana|abhiyan|mission)\b", re.I)
+PERSON_EVENT = re.compile(r"in r/o|death of|passed away|passing away|obituary|condolence|medals?|awardees?|conferred upon|appointed as"
+                          r"|appoint|nominat|tenure|\bterm\b|\bcharge\b|director|chairman|chairperson|\bmember\b|retire|ex-gratia|widow"
+                          r"|mother|profile|\bvisit\b|announc|resignation|secretary|officer|commissioner|\bceo\b|\bed\b|\bvs\b"
+                          r"|in the matter of|minister|empower|detaining authority|magistrate|judge|tribunal consisting|against"
+                          r"|in respect of|declaration of|case of|detenu|competent authority|alias|\s@", re.I)
+NAMED_LAW = re.compile(r"\b(act|rules?|regulations?|scheme|policy|code|order|ordinance|foundation|university|trust|kshetra|yojana"
+                       r"|abhiyan|mission|memorial|dham|mandir|temple|hospital|college|institute|sansthan|marg|sanctuary|park|nagar"
+                       r"|corporation|society|wildlife|eco sensitive|gram panchayat|bhawan|bhavan|kendra|vidyalaya|school|museum"
+                       r"|stadium|airport|chowk|setu|sagar)\b", re.I)
+NAMED_AFTER = re.compile(r"\b(?:Shri|Sh|Smt|Dr|Prof|Bharat Ratna)\.?\s*(?:[A-Z][A-Za-z./]*\s+){0,5}(?:University|Scheme|Yojana|Sanctuary"
+                         r"|Park|Hospital|College|Institute|Foundation|Memorial|Nagar|Marg|Corporation|Society|Wildlife|Bird|Trust"
+                         r"|Stadium|Airport|Museum|Smarak|Bhawan|Bhavan|Setu|Sagar)\b|commemorative coin", re.I)
+
+
+def names_person(t):
+    """True when a title names a person (same rule as the 2026-12-19 database sweep)."""
+    if not PERSON.search(t) or NAMED_AFTER.search(t):
+        return False
+    return not (NAMED_LAW.search(t) and not PERSON_EVENT.search(t))
 
 
 def not_policy(t):
-    if PERSON.search(t) and not (NAMED_LAW.search(t) and not PERSON_EVENT.search(t)):
+    if names_person(t):
         return True                               # names a person
     if SKIP_WORDS.search(t) or NOT_POLICY_HARD.search(t):
         return True
