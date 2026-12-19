@@ -467,7 +467,7 @@
       <h2>What the badges mean</h2>
       ${Object.entries(TRUST).map(([k, v]) => `<p>${badge(k)} ${esc(v.text)}</p>`).join("")}
       <h2>How it stays up to date</h2>
-      <p>Automated jobs check India Code, the Gazette of India and the ministry websites every week. They add newly published documents, update status changes and refresh the Coverage page. The date of the last check appears at the bottom of every page.</p>
+      <p>Automated jobs check India Code and the ministry and state websites every week. They add newly published documents, update status changes and refresh the Coverage page. The date of the last check appears at the bottom of every page.</p>
       <h2>Open data</h2>
       <p>This is a digital public good: the code is open source and the index is free to reuse with attribution. The official documents remain the property of the Government of India.</p>
       <h2>Not legal advice</h2>
@@ -559,10 +559,11 @@
         <ul>
           <li><b>Some government websites refuse visits from outside India.</b> Our checks run on servers abroad, so about a dozen central ministry websites and about 11 state and UT government websites can't be read yet. Their <b>Acts and Rules are still here</b> (from India Code); what may be missing are their policies, guidelines and circulars. They are listed below as blocked.</li>
           <li><b>A few major national policies are waiting for confirmation.</b> We publish a hand-picked national policy only after confirming that its official link opens the right document. Where the ministry's website blocks our check, the policy stays unpublished until we can confirm it from another official copy or a saved copy in the Internet Archive.</li>
-          <li><b>The Gazette of India is being added year by year.</b> Rules, regulations, resolutions and notifications that set rules are read directly from the Gazette of India (egazette.gov.in), each linked to the Gazette's own PDF. 2020 to 2022 and 2025 onward are in; 2023 and 2024 are still being added. Routine notices are left out (land acquisition, staff matters, single-company or single-product cases), and so is any notice about a named person.</li>
+          <li><b>The Gazette of India is only partly included.</b> Some rules, regulations, resolutions and notifications that set rules were read directly from the Gazette of India (egazette.gov.in), each linked to the Gazette's own PDF, mainly from 2020 to 2022 and 2025. Other years are not being added for now. Routine notices are left out (land acquisition, staff matters, single-company or single-product cases), and so is any notice about a named person.</li>
           <li><b>Scanned documents</b> (photocopies with no text layer) are listed and linked, but you can't yet search the words inside them.</li>
         </ul>
-        <p><b>Left out on purpose:</b> drafts and documents released for public comment, discussion and consultation papers, court and tribunal orders about individual cases (we keep orders that set general rules), lists of names and results, notices about named individuals (appointments, awards, obituaries), and government schemes (planned for later).</p>
+        <p><b>Left out on purpose:</b> drafts and documents released for public comment, discussion and consultation papers, court and tribunal orders about individual cases (we keep orders that set general rules), lists of names and results, notices about named individuals (appointments, awards, obituaries, orders against a named person).</p>
+        <p><b>Coming later:</b> government schemes (eligibility, benefits and scheme guidelines), older documents that the official sources have not put online in a readable form, and more state policies as state websites become readable. This Beta version covers Acts and Rules (central and state), major national policies, and guidelines and circulars from the ministry and state websites we can read.</p>
       </div>
       <div id="cov-body"></div>`;
     let sum, rows, statesCov = [];
