@@ -76,7 +76,16 @@ NOT_POLICY_HARD = re.compile(
     r"citizens.?.?charter|at a glance|travelling allowance|housing loan|syllabus|\bfor the year \d{4}\b|^\W*circular \d+ documents?\W*$", re.I)
 
 
+# Notices about a named person (appointments, awards, obituaries) are never kept: the index holds no personal names.
+PERSON = re.compile(r"\b(?i:shri|sh|smt|sri|srimati|kumari|km|late|mr|mrs|ms|dr|prof|col|lt|gen|capt|justice)\.?\s*[A-Z][a-z]*\.?\s*[A-Z]"
+                    r"|(?i:\b(in r/o|death of|passed away|passing away|obituary|condolence|medals?|awardees?|conferred upon|appointed as|appointment of)\b)")
+PERSON_EVENT = re.compile(r"in r/o|death of|passed away|passing away|obituary|condolence|medals?|awardees?|conferred upon|appointed as|appointment of", re.I)
+NAMED_LAW = re.compile(r"\b(act|rules?|regulations?|scheme|policy|code|order|ordinance|foundation|university|trust|kshetra|yojana|abhiyan|mission)\b", re.I)
+
+
 def not_policy(t):
+    if PERSON.search(t) and not (NAMED_LAW.search(t) and not PERSON_EVENT.search(t)):
+        return True                               # names a person
     if SKIP_WORDS.search(t) or NOT_POLICY_HARD.search(t):
         return True
     if t.isupper() and len(t.split()) >= 3 and not DOC_WORDS.search(t) and not re.search(r"\b(convention|resolution|council|commission|authority|board)\b", t, re.I):   # capitalised address lists ("GEETA BAL BHARTI SR SEC SCHOOL ...")

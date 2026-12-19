@@ -424,7 +424,8 @@
       <ul>
         <li><strong>India Code</strong> (indiacode.gov.in), the Legislative Department's official repository. We import every central and state Act with its Rules, Regulations, Notifications, Orders and Circulars, and the full text of each Act section by section, so a search finds the exact section that mentions your topic.</li>
         <li><strong>Ministry and regulator websites</strong> for guidelines, SOPs, circulars and office memoranda that are not on India Code. Our crawler visits each official site once a week.</li>
-        <li><strong>Planned:</strong> the Gazette of India, PIB press releases and myScheme.</li>
+        <li><strong>The Gazette of India</strong> (egazette.gov.in) for rules, regulations, amendments and notifications that set rules, 2020 onward. Notices about individual people (appointments, transfers, awards, obituaries) are left out.</li>
+        <li><strong>Planned:</strong> myScheme for government schemes.</li>
       </ul>
       <p>The <a href="#/coverage">Coverage page</a> lists every source, how many documents it gives, and which sites we can't read yet and why.</p>
       <h2>How the crawler checks a document</h2>
@@ -519,6 +520,33 @@
   };
   const COVER_ORDER = ["covered", "partial", "needs_work", "unreachable", "blocked", "certificate", "robots", "planned"];
 
+  function privacyPage() {
+    setTitle("Privacy and terms");
+    view.innerHTML = `<div class="prose">
+      <p class="crumbs"><a href="#/">Home</a> › Privacy and terms</p>
+      <h1 class="page-title">Privacy and terms</h1>
+      <p><strong>AskGov India is an independent public-interest project. It is not affiliated with, endorsed by or run by the Government of India or any state government.</strong> It is in beta and shared for review, so some documents may be missing or mislabelled.</p>
+      <h2>What we collect about you</h2>
+      <ul>
+        <li><strong>No accounts, no sign-up, no tracking.</strong> The site sets no tracking cookies and runs no advertising or analytics scripts.</li>
+        <li><strong>Reports you send.</strong> If you use "Report an issue", we store only what you type in the form and the page it is about. The form does not ask for your name, email or phone number; please do not include personal details in it. Reports are used only to correct the index, and each report is copied to a <strong>public</strong> issue on the project's GitHub page so that corrections are open to everyone.</li>
+        <li>Like any website, the hosting provider (Netlify) and database provider (Supabase) keep standard short-term server logs, such as IP addresses, for security and reliability.</li>
+      </ul>
+      <h2>What the index contains</h2>
+      <ul>
+        <li>Only official, publicly published government documents: Acts, rules, regulations, notifications, policies, guidelines and circulars, with links to the government's own copy.</li>
+        <li><strong>No personal information.</strong> We leave out notices about named individuals, such as appointments, transfers, awards and obituaries, even when a government has published them.</li>
+        <li>Government Acts, rules and reports may be reproduced and published under Section 52(1)(q) of the Copyright Act, 1957. We list titles and link to the official copy; the documents remain the property of the government that issued them.</li>
+      </ul>
+      <h2>How documents are collected</h2>
+      <p>Automated checks read only public government websites. They identify themselves as "AskGovIndiaBot", follow each site's robots.txt rules, pause between requests and never log in or get around a block. See <a href="#/about">How we verify</a>.</p>
+      <h2>Corrections and removal</h2>
+      <p>If a listing is wrong, or you believe something should not be listed, use <a href="#/report">Report an issue</a>. We review every report.</p>
+      <h2>Not legal advice</h2>
+      <p>This site is an index to help you find official documents. Always rely on the official text, and consult a qualified professional before acting on it.</p>
+    </div>`;
+  }
+
   async function coveragePage() {
     const my = navSeq;
     setTitle("Coverage");
@@ -531,10 +559,10 @@
         <ul>
           <li><b>Some government websites refuse visits from outside India.</b> Our checks run on servers abroad, so about a dozen central ministry websites and about 11 state and UT government websites can't be read yet. Their <b>Acts and Rules are still here</b> (from India Code); what may be missing are their policies, guidelines and circulars. They are listed below as blocked.</li>
           <li><b>A few major national policies are waiting for confirmation.</b> We publish a hand-picked national policy only after confirming that its official link opens the right document. Where the ministry's website blocks our check, the policy stays unpublished until we can confirm it from another official copy or a saved copy in the Internet Archive.</li>
-          <li><b>The Gazette of India is being added year by year.</b> Rules, regulations, resolutions and notifications that set rules are read directly from the Gazette of India (egazette.gov.in), each linked to the Gazette's own PDF. 2025 onward is in; earlier years are still being added. Routine notices are left out (land acquisition, appointments, staff matters, single-company or single-product cases).</li>
+          <li><b>The Gazette of India is being added year by year.</b> Rules, regulations, resolutions and notifications that set rules are read directly from the Gazette of India (egazette.gov.in), each linked to the Gazette's own PDF. 2020 to 2022 and 2025 onward are in; 2023 and 2024 are still being added. Routine notices are left out (land acquisition, staff matters, single-company or single-product cases), and so is any notice about a named person.</li>
           <li><b>Scanned documents</b> (photocopies with no text layer) are listed and linked, but you can't yet search the words inside them.</li>
         </ul>
-        <p><b>Left out on purpose:</b> drafts and documents released for public comment, discussion and consultation papers, court and tribunal orders about individual cases (we keep orders that set general rules), lists of names and results, and government schemes (planned for later).</p>
+        <p><b>Left out on purpose:</b> drafts and documents released for public comment, discussion and consultation papers, court and tribunal orders about individual cases (we keep orders that set general rules), lists of names and results, notices about named individuals (appointments, awards, obituaries), and government schemes (planned for later).</p>
       </div>
       <div id="cov-body"></div>`;
     let sum, rows, statesCov = [];
@@ -611,6 +639,7 @@
       else if (parts[0] === "about") aboutPage();
       else if (parts[0] === "coverage") await coveragePage();
       else if (parts[0] === "report") reportPage(params);
+      else if (parts[0] === "privacy") privacyPage();
       else view.innerHTML = `<div class="empty pad">Page not found. <a href="#/">Go home</a></div>`;
     } catch (e) { showError(e); }
     document.getElementById("main").focus({ preventScroll: true });

@@ -219,3 +219,4 @@ mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; 
 @media (max-width: 520px) { .intents { grid-template-columns: 1fr; } }
 .glossary dt { font-weight: 700; margin-top: 10px; }
 .glossary dd { margin: 2px 0 0; color: var(--muted); }
+.beta-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 6px; margin-left: 4px; border-radius: 4px; background: #fff4d6; color: #7a5200; border: 1px solid #f0d58c; vertical-align: middle; }

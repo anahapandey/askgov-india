@@ -67,6 +67,13 @@ COMMITTEE = re.compile(r"\bcommittee\b|\bcommission\b|\btask force\b|\bworking g
 RULE_WORDS = re.compile(r"\b(rules?|regulations?|policy|code|act|scheme|guidelines)\b", re.I)
 
 
+# Notices about a named person (appointments, awards, obituaries) are never kept: the index holds no personal names.
+PERSON = re.compile(r"\b(?i:shri|sh|smt|sri|srimati|kumari|km|late|mr|mrs|ms|dr|prof|col|lt|gen|capt|justice)\.?\s*[A-Z][a-z]*\.?\s*[A-Z]"
+                    r"|(?i:\b(in r/o|death of|passed away|passing away|obituary|condolence|medals?|awardees?|conferred upon|appointed as|appointment of)\b)")
+PERSON_EVENT = re.compile(r"in r/o|death of|passed away|passing away|obituary|condolence|medals?|awardees?|conferred upon|appointed as|appointment of", re.I)
+NAMED_LAW = re.compile(r"\b(act|rules?|regulations?|scheme|policy|code|order|ordinance|foundation|university|trust|kshetra|yojana|abhiyan|mission)\b", re.I)
+
+
 def clean(t):
     return re.sub(r"\s+", " ", t or "").strip()
 
@@ -96,6 +103,8 @@ def to_iso(d):
 
 def keep(row):
     part, title = row["part"], row["title"]
+    if PERSON.search(title) and not (NAMED_LAW.search(title) and not PERSON_EVENT.search(title)):
+        return False                              # names a person
     if not title or ROUTINE.search(title) or CASED.search(title) or (len(re.findall(r"[A-Za-z]{2,}", title)) < 3 and not RULE_WORDS.search(title)):
         return False                              # routine notice, or a subject too short to name the document ("COW")
     if ROUTINE2.search(title) or NOT_GOVT.search(row.get("ministry", "")) or ("ailway" in row.get("ministry", "") and RAIL_LAND.search(title)):
